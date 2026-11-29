@@ -237,6 +237,10 @@ export const api = {
     subjectId?: string
     topicId?: string
     type?: 'TOPIC' | 'SUBJECT' | 'MIXED' | 'REVISION'
+    // EXAM-LOCK-1: custom practice duration for TOPIC tests only — must be one
+    // of the fixed presets (30/60/90/120); the server validates and rejects
+    // arbitrary values. Official tests never send this field.
+    durationMin?: number
   }) => jsonFetch<{ attemptId: string; url: string }>('/api/tests/start', { method: 'POST', body: JSON.stringify(body) }),
 
   attemptState: (attemptId: string, guestId: string) =>

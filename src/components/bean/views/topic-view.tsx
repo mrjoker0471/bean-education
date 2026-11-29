@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import type { ResourceDTO, TopicDetailDTO } from '@/lib/types'
 import { parseHash, useAppStore } from '@/lib/store'
+import { TOPIC_PRACTICE_DURATIONS_MIN, TOPIC_TIMING_NOTE } from '@/lib/exam-lock'
 import { Markdown } from '@/components/bean/markdown'
 import { ResourceStatusBadge, AccessTypeBadge } from '@/components/bean/status-badge'
 import { CountPill } from '@/components/bean/count-pill'
@@ -30,6 +31,10 @@ export function TopicView({ topicId }: { topicId: string }) {
   const [reloadKey, setReloadKey] = useState(0)
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
+  // EXAM-LOCK-1: the student must choose a custom practice duration before the
+  // attempt begins — no default is pre-selected and Start stays disabled until
+  // one of the validated presets is picked.
+  const [durationMin, setDurationMin] = useState<number | null>(null)
 
   // Loading is derived: this attemptId has not been fetched (yet)
   const loading = fetchedFor !== topicId
@@ -63,9 +68,10 @@ export function TopicView({ topicId }: { topicId: string }) {
 
   const handleStartTest = () => {
     if (!dto || !guestId || starting) return
+    if (durationMin === null) return // duration selection is mandatory
     setStarting(true)
     setStartError(null)
-    api.startTest({ guestId, topicId: dto.topic.id })
+    api.startTest({ guestId, topicId: dto.topic.id, durationMin })
       .then(r => navigate({ view: 'test', attemptId: r.attemptId }))
       .catch(e => setStartError(e instanceof Error ? e.message : 'Could not start the test'))
       .finally(() => setStarting(false))
@@ -273,22 +279,60 @@ export function TopicView({ topicId }: { topicId: string }) {
                 <CountPill label="practice questions available" value={dto.questionCount} />
                 <Badge variant="outline" className="border-border text-muted-foreground">1 mark per question</Badge>
               </div>
+
+              {/* EXAM-LOCK-1 — duration-selection step (mandatory, custom practice timing) */}
+              <fieldset className="mt-5" disabled={starting}>
+                <legend className="text-sm font-semibold text-foreground">Choose your practice duration</legend>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{TOPIC_TIMING_NOTE}</p>
+                <div role="radiogroup" aria-label="Practice duration" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {TOPIC_PRACTICE_DURATIONS_MIN.map(d => {
+                    const selected = durationMin === d
+                    return (
+                      <label
+                        key={d}
+                        className={cn(
+                          'flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-3 text-sm font-medium transition-colors',
+                          selected
+                            ? 'border-gold bg-gold/10 text-foreground'
+                            : 'border-border bg-elevated text-muted-foreground hover:border-gold/40 hover:text-foreground',
+                          starting && 'pointer-events-none opacity-60',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="topic-practice-duration"
+                          className="sr-only"
+                          checked={selected}
+                          onChange={() => setDurationMin(d)}
+                          disabled={starting}
+                        />
+                        {d} min
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+
               <div className="mt-5 flex flex-col items-start gap-3">
                 <Button
                   size="lg"
                   className="w-full bg-gold text-primary-foreground hover:bg-gold-hover sm:w-auto"
-                  disabled={!dto.hasTest || starting || !guestId}
+                  disabled={!dto.hasTest || starting || !guestId || durationMin === null}
                   onClick={handleStartTest}
                 >
                   {starting
                     ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Preparing your test…</>
-                    : <>Start topic test ({testCount} questions · {testCount} min)</>}
+                    : <>Start locked topic test ({testCount} questions · {durationMin ?? '—'} min)</>}
                 </Button>
                 {!dto.hasTest && (
                   <p className="text-sm text-muted-foreground">
                     Needs at least 4 questions — try the exam’s subject or mixed tests.
                   </p>
                 )}
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  The topic name stays hidden during the test and reappears with your results, explanations and
+                  revision plan.
+                </p>
                 {startError && (
                   <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
                     {startError}
