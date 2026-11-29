@@ -10,10 +10,11 @@ An AI-powered learning ecosystem for every student. BEAN Education brings person
 | Area | Status |
 |---|---|
 | Exam catalogue + bank practice/revision tests, progress | Working (guest mode) |
+| Locked topic practice — masked topic identity during active topic tests, mandatory server-validated 30/60/90/120-minute custom practice timing, topic context restored after submission, official exam timing/scoring untouched | Merged via PR #58, merge `0c154f6` (EXAM-LOCK-1) |
 | Riishe document intelligence (upload → analysis → AI tests → explanations → chat) | Working (+ real OCR for scanned pages, English/Tamil) |
 | Student accounts (email/password, guest migration, export, deletion) | Working (Phase 2A) |
 | Onboarding, learning profile, student dashboard, My Learning workspace, goals & planning | Working (Phase 2B) |
-| Roles (STUDENT / PYQ_CURATOR / ADMIN) + PYQ curation studio (import → review → verified, provenance, audit trail) | Working (Phase 2B; bank honestly zero-PYQ until a reviewed import) |
+| Roles (STUDENT / PYQ_CURATOR / ADMIN) + PYQ curation studio (import → review → verified, provenance, audit trail, coverage intelligence) | Working (Phase 2B; bank honestly zero-PYQ until a reviewed import) |
 | Durable AI job queue + hourly quotas | Working (Phase 2A) |
 | PYQ ingestion rules (validation, dedupe, review gating) | Working (Phase 2A foundation, curator-gated in 2B) |
 | On-device AI (browser inference) | Capability detection + consent-gated adapter (foundation) |
@@ -30,6 +31,9 @@ An AI-powered learning ecosystem for every student. BEAN Education brings person
 - docs/ARCHITECTURE.md — system and data-model overview
 - docs/DEVELOPMENT.md — setup, verification, conventions
 - docs/DEVELOPMENT_ROADMAP.md — BEAN LEARN phase plan
+- docs/MILESTONE-LEDGER.md — permanent milestone commit accounting (machine-readable: docs/milestone-ledger.json)
+- docs/EXAM-LOCK-1-RESULTS.md — locked topic practice & custom timers (implementation + verified publication record)
+- docs/EXAM-CONTENT-COVERAGE-1.md — verified exam-content coverage baseline and audit methodology
 - docs/PHASE1_AUDIT.md — current working/incomplete/broken inventory
 - docs/PHASE2B_IMPLEMENTATION.md — what Phase 2B built, file by file
 - docs/PHASE2B_RESULTS.md — executed test/verification numbers (82 unit tests, 37/37 API E2E, browser E2E)

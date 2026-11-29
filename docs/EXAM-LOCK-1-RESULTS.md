@@ -2,7 +2,7 @@
 
 **Branch:** `feat/bean-education-exam-lock-1`
 **Base:** `origin/main` at `4ca00615736a3bc3040445d2ba8a9e1759ecdfd6` (verified fresh before implementation; unchanged as this milestone's base)
-**Status:** implementation and full verification complete; publication pending owner-side credentials (see "Publication" below).
+**Status:** COMPLETE — merged into `main` via PR #58 (merge commit `0c154f690ac70d191d855e990d54f2ce9c99719e`, merged 2026-11-29T03:11:27Z; CI runs #364/#365 on the feature head and #366 on the merge commit all SUCCESS). Publication record in section 6; the implementation-time evidence below is preserved as recorded.
 
 ## 1. What was delivered
 
@@ -163,7 +163,10 @@ the repository. Screenshots: `docs/screenshots/exam-lock-1/`.
 
 ## 6. Publication
 
-Blocked by sandbox credentials — recorded verbatim during the attempt:
+### 6.1 Record at implementation time (preserved verbatim)
+
+Publication was blocked by sandbox credentials during the implementation session —
+recorded verbatim during the attempt:
 
 ```
 $ git push origin feat/bean-education-exam-lock-1
@@ -174,7 +177,7 @@ fatal: could not read Username for 'https://github.com': No such device or addre
 - No `ssh` binary in the sandbox (the `git@github.com:` remote cannot be used).
 - `gh` CLI is not installed (PR cannot be opened).
 
-The milestone commit is fully verified locally and packaged as a complete-history git
+The milestone commit was fully verified locally and packaged as a complete-history git
 bundle for one-command publication from any authenticated machine:
 
 ```
@@ -183,15 +186,43 @@ git clone /home/z/exam-lock-feature.bundle exam-lock && cd exam-lock
 git push origin feat/bean-education-exam-lock-1:refs/heads/feat/bean-education-exam-lock-1
 ```
 
-The branch is new on the remote, so the push is a normal fast-forward publication —
-no force-push is involved. Per the milestone ledger rules, the ledger entry will be
-recorded at publication time (after `git ls-remote` verification), not before.
+### 6.2 Verified publication record (2026-11-29, EXAM-CONTENT-1 reconciliation session)
+
+The bundle from §6.1 was recovered and byte-verified (`git bundle verify` — complete
+history; both copies identical, 67,343,417 bytes). Publication then completed through
+GitHub's OAuth device authorization flow (owner-authorized; token held only in a
+protected session file, never printed). All values below are GitHub-verified —
+not assumed:
+
+- **Push:** normal (non-force) push created the new remote branch; `git ls-remote`
+  verified `feat/bean-education-exam-lock-1` = `3228b32334e1f6532a48edb6b3e51ffa30cc4366`
+  (original commit SHA preserved bit-for-bit) and `main` still `4ca0061…`.
+  Earliest GitHub-server-side evidence of the pushed SHA: CI run #364
+  (created 2026-11-29T03:10:47Z, event `push`).
+- **PR:** [#58](https://github.com/mrjoker0471/bean-education/pull/58), base `main`,
+  head `feat/bean-education-exam-lock-1`, all 21 changed files verified via the API.
+- **CI (all SUCCESS, run IDs verified via authenticated REST):**
+  - run #364 (id 46219163554) — push event on feature head `3228b32`
+  - run #365 (id 46219185906) — pull_request event for PR #58 on head `3228b32`
+  - run #366 (id 46219218893) — push event on `main` at the merge commit `0c154f69`
+- **Merge:** PR #58 merged 2026-11-29T03:11:27Z; merge commit
+  `0c154f690ac70d191d855e990d54f2ce9c99719e` = live `origin/main`, proven an ancestor
+  of `main` by `git merge-base --is-ancestor`.
+- **Scope of publication:** the checks in sections 3–5 were executed during the
+  implementation session only; they were NOT re-executed during publication. The
+  publication session verified recovery, bundle integrity, remote state, push, PR
+  contents, CI conclusions and merge ancestry — nothing more.
+
+Per the milestone ledger rules, the `exam-lock-1` ledger entry was recorded at
+publication/merge time (after `git ls-remote` and PR verification), not before.
 
 ## 7. Remaining limitations
 
-- Publication (push + PR + CI) is pending owner-side credentials; CI runs on the
-  repository's own runners have not executed against this commit yet.
 - The browser verification used a minimal verification fixture (one exam/topic); the
   flow was exercised end-to-end but not against a full production catalogue.
 - Exam-content authoring is unchanged: topics without 4+ verified questions still
   cannot start a test (409 path preserved and covered by existing behaviour).
+- The repository's configured SQLite database contained no catalogue/content rows in
+  the implementation environment, so the shipped seed catalogue was not exercised in
+  browser verification of this milestone (see `docs/EXAM-CONTENT-COVERAGE-1.md` for
+  the measured baseline).

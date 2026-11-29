@@ -111,6 +111,8 @@ import type {
   ResearchSessionDetailDTO,
   ResearchFollowUpTurnDTO,
   PyqCandidatesResponse,
+  CoverageOverviewResponse,
+  CoverageExamDetailDTO,
   RiisheChatSourceDTO
 } from './types'
 import type { RiisheTutorMode, RiisheResponseLanguage } from '@/lib/riishe/tutor'
@@ -629,6 +631,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  // EXAM-CONTENT-1 — aggregate-only coverage intelligence (curator/admin only;
+  // the server enforces the role on every request).
+  pyqCoverage: (params: { exam?: string; stage?: string; subject?: string; source?: string; status?: string; limit?: number; offset?: number } = {}) => {
+    const p = new URLSearchParams()
+    if (params.exam) p.set('exam', params.exam)
+    if (params.stage) p.set('stage', params.stage)
+    if (params.subject) p.set('subject', params.subject)
+    if (params.source) p.set('source', params.source)
+    if (params.status) p.set('status', params.status)
+    if (params.limit) p.set('limit', String(params.limit))
+    if (params.offset) p.set('offset', String(params.offset))
+    const qs = p.toString()
+    return jsonFetch<CoverageOverviewResponse | CoverageExamDetailDTO>(`/api/pyq/coverage${qs ? `?${qs}` : ''}`)
+  },
 
   // ─── BEAN Teach (Phase 4A): teacher marketplace — free pilot foundation ───
   teachApplication: () => jsonFetch<TeachApplicationResponse>('/api/teach/application'),

@@ -2,6 +2,27 @@
 
 All notable changes to BEAN Education. Format based on Keep a Changelog.
 
+## [EXAM-CONTENT-1] — Verified exam coverage intelligence (2026-11-29)
+
+### Added
+- Server-side coverage intelligence (`src/lib/exam-coverage.ts` + curator-only `GET /api/pyq/coverage`): bounded aggregate statistics across exam / stage / subject / unit / topic, separating ORIGINAL questions, verified historical PYQs (`PYQ_VERIFIED`), unverified imported PYQs (`PYQ_UNVERIFIED`) and rejected rows, and classifying every topic against the real practice-eligibility contract (`verificationStatus: 'VERIFIED'`, minimum 4 — the unchanged `SELECTABLE_QUESTION` semantics of `/api/tests/start`).
+- Curator **Coverage** tab in PYQ Studio (`#/pyq-studio`): overall verified-coverage summary, exam-level table, stage/subject drill-down, paginated topic-level coverage, source/verification filters, explicit "cannot start practice" identification, honest empty states, links into the existing import/review/candidate workflows. Server authorization (`PYQ_CURATOR`/`ADMIN`) enforced by the route — hiding UI is never the guard.
+- Measured content baseline with methodology and limitations: `docs/EXAM-CONTENT-COVERAGE-1.md` (the repository's configured database measured read-only; no fabricated counts).
+
+### Security
+- Coverage responses are aggregates only — no question text, options, answer keys, review notes or private user data; role checks server-side via the existing `requirePyqCurator` guard; the endpoint is read-only (no database writes).
+- No migration; no change to the question-selection contract, official exam timing/scoring, or any EXAM-LOCK-1 behavior (pinned by new regression guards).
+
+## [EXAM-LOCK-1] — Locked Topic Practice & Intelligent Timer (merged via PR #58, 2026-11-29)
+
+### Added
+- Lock mode: topic identity masked during active topic-practice attempts (neutral runner title, per-question topic labels stripped server-side), restored in results/explanations/revision after submission.
+- Topic-practice timers: mandatory 30/60/90/120-minute duration selection, validated server-side, stored in the existing attempt `configJson` snapshot (`timingMode: "CUSTOM_TOPIC_PRACTICE"` — no migration), server-derived `endsAt` authoritative, resumed attempts keep their original duration.
+- 26 targeted tests; full regression 1,935 pass / 0 fail. Implementation + verified publication record: `docs/EXAM-LOCK-1-RESULTS.md`.
+
+### Security
+- Official examinations keep their authoritative duration/count/marks/negative marking; custom timing cannot be applied to any official scope; PYQ verification restrictions and the `SELECTABLE_QUESTION` gate unchanged.
+
 ## [Phase 7] — Institution & Career Ecosystem
 
 ### Added
