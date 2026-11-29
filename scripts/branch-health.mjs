@@ -16,8 +16,22 @@
 // Milestone completion gate (--gate <milestone-id>): refuses to let a
 // milestone be reported COMPLETE when approved changes are uncommitted,
 // commits exist only locally, pushes/PR/CI claims are unverified, commits are
-// missing from the published integration history, or synchronization checks
-// have not completed. Read-only; see docs/MILESTONE-LEDGER.md.
+// missing from the published integration history, recorded historical main
+// SHAs are not ancestors of the live main, or synchronization checks have not
+// completed. Read-only; see docs/MILESTONE-LEDGER.md.
+//
+// Historical-record rule (BRANCH-SYNC-1): ledger `finalMainSha` is the main
+// SHA as it stood right after THAT milestone's merge — historical evidence
+// that must remain immutable. Later legitimate merges advance main, so the
+// gate validates history by ANCESTRY (recorded finalMainSha / mergeCommitSha /
+// feature commits must all be reachable from the live main), never by
+// equality with today's main and never by rewriting the recorded SHA.
+// AHEAD-ONLY branches block a gate only when they carry milestone commits
+// that a ledger entry records as integrated (COMPLETE/MERGED) but that main
+// does not actually contain — "unmerged feature commits incorrectly recorded
+// as complete". Ordinary in-flight feature branches (no recorded milestone
+// claims their commits) are the documented normal state
+// (docs/GIT-BRANCH-HYGIENE.md) and are reported, not treated as blockers.
 //
 // Usage:
 //   bun scripts/branch-health.mjs            # fetch + report
@@ -46,6 +60,9 @@ const gateMode = gateIdx >= 0
 const gateId = gateMode ? args[gateIdx + 1] : null
 const REMOTE = 'origin'
 const MAIN = 'main'
+
+/** Parsed ledger during gate mode (used by strandedClaimedCommits). */
+let gateLedger = null
 
 function git(repoArgs, opts = {}) {
   return execFileSync('git', repoArgs, {
@@ -174,6 +191,7 @@ function runGate() {
   let ledger
   try {
     ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'))
+    gateLedger = ledger
   } catch (err) {
     fail(`milestone ledger is not valid JSON: ${err.message.split('\n')[0]}`)
   }
@@ -217,10 +235,25 @@ function runGate() {
   }
 
   // 3. Synchronization + unmerged-work identification (from the branch table).
+  //    Behind/divergent/unprovable branches are always blockers. AHEAD-ONLY
+  //    branches block only when they carry commits that some ledger milestone
+  //    records as integrated (COMPLETE/MERGED) but main does not contain —
+  //    i.e. milestone work incorrectly recorded as complete. In-flight feature
+  //    branches whose ahead commits are not claimed by any recorded milestone
+  //    are the documented normal state and are reported as notes, not blocks.
   const notInSync = rows.filter(r => r.classification !== 'IN SYNC')
   for (const r of notInSync) {
     if (r.classification === 'AHEAD-ONLY') {
-      blocks.push(`branch "${r.branch}" has ${r.ahead} remote commit(s) missing from main — unmerged milestone work`)
+      const stranded = strandedClaimedCommits(r.branch, mainSha)
+      if (stranded.length > 0) {
+        blocks.push(
+          `branch "${r.branch}" has ${r.ahead} remote commit(s) missing from main, including milestone commit(s) ${stranded.map(c => c.slice(0, 9)).join(', ')} recorded as integrated — unmerged milestone work`,
+        )
+      } else {
+        notes.push(
+          `branch "${r.branch}" is ahead-only (${r.ahead} commit(s) not in main) — no ledger milestone claims these commits as integrated; ordinary in-flight feature work, preserved per docs/GIT-BRANCH-HYGIENE.md`,
+        )
+      }
     } else if (r.classification === 'FAST-FORWARD CANDIDATE') {
       blocks.push(`branch "${r.branch}" is ${r.behind} commit(s) behind main — required synchronization not completed`)
     } else {
@@ -263,8 +296,22 @@ function runGate() {
         }
         if (!mergeOk) blocks.push(`claimed merge commit ${entry.mergeCommitSha.slice(0, 9)} is not an ancestor of origin/main`)
       }
-      if (entry.finalMainSha && entry.finalMainSha !== mainSha) {
-        blocks.push(`ledger finalMainSha ${entry.finalMainSha.slice(0, 9)} ≠ live origin/main ${mainSha.slice(0, 9)} — main has moved; re-verify and update the ledger`)
+      if (entry.finalMainSha) {
+        // Historical-record rule: finalMainSha is the main SHA right after
+        // THIS milestone's merge. It must remain immutable and must be an
+        // ancestor of the live main (later merges legitimately advance main).
+        let finalMainOk = false
+        try {
+          git(['cat-file', '-e', `${entry.finalMainSha}^{commit}`])
+          finalMainOk = isAncestorOf(entry.finalMainSha, mainSha)
+        } catch {
+          finalMainOk = false
+        }
+        if (!finalMainOk) {
+          blocks.push(
+            `ledger finalMainSha ${entry.finalMainSha.slice(0, 9)} is NOT an ancestor of live origin/main ${mainSha.slice(0, 9)} — the recorded historical main SHA must remain immutable and reachable from main`,
+          )
+        }
       }
     }
 
@@ -278,7 +325,18 @@ function runGate() {
             ? `feature branch "${entry.branch}" no longer exists on ${REMOTE} — branches are never deleted; investigate`
             : `feature branch "${entry.branch}" does not exist on ${REMOTE} — its commits are unpublished`,
         )
-      } else if (integrated && entry.remoteFeatureSha && feature.sha !== entry.remoteFeatureSha && feature.sha !== mainSha) {
+      } else if (
+        integrated &&
+        entry.remoteFeatureSha &&
+        feature.sha !== entry.remoteFeatureSha &&
+        feature.sha !== mainSha &&
+        !isAncestorOf(mainSha, feature.sha)
+      ) {
+        // A tip that contains live main (zero behind) is synchronized whether
+        // it got there by fast-forward or by an ordinary merge of main into
+        // the branch (docs/GIT-BRANCH-HYGIENE.md rules 4 and 8) — only a tip
+        // that neither matches the verified push SHA nor contains main has
+        // "moved past without being synchronized".
         blocks.push(`feature branch "${entry.branch}" moved past the verified push SHA without being synchronized (remote ${feature.sha.slice(0, 9)}, ledger ${entry.remoteFeatureSha.slice(0, 9)})`)
       }
     }
@@ -363,6 +421,35 @@ function runGate() {
     }
   }
   process.exit(verdict === 'PASS' ? 0 : 1)
+}
+
+/**
+ * Commits that (a) some ledger milestone with status COMPLETE or MERGED claims
+ * on `branchName` via its `commits` array AND (b) are NOT ancestors of live
+ * main — i.e. milestone work recorded as integrated but actually stranded on
+ * the feature branch. This is the precise "unmerged feature commits
+ * incorrectly recorded as complete" check; an AHEAD-ONLY branch carrying no
+ * such commits is ordinary in-flight work, not a gate violation.
+ */
+function strandedClaimedCommits(branchName, mainSha) {
+  const stranded = []
+  const milestones = gateLedger?.milestones ?? []
+  for (const m of milestones) {
+    if (m.branch !== branchName) continue
+    if (m.status !== 'COMPLETE' && m.status !== 'MERGED') continue
+    for (const c of m.commits ?? []) {
+      if (stranded.includes(c)) continue
+      let present = false
+      try {
+        git(['cat-file', '-e', `${c}^{commit}`])
+        present = isAncestorOf(c, mainSha)
+      } catch {
+        present = false
+      }
+      if (!present) stranded.push(c)
+    }
+  }
+  return stranded
 }
 
 /** owner/repo slug from the origin URL (for gh commands). */

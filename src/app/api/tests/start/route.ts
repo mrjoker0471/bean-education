@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { safeParse, shuffle } from '@/lib/serialize'
+import { isTopicPracticeDuration, TOPIC_PRACTICE_TIMING_MODE } from '@/lib/exam-lock'
 import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,9 @@ const bodySchema = z.object({
   subjectId: z.string().optional(),
   topicId: z.string().optional(),
   type: z.enum(['TOPIC', 'SUBJECT', 'MIXED', 'REVISION']).optional(),
+  // EXAM-LOCK-1: custom practice timing — topic-practice only. Validated
+  // against the fixed presets below; arbitrary client values are rejected.
+  durationMin: z.number().int().optional(),
 })
 
 interface TestConfig {
@@ -19,6 +23,10 @@ interface TestConfig {
   durationMin: number
   marksPerQuestion: number
   negativeMark: number
+  // EXAM-LOCK-1: present (and only present) on custom-timed topic practice.
+  // Official tests never carry this marker, so their stored config snapshots
+  // are byte-for-byte unchanged.
+  timingMode?: string
 }
 
 // Phase 2A PYQ review workflow, tightened in Phase 3A (safeguard alignment):
@@ -61,6 +69,16 @@ export async function POST(req: NextRequest) {
     }
     const { guestId, templateId, examId, subjectId, topicId } = parsed.data
 
+    // EXAM-LOCK-1: custom timing is a topic-practice-only feature. Official
+    // tests (templates, subject, mixed, revision) keep the authoritative
+    // examination pattern — a client may not override their duration.
+    if (parsed.data.durationMin !== undefined && !topicId) {
+      return NextResponse.json(
+        { error: 'Custom timing applies only to topic practice — official tests keep the examination pattern\u2019s own duration.' },
+        { status: 400 },
+      )
+    }
+
     let filter: { examId?: string; subjectId?: string; topicId?: string } = {}
     let config: TestConfig | null = null
     let title = 'Practice Test'
@@ -90,8 +108,29 @@ export async function POST(req: NextRequest) {
       if (available < 4) {
         return NextResponse.json({ error: 'Not enough questions yet for a topic test — try the subject or mixed test instead.' }, { status: 409 })
       }
+      // EXAM-LOCK-1: the student must choose one of the fixed practice
+      // durations before the attempt begins — no default, no arbitrary value.
+      if (parsed.data.durationMin === undefined) {
+        return NextResponse.json(
+          { error: 'Choose a practice duration (30, 60, 90 or 120 minutes) before starting a topic test.' },
+          { status: 400 },
+        )
+      }
+      if (!isTopicPracticeDuration(parsed.data.durationMin)) {
+        return NextResponse.json(
+          { error: 'Invalid practice duration — choose 30, 60, 90 or 120 minutes.' },
+          { status: 400 },
+        )
+      }
       const count = Math.min(10, available)
       config = cfgFromStagePattern(topic.unit.subject.stage.patternJson, count)
+      // Custom practice timing ONLY overrides the duration. The exam's real
+      // marking scheme (marks per question, negative marking) is preserved.
+      config = {
+        ...config,
+        durationMin: parsed.data.durationMin,
+        timingMode: TOPIC_PRACTICE_TIMING_MODE,
+      }
       filter = { topicId }
       title = `${topic.name} — Topic Practice`
       examLabel = exam.shortName ?? exam.name
@@ -184,7 +223,12 @@ export async function POST(req: NextRequest) {
       orderBy: { startedAt: 'desc' },
     })
     if (existing) {
-      const stillValid = Date.now() - existing.startedAt.getTime() < (config.durationMin + 5) * 60_000
+      // EXAM-LOCK-1: resumability is judged by the EXISTING attempt's own
+      // stored config — a resumed attempt always retains its original
+      // selected duration; the new choice is ignored when a live attempt exists.
+      const existingConfig = safeParse<TestConfig>(existing.configJson, config)
+      const existingDurationMin = existingConfig.durationMin > 0 ? existingConfig.durationMin : config.durationMin
+      const stillValid = Date.now() - existing.startedAt.getTime() < (existingDurationMin + 5) * 60_000
       if (stillValid) {
         return NextResponse.json({ attemptId: existing.id, resumed: true })
       }

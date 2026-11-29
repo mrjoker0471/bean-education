@@ -2119,3 +2119,538 @@ model ClassroomDisputeEvent {
 
   @@index([disputeId, createdAt])
 }
+
+// ─── BEAN Classroom Intelligence (CI-5B): expert reviewer identity & qualification ──
+// A qualified human reviewer is NOT a role on the Student account and NOT the
+// same thing as a BEAN administrator. Reviewer eligibility is a separate,
+// admin-approved, server-controlled record with explicit DOMAIN and/or
+// BILINGUAL scopes. No audience selection, teacher status or institution
+// membership ever confers reviewer privileges, and no client payload can set
+// scopes or qualifications (the API resolves identity server-side; only the
+// admin action route writes scopes).
+//
+// Qualification verification records a MINIMAL verification result
+// (UNVERIFIED / DOCUMENT_REVIEWED / REFERENCED_VERIFIED + note) — original
+// identity documents are never stored. Government identity numbers, personal
+// secrets and excessive personal data are deliberately not collected.
+model ExpertReviewerProfile {
+  id                     String    @id @default(cuid())
+  // Server-resolved BEAN account (one profile per account). No FK on purpose:
+  // the audit trail must survive account deletion (matches ClassroomPackReview).
+  studentId              String    @unique
+  // Stable, non-personal reviewer code used in audit rows and UIs.
+  reviewerCode           String    @unique
+  // DOMAIN_EXPERT | BILINGUAL_LANGUAGE
+  category               String
+  // APPLICATION_PENDING | QUALIFICATION_REVIEW | APPROVED | ACTIVE |
+  // SUSPENDED | EXPIRED | REVOKED | REJECTED  (strict transition table in
+  // src/lib/ci/fleet/reviewers.ts; lazy EXPIRED when expiresAt passes).
+  status                 String    @default("APPLICATION_PENDING")
+  // Server-controlled scopes (JSON): approvedDomains: string[] of known
+  // domainIds; approvedLanguages: [{ tag, tasks[], domains?[] }] — TRANSCRIPTION
+  // is refused at write time (structural §9.2 rule).
+  approvedDomains        String    @default("[]")
+  approvedLanguages      String    @default("[]")
+  qualificationCategory  String?   // e.g. "PhD Mathematics", "Bilingual Tamil–English educator"
+  professionalExperience String?
+  // CI-6B application detail (additive): institution/professional affiliation
+  // where applicable, and the applicant's selected specialties WITHIN the
+  // proposed domains (JSON string[]). Advisory — the approved scope stays the
+  // server-controlled authority (approvedDomains/approvedLanguages).
+  institutionAffiliation String?
+  specialtiesJson        String    @default("[]")
+  // CI-6B explicit consent: the applicant reviewed the exact information
+  // submitted and its intended use (credential verification + reviewer
+  // process) and consented. Recorded as CONSENT_RECORDED event + timestamp.
+  applicationConsentAt   DateTime?
+  // UNVERIFIED | DOCUMENT_REVIEWED | REFERENCED_VERIFIED (minimal result only)
+  verificationStatus     String    @default("UNVERIFIED")
+  verificationNote       String?
+  issuingBody            String?   // institution / professional body, when applicable
+  scopeNote              String?
+  expiresAt              DateTime? // qualification renewal date, where applicable
+  // Reviewer-supplied conflict-of-interest declaration (explicit, even if
+  // "none declared"); admin-reviewed at qualification review time.
+  conflictOfInterest     String
+  suspendedReason        String?
+  revokedReason          String?
+  // CI-6D (additive): consent-gated public profile. PRIVATE by default; the
+  // public projection exposes ONLY consented fields and never credentials,
+  // verification notes, COI text or internal audit data.
+  profileVisibility      String    @default("PRIVATE") // PRIVATE | LISTED
+  disclosureConsentAt    DateTime?
+  publicDisplayName      String?
+  professionalSummary    String?
+  availabilityNote       String?
+  disclosedAffiliation   Boolean   @default(false)
+  // CI-6F (additive): reviewer availability / workload control. AVAILABLE by
+  // default; PAUSED reviewers receive no new assignments (server-side gate)
+  // while in-flight work is unaffected.
+  availability           String    @default("AVAILABLE") // AVAILABLE | PAUSED
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([status])
+  @@index([category, status])
+}
+
+// Append-only reviewer lifecycle history. Every transition names a real,
+// server-resolved actor (ADMIN decisions, REVIEWER applications, SYSTEM lazy
+// expiry) — no status change is ever unattributed.
+model ExpertReviewerEvent {
+  id        String   @id @default(cuid())
+  profileId String
+  // APPLICATION_SUBMITTED | QUALIFICATION_REVIEW_STARTED | APPROVED | ACTIVATED |
+  // SUSPENDED | REINSTATED | EXPIRED | REVOKED | REJECTED | SCOPE_UPDATED |
+  // COI_DECLARED
+  eventType String
+  // ADMIN | REVIEWER | SYSTEM
+  actorKind String
+  actorId   String   // server-resolved Student.id (never body-supplied)
+  rationale String?
+  payload   String?  // JSON snapshot (e.g. the approved scope at decision time)
+  createdAt DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([eventType])
+}
+
+// ─── BEAN Classroom Intelligence (CI-5C): expert review assignment & case management ──
+// Every expert review (domain pack or language capability) flows through a
+// server-authorised assignment: scope matching, duplicate/independence checks
+// and the admin conflict-of-interest check happen at CREATION time; recusal,
+// expiry, reassignment and completion are append-only audit events. The
+// assignment never carries the decision itself — decisions are recorded only
+// through the authoritative append-only paths (ClassroomPackReview for packs,
+// LanguageCapabilityReview for languages), and the assignment then references
+// the outcome (outcomeRef).
+model ExpertReviewAssignment {
+  id                String    @id @default(cuid())
+  // DOMAIN_PACK | LANGUAGE_CAPABILITY
+  subjectType       String
+  // domainId for packs; "tag:task:domain" composite for language capabilities
+  subjectKey        String
+  // exact pack version + checksum under review (DOMAIN_PACK)
+  subjectVersion    String?
+  subjectChecksum   String?
+  riskClass         String?   // snapshot: STANDARD | ELEVATED | HIGH_STAKES
+  // Server-resolved reviewer (profile) + assigning administrator.
+  reviewerProfileId String
+  reviewerCode      String    // snapshot for audit readability
+  assignedByAdminId String
+  // ASSIGNED | IN_PROGRESS | SUBMITTED | COMPLETED | EXPIRED | REASSIGNED | RECUSED | CANCELLED
+  status            String    @default("ASSIGNED")
+  dueAt             DateTime?
+  expiresAt         DateTime?
+  // Admin-recorded conflict-of-interest check at assignment time:
+  // PASS (admin declared none) — CONFLICT_FOUND refuses creation outright.
+  coiCheckResult    String    @default("PASS")
+  conflictNote      String?
+  // Set when the authoritative review decision is recorded (CI-5D/5E submit paths).
+  outcomeRef        String?
+  reassignmentReason String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([subjectType, subjectKey, status])
+  @@index([reviewerProfileId, status])
+  @@index([status, expiresAt])
+}
+
+// Append-only assignment audit history (every transition attributed).
+model ExpertReviewAssignmentEvent {
+  id           String   @id @default(cuid())
+  assignmentId String
+  // ASSIGNED | STARTED | SUBMITTED | COMPLETED | EXPIRED | REASSIGNED |
+  // RECUSED | CANCELLED | ADJUDICATION_REQUESTED | ADJUDICATED
+  eventType    String
+  actorKind    String   // ADMIN | REVIEWER | SYSTEM
+  actorId      String   // server-resolved Student.id (or reviewer account id)
+  rationale    String?
+  payload      String?
+  createdAt    DateTime @default(now())
+
+  @@index([assignmentId, createdAt])
+  @@index([eventType])
+}
+
+// ─── BEAN Classroom Intelligence (CI-5E): durable language governance ─────────
+// Replaces the CI-4F process-local capabilityStore (proven non-durable in
+// CI-5A) with three separated, database-backed records. Structural rules:
+// a benchmark pass alone records at most LIMITED; only a qualified bilingual
+// reviewer (CI-5B registry, exact tag/task/domain scope) can approve a
+// MEASURED capability; approvals bind to the exact measurement + model +
+// benchmark; a new model or benchmark requires a new assessment (old bindings
+// are marked SUPERSEDED, never silently extended); revocation preserves the
+// historical approval; TRANSCRIPTION is structurally UNSUPPORTED and no path
+// can flip it.
+model LanguageBenchmarkMeasurement {
+  id                String   @id @default(cuid())
+  languageTag       String   // catalogue base tag (BCP-47 prefix)
+  task              String   // TEXT_UNDERSTANDING | TERMINOLOGY | TRANSLATION | GENERATION (never TRANSCRIPTION)
+  domain            String   @default("") // domain-specific measurement, when relevant ("" = general)
+  dialect           String   @default("") // the variant actually MEASURED, never assumed ("" = none measured)
+  modelProvider     String
+  modelVersion      String
+  benchmarkVersion  String
+  benchmarkChecksum String   // sha256 of the canonical case set (CI-5F harness standard)
+  testRef           String   // per-case reference (e.g. "ci4-lang-bench-1 (5/5 cases)")
+  passed            Boolean  // deterministic benchmark outcome
+  caseCount         Int
+  passedCount       Int
+  measuredAt        DateTime
+  createdAt         DateTime @default(now())
+
+  @@unique([languageTag, task, domain, dialect, modelProvider, modelVersion, benchmarkVersion, benchmarkChecksum])
+  @@index([languageTag, task])
+  @@index([benchmarkVersion])
+}
+
+// Append-only human bilingual review decision. Every row binds to the exact
+// measurement row it judged — an approval without a measurement cannot exist.
+model LanguageCapabilityReview {
+  id                    String   @id @default(cuid())
+  measurementId         String   // the exact measurement under review
+  languageTag           String
+  task                  String
+  domain                String   @default("") // snapshot ("" = general)
+  dialect               String   @default("") // snapshot ("" = none measured)
+  modelProvider         String   // snapshot (binding integrity)
+  modelVersion          String
+  benchmarkVersion      String
+  benchmarkChecksum     String
+  reviewerStudentId     String   // server-resolved (no FK — audit survives deletion)
+  reviewerCode          String   // reviewer-code snapshot
+  reviewerQualification String   // qualification snapshot at decision time
+  decision              String   // APPROVED | REJECTED | CHANGES_REQUESTED
+  rationale             String   // required human reasoning
+  evidence              String   // JSON checklist: meaning preservation, terminology, grammar, naturalness, script correctness, notation, code-switching, register, dialect, ambiguity, unsupported claims, safety/refusal accuracy
+  createdAt             DateTime @default(now())
+
+  @@index([languageTag, task])
+  @@index([measurementId])
+  @@index([reviewerStudentId])
+}
+
+// Effective capability status — derived, then PERSISTED so every process,
+// worker and restart reads the same truth (the CI-5A durability gap, closed).
+model LanguageCapabilityStatus {
+  id                   String   @id @default(cuid())
+  languageTag          String
+  task                 String
+  domain               String   @default("") // "" = general capability
+  dialect              String   @default("") // "" = none measured
+  modelProvider        String?
+  modelVersion         String?
+  benchmarkVersion     String?
+  status               String   // UNSUPPORTED | UNMEASURED | EXPERIMENTAL | LIMITED | IN_REVIEW | VERIFIED | REVOKED | SUPERSEDED
+  basis                String   // STRUCTURAL | DEFAULT_UNMEASURED | MEASUREMENT_ONLY | HUMAN_APPROVED | REVOKED
+  latestMeasurementId  String?
+  approvalCount        Int      @default(0)
+  contributingReviewIds String  @default("[]")
+  supersededBy         String?
+  note                 String
+  updatedAt            DateTime @updatedAt
+
+  @@unique([languageTag, task, domain, dialect, modelProvider, modelVersion, benchmarkVersion])
+  @@index([languageTag, task, status])
+}
+
+// ─── BEAN Classroom Intelligence (CI-5F): expert-labelled benchmark programme ──
+// Independent datasets with expert reference labels, strict split separation
+// (DEVELOPMENT / CALIBRATION / VALIDATION / BLIND_HOLDOUT — holdout labels are
+// restricted to prevent leakage), honest measured metrics with sample sizes,
+// and hard no-self-certification: a benchmark run never mutates pack reviews,
+// language capability status or any other governance ledger.
+model ExpertBenchmarkDataset {
+  id          String   @id @default(cuid())
+  slug        String
+  name        String
+  // SUBJECT_CORRECTNESS | EXPLANATION_QUALITY | REASONING | SOURCE_FIDELITY |
+  // CITATION_ACCURACY | SYLLABUS_ALIGNMENT | LESSON_SUMMARY_QUALITY |
+  // TEACHING_EVALUATION | REFUSAL_ACCURACY | UNCERTAINTY_HANDLING |
+  // HANDOFF_QUALITY | MULTILINGUAL_QUALITY
+  taskKind    String
+  split       String   // DEVELOPMENT | CALIBRATION | VALIDATION | BLIND_HOLDOUT
+  version     String
+  checksum    String   // sha256 of the canonical case set
+  licence     String   // BEAN-AUTHORED-ORIGINAL or a recorded compatible licence
+  domain      String   @default("") // domain-scoped dataset ("" = cross-domain)
+  languageTag String   @default("") // language-scoped dataset ("" = language-agnostic)
+  casesJson   String   // BEAN-authored case array
+  createdBy   String   // server-resolved actor
+  createdAt   DateTime @default(now())
+
+  @@unique([slug, version])
+  @@index([taskKind, split])
+}
+
+// Expert reference labels (append-only per reviewer). An expert reference may
+// record multiple acceptable answers and explicit prohibited conclusions —
+// false certainty is never imposed where legitimate professional disagreement
+// exists (two labels for one case are both preserved, never averaged).
+model ExpertBenchmarkCaseLabel {
+  id                String   @id @default(cuid())
+  datasetId         String
+  datasetVersion    String
+  caseKey           String
+  reviewerProfileId String
+  reviewerCode      String
+  expectedResults   String   // JSON: expected result + accepted alternatives
+  prohibitedConclusions String @default("[]")
+  supportingSources String   @default("[]")
+  confidence        String   // HIGH | MEDIUM | LOW
+  ambiguityNote     String?
+  rubricVersion     String
+  createdAt         DateTime @default(now())
+
+  @@unique([datasetId, datasetVersion, caseKey, reviewerProfileId])
+  @@index([datasetId, caseKey])
+}
+
+// One measured harness run of an agent kind against one dataset version.
+// ran=false (no adapter / no executable path) is recorded honestly — metrics
+// are never fabricated. Every run stores its sample sizes and method.
+model ExpertBenchmarkRun {
+  id               String   @id @default(cuid())
+  datasetId        String
+  datasetVersion   String
+  datasetChecksum  String
+  // LEARNER | TEACHER_JUDGE | SUBJECT_SPECIALIST | LANGUAGE_SPECIALIST |
+  // EVIDENCE_AUDITOR | SAFETY_GUARDIAN | EVALUATION_ORCHESTRATOR |
+  // TEACHER_COACH | REVISION_COACH
+  agentKind        String
+  agentDomain      String   @default("")
+  modelProvider    String
+  modelVersion     String
+  metricsJson      String   // computed metrics + sample sizes + method
+  ran              Boolean
+  runReason        String
+  expertLabelCount Int      @default(0)
+  runBy            String
+  createdAt        DateTime @default(now())
+
+  @@index([datasetId, agentKind])
+  @@index([agentKind, createdAt])
+}
+
+// ─── BEAN Classroom Intelligence (CI-5G): classroom-report audit pilot ────────
+// A privacy-masked expert audit of the EXISTING classroom evaluation reports.
+// The reviewer sees only the masked evidence view (no student names, emails,
+// private messages, individual academic histories or unrelated profile data),
+// records supported / unsupported / ambiguous findings, and the Evidence
+// Auditor's findings stay preserved — corrections are NEW review rows, never
+// edits. Teacher disputes flow through the existing Trust workflow.
+model ClassroomReportAuditReview {
+  id             String   @id @default(cuid())
+  reportId       String   // ClassroomEvaluationReport.id
+  reportVersion  Int      // exact report version audited
+  reportChecksum String   // sha256 of the audited reportJson (binds the review)
+  reviewerStudentId String // server-resolved (no FK — audit survives deletion)
+  reviewerCode   String
+  assignmentId   String?  // the CI-5C assignment that carried the case
+  // SUPPORTED | PARTIALLY_SUPPORTED | NOT_SUPPORTED | CORRECTIONS_RECORDED
+  verdict        String
+  supportedFindings   String @default("[]") // JSON
+  unsupportedFindings String @default("[]") // JSON (claims the report makes without evidence)
+  ambiguousFindings   String @default("[]") // JSON
+  unobservableMarkers String @default("[]") // JSON (dimensions with no transcripts — honestly unobservable)
+  evidenceAuditorFindingsPreserved Boolean @default(true)
+  rationale      String
+  maskingNote    String   // what was masked and why
+  createdAt      DateTime @default(now())
+
+  @@index([reportId, reportVersion])
+  @@index([reviewerStudentId])
+}
+
+// ─── BEAN Classroom Intelligence (CI-5H): re-review lifecycle ─────────────────
+// Expert validation is not permanent by assumption. When a trigger fires (pack
+// change, source revocation, licence change, benchmark update, material model
+// change, qualification expiry, safety-policy change, confirmed material
+// error), a renewal DEMAND is recorded. Previous approvals are never erased —
+// the demand marks the current status appropriately and the resolution is a
+// new, reasoned, admin-authorised event.
+// ─── BEAN Classroom Intelligence (CI-6B): real expert application evidence ────
+// Supporting credential evidence for an expert application. Files live in the
+// RESTRICTED evidence store (db/evidence/, mode 0600, never web-served by any
+// ordinary profile endpoint); this table stores metadata + content hash only.
+// Possession of a document is never treated as proof of its authenticity —
+// verification is a separate human process (ExpertVerificationRecord, CI-6C).
+// FK-less on purpose: the audit trail survives account deletion (CI-5 rule).
+model ExpertCredentialEvidence {
+  id                 String    @id @default(cuid())
+  profileId          String // ExpertReviewerProfile.id (no FK, by design)
+  // CV | CERTIFICATE | LICENCE | EMPLOYMENT_RECORD | PUBLICATION | REFERENCE | OTHER
+  kind               String
+  fileName           String
+  byteSize           Int
+  sha256             String // content hash; purged files keep the hash
+  mimeType           String    // application/pdf | image/png | image/jpeg only
+  storagePath        String    // relative path inside the restricted store
+  // ACTIVE | PURGED — withdrawn/expired applications purge file bytes but
+  // keep the metadata + hash so the audit trail stays truthful.
+  retentionState     String    @default("ACTIVE")
+  purgedAt           DateTime?
+  purgedReason       String?
+  uploadedByStudentId String // server-resolved (never from the client)
+  createdAt          DateTime  @default(now())
+
+  @@index([profileId, createdAt])
+}
+
+// Admin request for additional information/evidence during application review.
+// The applicant answers in place; the loop is fully audited via reviewer events.
+model ExpertApplicationInfoRequest {
+  id                 String    @id @default(cuid())
+  profileId          String // ExpertReviewerProfile.id (no FK, by design)
+  requestText        String
+  status             String    @default("OPEN") // OPEN | ANSWERED
+  responseText       String?
+  requestedByAdminId String // server-resolved administrator
+  requestedAt        DateTime  @default(now())
+  answeredAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([profileId, status])
+}
+
+// ─── BEAN Classroom Intelligence (CI-6E): expert recruitment invitations ──────
+// Admin-controlled recruitment. The RAW invitation token is shown exactly once
+// at creation (copied and shared manually — no email infrastructure is
+// claimed); only its SHA-256 hash is stored. An accepted invitation STARTS OR
+// LINKS an application and NEVER grants reviewer privileges or verification
+// state by itself.
+model ExpertInvitation {
+  id                     String    @id @default(cuid())
+  tokenHash              String    @unique // sha256; raw token never stored
+  // DOMAIN_EXPERT | BILINGUAL_LANGUAGE — the requested (advisory) category
+  category               String
+  requestedDomainsJson   String    @default("[]")
+  requestedLanguagesJson String    @default("[]")
+  note                   String? // admin note shared with the applicant
+  // PENDING | CLAIMED | EXPIRED | REVOKED
+  status                 String    @default("PENDING")
+  createdByAdminId       String // server-resolved administrator
+  expiresAt              DateTime
+  claimedByStudentId     String?
+  claimedAt              DateTime?
+  revokedReason          String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([status, expiresAt])
+  @@index([createdByAdminId, createdAt])
+}
+
+// ─── BEAN Classroom Intelligence (CI-6C): independent credential verification ──
+// Append-only record of ONE human verification examination of one credential.
+// A record never by itself changes the reviewer lifecycle (strict CI-5B
+// transition table) or any content-approval authority. Honest method
+// vocabulary — no third-party verification result is fabricated. FK-less on
+// purpose: the audit trail survives account deletion (CI-5 rule).
+model ExpertVerificationRecord {
+  id                   String    @id @default(cuid())
+  profileId            String // ExpertReviewerProfile.id (no FK, by design)
+  // DEGREE | CERTIFICATION | LICENCE | EMPLOYMENT | PUBLICATION | REFERENCE | OTHER
+  credentialType       String
+  issuingInstitution   String
+  // What the credential covers (domain ids and/or language tags), as text.
+  qualificationScope   String
+  // JSON string[] of ExpertCredentialEvidence ids examined for this decision.
+  evidenceIds          String    @default("[]")
+  // DOCUMENT_EXAMINATION | ISSUING_BODY_REFERENCE | PUBLISHED_REGISTRY
+  verificationMethod   String
+  // Registry/reference detail when the method used an external check.
+  referenceDetail      String?
+  // VERIFIED | REJECTED | NEEDS_MORE_EVIDENCE | SUPERSEDED
+  decision             String
+  // Required for every decision — especially adverse or changed ones.
+  reason               String
+  expiresAt            DateTime?
+  verifiedByAdminId    String // server-resolved administrator
+  verifiedAt           DateTime
+  createdAt            DateTime  @default(now())
+
+  @@index([profileId, createdAt])
+}
+
+model ExpertReviewRenewalDemand {
+  id          String    @id @default(cuid())
+  subjectType String    // DOMAIN_PACK | LANGUAGE_CAPABILITY | CLASSROOM_REPORT
+  subjectKey  String    // domainId | "tag:task:domain" | report id
+  trigger     String    // PACK_CHANGED | SOURCE_REVOKED | LICENCE_CHANGED | BENCHMARK_UPDATED | MODEL_CHANGED | QUALIFICATION_EXPIRED | SAFETY_POLICY_CHANGED | MATERIAL_ERROR
+  detail      String
+  demandedBy  String    // server-resolved actor
+  status      String    @default("OPEN") // OPEN | RESOLVED
+  resolution  String?
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([subjectType, subjectKey, status])
+  @@index([trigger, status])
+}
+
+// ─── CI-7E: structured disagreement analysis (append-only) ───────────────────
+// One row per analysed genuine reviewer disagreement on an exact pack version
+// + checksum. Never edited: corrections of the analysis itself are NEW rows.
+// Preserves the original reviewer decisions, the rubric dimensions involved,
+// the evidence each reviewer cited, the classification (FACTUAL /
+// INTERPRETIVE / RUBRIC_RELATED / MIXED), the authorised adjudication outcome
+// where one exists, and whether a correction/version change/re-review is
+// needed. FK-less by design: audit history survives account deletion.
+model Ci7DisagreementAnalysis {
+  id                    String   @id @default(cuid())
+  packId                String
+  packVersion           String
+  packChecksum          String
+  // JSON string[] of ClassroomPackReview ids involved
+  reviewIdsJson         String
+  // JSON [{reviewerStudentId, decision, rationale}] — the original decisions, verbatim
+  decisionsJson         String
+  // JSON string[] of rubric section ids in dispute (A–F subset)
+  rubricDimensionsJson  String
+  // JSON [{reviewerStudentId, cited}] — evidence each reviewer cited
+  evidenceCitedJson     String
+  // FACTUAL | INTERPRETIVE | RUBRIC_RELATED | MIXED
+  classification        String
+  adjudicationRef       String?
+  adjudicationOutcome   String?
+  correctionRequired    Boolean  @default(false)
+  correctionApplied     Boolean  @default(false)
+  packVersionChanged    Boolean  @default(false)
+  reReviewRequired      Boolean  @default(false)
+  analysis              String
+  recordedByAdminId     String
+  recordedByAdminName   String
+  createdAt             DateTime @default(now())
+
+  @@index([packId, createdAt])
+  @@index([packChecksum])
+}
+
+// ─── CI-7G: pilot activation events (append-only) ────────────────────────────
+// The restricted pilot activation ledger. The CURRENT activation state is
+// derived from the LATEST event for the pack — default is DISABLED (no rows
+// = never activated). ACTIVATED requires the pack's existing CI-4/CI-5
+// approval authority to have recorded genuine approvals; DEACTIVATED is the
+// kill switch; ROLLED_BACK records the restore to the previous safe state.
+model Ci7PilotActivation {
+  id              String   @id @default(cuid())
+  // ACTIVATED | DEACTIVATED | REACTIVATED | ROLLED_BACK
+  eventType       String
+  packId          String
+  packVersion     String
+  packChecksum    String
+  pilotScope      String
+  protocolVersion String
+  reason          String
+  actorAdminId    String
+  actorAdminName  String
+  createdAt       DateTime @default(now())
+
+  @@index([packId, createdAt])
+}

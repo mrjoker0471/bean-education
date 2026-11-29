@@ -141,13 +141,34 @@ of these hold:
 - the working tree has uncommitted changes;
 - the local HEAD is not pushed (remote tip ≠ local tip, or the branch is
   missing on the remote);
-- a remote feature branch carries commits missing from main (ahead-only
-  work), is behind main (synchronization debt), or is divergent/unprovable;
-- the ledger's claimed commits / merge commit are not ancestors of the live
-  `origin/main`, or its `finalMainSha` no longer matches;
+- a remote feature branch is behind main (synchronization debt), divergent, or
+  unprovable;
+- a remote feature branch carries milestone commits that the ledger records as
+  integrated (COMPLETE/MERGED) but main does not actually contain — unmerged
+  feature commits incorrectly recorded as complete;
+- the ledger's claimed commits / merge commit / recorded `finalMainSha` are
+  not ancestors of the live `origin/main`;
 - the milestone's PR is open/unresolved;
 - required CI is pending or failing — verified through `gh` when available;
   otherwise reported as an explicit MANUAL item that keeps the gate open.
+
+### Historical-record rule (BRANCH-SYNC-1)
+
+`finalMainSha` is the main SHA as it stood right after THAT milestone's merge.
+It is historical evidence and must remain immutable: later legitimate merges
+advance `main`, and the gate must NOT fail a completed milestone merely
+because main moved on, NOR rewrite the recorded SHA to whatever main happens
+to be today. Historical validation is by ancestry:
+
+- recorded `finalMainSha` must be an ancestor of the live `origin/main`;
+- recorded `mergeCommitSha` must be an ancestor of the live `origin/main`;
+- every recorded milestone commit must be an ancestor of the live
+  `origin/main`.
+
+An ordinary in-flight feature branch (AHEAD-ONLY, zero behind) that no
+ledger milestone claims as integrated never blocks another milestone's gate —
+that is the documented normal state of feature work (finish the milestone,
+open the PR). It is reported as a note, never silently ignored.
 
 The gate is read-only. It never pushes, merges, deletes, rewrites, or force-
 updates anything; it only proves state and refuses to bless an unfinished
