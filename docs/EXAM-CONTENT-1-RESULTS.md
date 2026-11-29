@@ -125,12 +125,35 @@ unchanged (source pin).
 
 ### Full regression suite (CI parity: `bun test --isolate`)
 
+Local run on the feature commit `176767f`:
+
 ```
 1961 pass
 0 fail
 12284 expect() calls
 Ran 1961 tests across 145 files. [92.92s]
 ```
+
+Preserved CI evidence (corrected 2026-11-29 during BRANCH-SYNC-1, after
+inspecting the actual run logs): the CI runs for this milestone measured one
+test more, because the ledger-sync commit `5afd439` (which added the
+exam-content-1 ledger-record test to `ci5-baseline-audit.test.ts`) rode on
+top of `176767f` before CI executed. CI-measured output, byte-identical in
+run #368 (push, branch tip `a0a4e85`), run #369 (pull_request, PR #59, same
+head) and run #370 (push, main at merge `68a3d30`):
+
+```
+1962 pass
+0 fail
+12289 expect() calls
+Ran 1962 tests across 145 files.
+```
+
+The 1-test / 5-assertion delta between the local figure above and the CI
+figure is exactly the ledger-record test introduced by `5afd439` — both
+numbers are honest for the commits they measured, and the committed ledger
+now records the CI-measured evidence (1962 / 12289, runs #368–#370) as the
+authoritative suite result for this milestone.
 
 All pre-existing suites pass unchanged — including `exam-lock.test.ts` (26
 tests), `safeguard-alignment.test.ts`, the PYQ intake suites
