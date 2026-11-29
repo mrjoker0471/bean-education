@@ -30,7 +30,7 @@ Every commit is accounted for exactly once. Fields:
 | `pr` | PR number/state (`NONE` \| `OPEN` \| `MERGED`) and URL |
 | `mergeCommitSha` | The merge commit that integrated the milestone |
 | `ci` | Actions run IDs + conclusions for the milestone commits |
-| `finalMainSha` | `origin/main` SHA after the merge |
+| `finalMainSha` | `origin/main` SHA after the merge. Historical evidence: it must remain immutable and must stay an ancestor of the live main as later merges advance it — it is never rewritten to "whatever main is today" |
 | `syncStatus` | Feature branch vs main after the merge (`PENDING` \| `SYNCHRONIZED`) |
 | `status` | `IN_PROGRESS` \| `PUSHED` \| `PR_OPEN` \| `MERGED` \| `COMPLETE` |
 
@@ -49,10 +49,16 @@ reported COMPLETE when any of the following is true:
 - A required PR is still open/unresolved (checked via `gh` when available;
   otherwise reported as an explicit manual verification step — never assumed).
 - Required CI is pending or failing (same availability rule).
-- A commit is missing from the published integration history (not an ancestor
-  of `origin/main` after the merge).
-- Required synchronization checks have not completed (any branch behind main,
-  divergent, unprovable, or unmerged ahead-only work outstanding).
+- A milestone commit, merge commit, or recorded `finalMainSha` is not an
+  ancestor of the live `origin/main` — the recorded historical SHAs stay
+  immutable and must remain reachable from main (BRANCH-SYNC-1 rule).
+- A remote feature branch is behind main, divergent, or unprovable, or carries
+  commits that some ledger milestone records as integrated (COMPLETE/MERGED)
+  but main does not contain (unmerged work incorrectly recorded as complete).
+- Required synchronization checks have not completed (synchronization debt
+  outstanding). Ordinary in-flight ahead-only branches that no recorded
+  milestone claims are reported as notes — they are normal feature work, not
+  synchronization debt.
 
 The gate exits non-zero and prints the exact outstanding items. It is
 read-only: it never pushes, merges, deletes, rewrites or updates anything.
@@ -86,6 +92,7 @@ read-only: it never pushes, merges, deletes, rewrites or updates anything.
 | Homepage editorial refresh | feat/bean-classroom-intelligence-ci2 | #36 | `efb10eb` | COMPLETE (PR #36 MERGED 2026-11-24; homepage commits d7851f4/2c5c5fb proven ancestors of main; reconciled 2026-11-29) |
 | EXAM-LOCK-1 — locked topic practice & custom timers | feat/bean-education-exam-lock-1 | #58 | `0c154f6` | COMPLETE (PR #58 MERGED 2026-11-29T03:11:27Z; CI runs #364/#365/#366 SUCCESS; all 21 files verified on the PR; merge commit 0c154f6 = live origin/main; entry recorded at publication time — see docs/EXAM-LOCK-1-RESULTS.md §6.2) |
 | EXAM-CONTENT-1 — verified exam coverage intelligence | feat/bean-education-exam-content-1 | #59 | `68a3d30` | COMPLETE (PR #59 MERGED; CI runs #368/#369/#370 SUCCESS; all 3 feature commits proven ancestors of main; feature branch ff-synchronized to the merge commit; docs-only completion record — see docs/EXAM-CONTENT-1-RESULTS.md) |
+| BRANCH-SYNC-1 — branch reconciliation + milestone history gate | chore/bean-education-branch-sync-1 | (in flight) | — | IN_PROGRESS (historical-finalMainSha ancestry gate correction + regression tests + repo-wide audit/reconciliation — see docs/BRANCH-SYNC-1-AUDIT.md; completion evidence appended as verified) |
 
 Pre-ledger entries (`commits: []`, `ci: []` + notes) document only what is
 verified from main's merge history; nothing is inferred.

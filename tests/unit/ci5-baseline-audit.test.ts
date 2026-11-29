@@ -39,13 +39,21 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 32 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1)', () => {
-    expect(ledger.milestones.length).toBe(32)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(32)
+  test('ledger has 33 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1)', () => {
+    expect(ledger.milestones.length).toBe(33)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(33)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
     expect(['PUSHED', 'COMPLETE']).toContain(ci5!.status)
+  })
+
+  test('branch-sync-1 ledger record exists for the repository-maintenance milestone', () => {
+    const sync = ledger.milestones.find((m) => m.id === 'branch-sync-1')
+    expect(sync).toBeDefined()
+    expect(sync!.branch).toBe('chore/bean-education-branch-sync-1')
+    expect(sync!.baseMainSha).toBe('514c2a07fce5e31703e9f6315be132762d7d5566')
+    expect(['IN_PROGRESS', 'PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(sync!.status)
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
