@@ -1595,21 +1595,37 @@
       "commits": [
         "176767f"
       ],
-      "remoteFeatureSha": "5afd4399853b4b55871674c1fc945825f38e44bc",
-      "pushVerifiedAt": "2026-11-29T05:05:00Z",
+      "remoteFeatureSha": "a0a4e85f5e37389431287bdac079591cfd428357",
+      "pushVerifiedAt": "2026-11-29T04:58:00Z",
       "pr": {
-        "number": null,
-        "state": "NONE",
-        "url": null
+        "number": 59,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/59"
       },
-      "mergeCommitSha": null,
-      "ci": [],
-      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only. | 2026-11-29 push: normal (non-force) push created the remote branch; git ls-remote verified tip 5afd439 (= this ledger commit, riding on feature commit 176767f) and main still 0c154f69. Status PUSHED; PR/CI/merge evidence appended as verified.",
-      "finalMainSha": null,
-      "syncStatus": "PENDING",
-      "status": "PUSHED",
+      "mergeCommitSha": "68a3d30d966f7bd49d12b60fe8d1c89a0fef3e6c",
+      "ci": [
+        {
+          "runId": "46226448637",
+          "conclusion": "SUCCESS",
+          "subject": "run #368 (event push) on branch tip a0a4e85 (feat/bean-education-exam-content-1) — verified via authenticated REST API"
+        },
+        {
+          "runId": "46226582968",
+          "conclusion": "SUCCESS",
+          "subject": "run #369 (event pull_request) for PR #59 on head a0a4e85 — verified via authenticated REST API"
+        },
+        {
+          "runId": "46226611545",
+          "conclusion": "SUCCESS",
+          "subject": "run #370 (event push) on main at the PR #59 merge commit 68a3d30 — the post-merge main gate, verified via authenticated REST API"
+        }
+      ],
+      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only. | 2026-11-29 push: normal (non-force) push created the remote branch; git ls-remote verified tip 5afd439 (= this ledger commit, riding on feature commit 176767f) and main still 0c154f69. Status PUSHED; PR/CI/merge evidence appended as verified. | 2026-11-29 close-out: push sequence verified via git ls-remote after each push (5afd439 after the feature push; a0a4e85 = the final ledger-sync tip, verified before the PR). PR #59 (base main, 30 files) opened and verified via the authenticated REST API (base/head SHAs + file count). CI runs #368/#369 on the pushed head and #370 on the merge commit all SUCCESS (run IDs verified via authenticated REST). Merged through the repository's authorized process with merge commit 68a3d30 = live origin/main; all feature commits (176767f, 5afd439, a0a4e85) proven ancestors of main via git merge-base --is-ancestor. Feature branch fast-forward synchronized to the merge commit 68a3d30 (ordinary non-force push; remote tip a0a4e85..68a3d30 verified via ls-remote) — SYNCHRONIZED per repo policy. Ledger status COMPLETE: every required publication, PR, CI and ancestry check is proven. The pre-existing repo-wide branch drift (37 fast-forward candidates + 2 divergent branches behind/ahead of main, accumulated across the merges since the 2026-11-24 branch reconciliation) is documented in the gate output and predates this milestone; it is a repository-hygiene operation outside this milestone's scope.",
+      "finalMainSha": "68a3d30d966f7bd49d12b60fe8d1c89a0fef3e6c",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
       "evidence": "docs/EXAM-CONTENT-1-RESULTS.md; docs/EXAM-CONTENT-COVERAGE-1.md (measured baseline: configured DB empty — zero catalogue/content rows; seed inventory 77 exams / 1,992 topics / 9,487 ORIGINAL VERIFIED questions measured in a throwaway fixture only); 12 genuine browser screenshots under docs/screenshots/exam-content-1/",
-      "updatedAt": "2026-11-29T05:05:00Z"
+      "updatedAt": "2026-11-29T05:20:00Z"
     }
   ],
   "branchReconciliation": {
