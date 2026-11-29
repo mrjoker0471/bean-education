@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import type { AttemptStateDTO } from '@/lib/types'
 import { useAppStore } from '@/lib/store'
 import { formatClock } from '@/components/bean/format'
+import { TOPIC_PRACTICE_TIMING_MODE } from '@/lib/exam-lock'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -13,7 +14,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { cn } from '@/lib/utils'
-import { CheckCircle2, Flag, Loader2, RotateCcw, TimerOff } from 'lucide-react'
+import { CheckCircle2, EyeOff, Flag, Loader2, RotateCcw, Timer, TimerOff } from 'lucide-react'
 
 type StateResponse = AttemptStateDTO & { redirect?: string }
 
@@ -199,6 +200,11 @@ export function TestRunnerView({ attemptId }: { attemptId: string }) {
   const unanswered = total - answeredCount
   const currentMarked = marked.get(q.id) ?? false
   const backDocId = state.source === 'RIISHE' ? state.documentId : null
+  // EXAM-LOCK-1: locked topic practice — the topic identity is hidden until
+  // submission (server masks the title and per-question topic labels; the
+  // runner additionally refuses to render them) and the timing shown is the
+  // student's custom practice choice, clearly not official exam time.
+  const lockedTopicPractice = state.config.timingMode === TOPIC_PRACTICE_TIMING_MODE
 
   const selectAnswer = (qid: string, idx: number) => {
     const next = { ...answersRef.current, [qid]: idx }
@@ -242,6 +248,16 @@ export function TestRunnerView({ attemptId }: { attemptId: string }) {
               {state.examLabel}
               {state.source === 'RIISHE' && (
                 <Badge variant="outline" className="border-gold/40 bg-gold/10 text-gold">Riishe test</Badge>
+              )}
+              {lockedTopicPractice && (
+                <Badge variant="outline" className="border-gold/40 bg-gold/10 text-gold">
+                  <EyeOff className="mr-1 h-3 w-3" aria-hidden /> Topic hidden until submission
+                </Badge>
+              )}
+              {lockedTopicPractice && (
+                <Badge variant="outline" className="border-border bg-elevated text-muted-foreground">
+                  <Timer className="mr-1 h-3 w-3" aria-hidden /> Custom practice timing · {state.config.durationMin} min
+                </Badge>
               )}
             </p>
             {backDocId && (
@@ -294,7 +310,7 @@ export function TestRunnerView({ attemptId }: { attemptId: string }) {
               <p className="text-sm font-semibold text-foreground">
                 Question <span className="text-gold">{current + 1}</span> of {total}
               </p>
-              {q.topicName && (
+              {!lockedTopicPractice && q.topicName && (
                 <Badge variant="outline" className="max-w-[16rem] truncate border-border text-muted-foreground">{q.topicName}</Badge>
               )}
             </div>

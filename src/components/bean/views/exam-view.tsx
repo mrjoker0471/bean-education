@@ -31,6 +31,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/hooks/use-toast'
+import { TopicDurationDialog } from '@/components/bean/topic-duration-dialog'
 import { cn } from '@/lib/utils'
 import {
   ArrowLeft,
@@ -81,6 +82,13 @@ export function ExamView({ slug, initialTab }: { slug: string; initialTab?: stri
   const [reloadToken, setReloadToken] = useState(0)
   const [tab, setTab] = useState<TabId>(normalizeTab(initialTab))
   const [pendingTopicId, setPendingTopicId] = useState<string | null>(null)
+  // EXAM-LOCK-1: topic-practice starts open the duration-selection dialog —
+  // the student must choose a custom practice duration before the attempt
+  // begins (validated again server-side). Shared by Study, Intelligence and
+  // Practice layers.
+  const [durationTopic, setDurationTopic] = useState<{ id: string; name: string; questionCount: number } | null>(null)
+  const [durationPending, setDurationPending] = useState(false)
+  const [durationError, setDurationError] = useState<string | null>(null)
   // The selected topic shared across the three layers (Study ⇄ Intelligence ⇄ Practice)
   const [focusTopic, setFocusTopic] = useState<FocusTopic | null>(null)
 
@@ -151,14 +159,45 @@ export function ExamView({ slug, initialTab }: { slug: string; initialTab?: stri
       })
       return
     }
-    if (pendingTopicId) return
-    setPendingTopicId(topic.id)
-    api.startTest({ guestId, topicId: topic.id })
-      .then(r => navigate({ view: 'test', attemptId: r.attemptId }))
-      .catch(e => {
-        toast({ title: 'Could not start the practice test', description: e.message, variant: 'destructive' })
+    // EXAM-LOCK-1: open the duration-selection step instead of starting directly.
+    setDurationError(null)
+    setDurationTopic({ id: topic.id, name: topic.name, questionCount: topic.questionCount })
+  }
+
+  /** Confirmed start from the duration-selection dialog (custom practice timing). */
+  const confirmTopicStart = (durationMin: number) => {
+    if (!durationTopic || !guestId || durationPending) return
+    setDurationPending(true)
+    setDurationError(null)
+    // Existing spinner signal: topic buttons in Study/Intelligence show the
+    // in-flight state while the attempt is being prepared.
+    setPendingTopicId(durationTopic.id)
+    api.startTest({ guestId, topicId: durationTopic.id, durationMin })
+      .then(r => {
+        setDurationTopic(null)
+        navigate({ view: 'test', attemptId: r.attemptId })
       })
-      .finally(() => setPendingTopicId(null))
+      .catch(e => {
+        setDurationError(e instanceof Error ? e.message : 'Could not start the practice test')
+      })
+      .finally(() => {
+        setDurationPending(false)
+        setPendingTopicId(null)
+      })
+  }
+
+  /** Topic-practice picker (Practice tab) — same duration-selection step. */
+  const startTopicFromPicker = (topicId: string, topicName: string, questionCount: number) => {
+    if (!guestId) {
+      toast({
+        title: 'Preparing your session',
+        description: 'Your guest profile is still initialising — try again in a moment.',
+        variant: 'destructive',
+      })
+      return
+    }
+    setDurationError(null)
+    setDurationTopic({ id: topicId, name: topicName, questionCount })
   }
 
   // ─── Loading ───
@@ -376,9 +415,21 @@ export function ExamView({ slug, initialTab }: { slug: string; initialTab?: stri
             guestId={guestId}
             slug={slug}
             focusTopic={focusTopic}
+            onStartTopic={startTopicFromPicker}
           />
         )}
       </div>
+
+      {/* EXAM-LOCK-1 — topic-practice duration selection (mandatory step) */}
+      <TopicDurationDialog
+        topicName={durationTopic?.name ?? ''}
+        questionCount={durationTopic?.questionCount ?? 0}
+        open={durationTopic !== null}
+        pending={durationPending}
+        error={durationError}
+        onOpenChange={o => { if (!o) setDurationTopic(null) }}
+        onConfirm={confirmTopicStart}
+      />
     </div>
   )
 }
@@ -702,11 +753,14 @@ function PracticeTab({
   guestId,
   slug,
   focusTopic,
+  onStartTopic,
 }: {
   data: ExamDetailDTO
   guestId: string
   slug: string
   focusTopic: FocusTopic | null
+  /** EXAM-LOCK-1: topic starts open the shared duration-selection dialog. */
+  onStartTopic: (topicId: string, topicName: string, questionCount: number) => void
 }) {
   const navigate = useAppStore(s => s.navigate)
 
@@ -736,8 +790,6 @@ function PracticeTab({
   const startRevision = () =>
     runStart('REVISION', () => api.startTest({ guestId, examId: data.exam.id, type: 'REVISION' }))
 
-  const startTopic = (topicId: string) =>
-    runStart(topicId, () => api.startTest({ guestId, topicId }))
 
   const mocks = data.templates.filter(t => t.type === 'MIXED')
   const subjectTests = data.templates.filter(t => t.type === 'SUBJECT')
@@ -863,9 +915,9 @@ function PracticeTab({
                       key={topic.id}
                       type="button"
                       disabled={pendingId === topic.id}
-                      onClick={() => startTopic(topic.id)}
+                      onClick={() => onStartTopic(topic.id, topic.name, topic.questionCount)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1.5 text-xs text-foreground transition-colors hover:border-gold/40 hover:text-gold disabled:opacity-50 sm:text-[13px]"
-                      aria-label={`Start topic practice: ${topic.name} (${topic.questionCount} questions available)`}
+                      aria-label={`Choose duration and start topic practice: ${topic.name} (${topic.questionCount} questions available)`}
                     >
                       {pendingId === topic.id
                         ? <Loader2 className="h-3 w-3 animate-spin text-gold" aria-hidden />

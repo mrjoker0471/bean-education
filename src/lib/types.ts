@@ -177,7 +177,14 @@ export interface AttemptStateDTO {
   source: 'BANK' | 'RIISHE'
   documentId: string | null
   riisheTestId: string | null
-  config: { count: number; durationMin: number; marksPerQuestion: number; negativeMark: number }
+  config: {
+    count: number
+    durationMin: number
+    marksPerQuestion: number
+    negativeMark: number
+    // EXAM-LOCK-1: 'CUSTOM_TOPIC_PRACTICE' on custom-timed topic practice only.
+    timingMode?: string
+  }
   serverNow: number
   endsAt: number
   answeredCount: number
@@ -209,7 +216,14 @@ export interface AttemptResultDTO {
   documentId: string | null
   riisheTestId: string | null
   status: 'SUBMITTED' | 'TIMED_OUT'
-  config: { count: number; durationMin: number; marksPerQuestion: number; negativeMark: number }
+  config: {
+    count: number
+    durationMin: number
+    marksPerQuestion: number
+    negativeMark: number
+    // EXAM-LOCK-1: 'CUSTOM_TOPIC_PRACTICE' on custom-timed topic practice only.
+    timingMode?: string
+  }
   score: number
   maxScore: number
   correctCount: number
