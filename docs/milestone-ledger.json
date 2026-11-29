@@ -1586,6 +1586,30 @@
       "status": "COMPLETE",
       "evidence": "docs/EXAM-LOCK-1-RESULTS.md (implementation evidence sections 1-5 preserved; section 6.2 carries the verified publication record); 9 genuine browser screenshots under docs/screenshots/exam-lock-1/",
       "updatedAt": "2026-11-29T04:05:00Z"
+    },
+    {
+      "id": "exam-content-1",
+      "title": "EXAM-CONTENT-1 — Verified Exam Coverage Intelligence: aggregate-only coverage service (exam/stage/subject/unit/topic by source and verification state, real practice-eligibility per topic against the unchanged VERIFIED-only/minimum-4 contract), curator-only GET /api/pyq/coverage, and a Coverage tab inside PYQ Studio with filters, drill-down, pagination and honest empty states; EXAM-LOCK-1 records and three PUSHED ledger entries reconciled from GitHub merge evidence; intake workflow audited, preserved unchanged",
+      "branch": "feat/bean-education-exam-content-1",
+      "baseMainSha": "0c154f690ac70d191d855e990d54f2ce9c99719e",
+      "commits": [
+        "176767f"
+      ],
+      "remoteFeatureSha": null,
+      "pushVerifiedAt": null,
+      "pr": {
+        "number": null,
+        "state": "NONE",
+        "url": null
+      },
+      "mergeCommitSha": null,
+      "ci": [],
+      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only.",
+      "finalMainSha": null,
+      "syncStatus": "PENDING",
+      "status": "IN_PROGRESS",
+      "evidence": "docs/EXAM-CONTENT-1-RESULTS.md; docs/EXAM-CONTENT-COVERAGE-1.md (measured baseline: configured DB empty — zero catalogue/content rows; seed inventory 77 exams / 1,992 topics / 9,487 ORIGINAL VERIFIED questions measured in a throwaway fixture only); 12 genuine browser screenshots under docs/screenshots/exam-content-1/",
+      "updatedAt": "2026-11-29T04:55:00Z"
     }
   ],
   "branchReconciliation": {
