@@ -1595,8 +1595,8 @@
       "commits": [
         "176767f"
       ],
-      "remoteFeatureSha": null,
-      "pushVerifiedAt": null,
+      "remoteFeatureSha": "5afd4399853b4b55871674c1fc945825f38e44bc",
+      "pushVerifiedAt": "2026-11-29T05:05:00Z",
       "pr": {
         "number": null,
         "state": "NONE",
@@ -1604,12 +1604,12 @@
       },
       "mergeCommitSha": null,
       "ci": [],
-      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only.",
+      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only. | 2026-11-29 push: normal (non-force) push created the remote branch; git ls-remote verified tip 5afd439 (= this ledger commit, riding on feature commit 176767f) and main still 0c154f69. Status PUSHED; PR/CI/merge evidence appended as verified.",
       "finalMainSha": null,
       "syncStatus": "PENDING",
-      "status": "IN_PROGRESS",
+      "status": "PUSHED",
       "evidence": "docs/EXAM-CONTENT-1-RESULTS.md; docs/EXAM-CONTENT-COVERAGE-1.md (measured baseline: configured DB empty — zero catalogue/content rows; seed inventory 77 exams / 1,992 topics / 9,487 ORIGINAL VERIFIED questions measured in a throwaway fixture only); 12 genuine browser screenshots under docs/screenshots/exam-content-1/",
-      "updatedAt": "2026-11-29T04:55:00Z"
+      "updatedAt": "2026-11-29T05:05:00Z"
     }
   ],
   "branchReconciliation": {

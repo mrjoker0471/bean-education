@@ -85,7 +85,7 @@ read-only: it never pushes, merges, deletes, rewrites or updates anything.
 | Classroom Intelligence CI-1 | feat/bean-classroom-intelligence | #31+#32 | `e5782af` | COMPLETE (PRs #31/#32 MERGED 2026-11-23; all 6 milestone commits proven ancestors of main; reconciled 2026-11-29 — see docs/CLASSROOM-INTELLIGENCE-RESULTS.md) |
 | Homepage editorial refresh | feat/bean-classroom-intelligence-ci2 | #36 | `efb10eb` | COMPLETE (PR #36 MERGED 2026-11-24; homepage commits d7851f4/2c5c5fb proven ancestors of main; reconciled 2026-11-29) |
 | EXAM-LOCK-1 — locked topic practice & custom timers | feat/bean-education-exam-lock-1 | #58 | `0c154f6` | COMPLETE (PR #58 MERGED 2026-11-29T03:11:27Z; CI runs #364/#365/#366 SUCCESS; all 21 files verified on the PR; merge commit 0c154f6 = live origin/main; entry recorded at publication time — see docs/EXAM-LOCK-1-RESULTS.md §6.2) |
-| EXAM-CONTENT-1 — verified exam coverage intelligence | feat/bean-education-exam-content-1 | (publication in progress) | — | IN_PROGRESS (implementation commit verified locally: 1961/0 tests, tsc/lint/build clean, browser-verified at 1440/1366/390; ledger entry recorded by the milestone's ledger commit — see docs/EXAM-CONTENT-1-RESULTS.md) |
+| EXAM-CONTENT-1 — verified exam coverage intelligence | feat/bean-education-exam-content-1 | (PR pending) | — | PUSHED (tip `5afd439` ls-remote-verified; implementation commit `176767f` verified locally: 1962/0 tests, tsc/lint/build clean, browser-verified at 1440/1366/390 — see docs/EXAM-CONTENT-1-RESULTS.md) |
 
 Pre-ledger entries (`commits: []`, `ci: []` + notes) document only what is
 verified from main's merge history; nothing is inferred.
