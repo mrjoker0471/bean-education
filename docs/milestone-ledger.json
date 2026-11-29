@@ -1632,22 +1632,24 @@
       "title": "BRANCH-SYNC-1 — Repository-wide branch reconciliation + milestone gate correction: historical-finalMainSha ancestry validation in scripts/branch-health.mjs (recorded finalMainSha/mergeCommitSha/commits proven ancestors of live main; recorded SHAs never rewritten), precise unmerged-work detection (ahead-only branches block only when a ledger milestone's recorded commits are stranded off main; ordinary in-flight branches are notes), full remote-branch audit (docs/BRANCH-SYNC-1-AUDIT.md) and safe reconciliation of every behind/divergent branch by ordinary fast-forward or merge pushes; EXAM-CONTENT-1 test-count corrected from the preserved CI logs",
       "branch": "chore/bean-education-branch-sync-1",
       "baseMainSha": "514c2a07fce5e31703e9f6315be132762d7d5566",
-      "commits": [],
-      "remoteFeatureSha": null,
-      "pushVerifiedAt": null,
+      "commits": [
+        "31c3e5f728d8c3c01943ee663ec806320efae34b"
+      ],
+      "remoteFeatureSha": "31c3e5f728d8c3c01943ee663ec806320efae34b",
+      "pushVerifiedAt": "2026-11-29T05:44:00Z",
       "pr": {
-        "number": null,
-        "state": "NONE",
-        "url": null
+        "number": 61,
+        "state": "OPEN",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/61"
       },
       "mergeCommitSha": null,
       "ci": [],
-      "ciNote": "Repository-maintenance milestone (no product/source changes): scripts/branch-health.mjs gate correction + regression tests (tests/unit/branch-health-gate.test.ts, fixture git repositories), docs/GIT-BRANCH-HYGIENE.md + docs/MILESTONE-LEDGER.md gate documentation, docs/BRANCH-SYNC-1-AUDIT.md fresh audit, EXAM-CONTENT-1 test-count correction, ledger updates. Status is IN_PROGRESS at commit time: push, PR, CI, merge, branch reconciliation and gate evidence is appended to this entry (or recorded via a completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry, reconciliation via per-branch ls-remote verification. Baseline verified afresh at 514c2a07 (PR #60 merge; 37 fast-forward candidates + 2 divergent + 2 in-sync measured live, docs/BRANCH-SYNC-1-AUDIT.md).",
+      "ciNote": "Repository-maintenance milestone (no product/source changes): scripts/branch-health.mjs gate correction + regression tests (tests/unit/branch-health-gate.test.ts, fixture git repositories), docs/GIT-BRANCH-HYGIENE.md + docs/MILESTONE-LEDGER.md gate documentation, docs/BRANCH-SYNC-1-AUDIT.md fresh audit, EXAM-CONTENT-1 test-count correction, ledger updates. Status is IN_PROGRESS at commit time: push, PR, CI, merge, branch reconciliation and gate evidence is appended to this entry (or recorded via a completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry, reconciliation via per-branch ls-remote verification. Baseline verified afresh at 514c2a07 (PR #60 merge; 37 fast-forward candidates + 2 divergent + 2 in-sync measured live, docs/BRANCH-SYNC-1-AUDIT.md). | 2026-11-29 push: normal (non-force) push created the remote branch; git ls-remote verified tip 31c3e5f == local HEAD (origin had no prior branch, main still 514c2a07). Status PUSHED; PR/CI/merge/reconciliation evidence appended as each is verified.",
       "finalMainSha": null,
       "syncStatus": "PENDING",
-      "status": "IN_PROGRESS",
+      "status": "PUSHED",
       "evidence": "docs/BRANCH-SYNC-1-AUDIT.md; tests/unit/branch-health-gate.test.ts (13 fixture-repo regression tests); docs/GIT-BRANCH-HYGIENE.md (historical-record rule)",
-      "updatedAt": "2026-11-29T05:40:00Z"
+      "updatedAt": "2026-11-29T05:44:00Z"
     }
   ],
   "branchReconciliation": {
