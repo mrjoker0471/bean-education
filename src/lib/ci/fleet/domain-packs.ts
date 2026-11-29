@@ -142,15 +142,27 @@ export interface PackCheck {
   detail: string
 }
 
-function canonicalJson(pack: DomainPack): string {
-  // Deterministic canonical form: sorted keys, JSON.stringify of a rebuilt
-  // object with stable ordering — checksum covers content, not formatting.
-  return JSON.stringify(pack, Object.keys(pack).sort())
+/** Deterministic canonical JSON: keys sorted at EVERY level (CI-4E fix — the
+ *  CI-3 form used a replacer-array allowlist of TOP-LEVEL keys only, which
+ *  silently dropped all nested content (glossary fields, benchmark results,
+ *  language support) from the checksum; the curator review binding and
+ *  benchmark recording require the checksum to cover the whole pack). */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map((v) => canonicalJson(v)).join(',')}]`
+  if (value !== null && typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+function canonicalJsonForPack(pack: DomainPack): string {
+  return canonicalJson(pack)
 }
 
 /** sha256 over the canonical pack JSON — the pack's integrity checksum. */
 export function computePackChecksum(pack: DomainPack): string {
-  return createHash('sha256').update(canonicalJson(pack)).digest('hex')
+  return createHash('sha256').update(canonicalJsonForPack(pack)).digest('hex')
 }
 
 /**
@@ -292,6 +304,24 @@ export function dispatchableDomainPacks(): { pack: DomainPack; checksum: string;
 /** Reset the pack store (tests only). */
 export function resetDomainPacksForTests(): void {
   packs.clear()
+}
+
+/**
+ * Snapshot the pack store (tests only) — pair with restoreDomainPacksForTests
+ * in afterAll so a mutating test file never leaks pack registrations into
+ * other files in the same combined bun test process (execution order is
+ * filesystem-dependent).
+ */
+export function snapshotDomainPacksForTests(): Array<[string, { pack: DomainPack; checksum: string }]> {
+  return Array.from(packs.entries())
+}
+
+/** Restore a snapshot taken by snapshotDomainPacksForTests (tests only). */
+export function restoreDomainPacksForTests(
+  snapshot: Array<[string, { pack: DomainPack; checksum: string }]>,
+): void {
+  packs.clear()
+  for (const [domainId, entry] of snapshot) packs.set(domainId, entry)
 }
 
 /** Seed-catalogue summary for docs/UI (never claims completeness). */

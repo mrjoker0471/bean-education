@@ -5,6 +5,8 @@ import { api } from '@/lib/api'
 import type { AttemptResultDTO, RiisheExplanationsDTO } from '@/lib/types'
 import { useAppStore } from '@/lib/store'
 import { formatClock, optionLetter, pct } from '@/components/bean/format'
+import { TOPIC_PRACTICE_TIMING_MODE } from '@/lib/exam-lock'
+import { TopicDurationDialog } from '@/components/bean/topic-duration-dialog'
 import { RiisheChatPanel } from '@/components/bean/riishe-chat'
 import { toast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
@@ -43,6 +45,8 @@ export function ResultView({ attemptId }: { attemptId: string }) {
 
   const [retaking, setRetaking] = useState(false)
   const [retakeError, setRetakeError] = useState<string | null>(null)
+  // EXAM-LOCK-1: duration-selection step for the retake flow.
+  const [retakeTopic, setRetakeTopic] = useState<{ id: string; name: string } | null>(null)
   const redirectedRef = useRef(false)
 
   // ─── Riishe post-exam explanations ───
@@ -165,10 +169,24 @@ export function ResultView({ attemptId }: { attemptId: string }) {
     if (!dto || !guestId || retaking) return
     const topicId = dto.perTopic[0]?.topicId
     if (!topicId) return
+    // EXAM-LOCK-1: opening the duration-selection step — the previous attempt
+    // never decides the timing of the next one.
+    setRetakeTopic({ id: topicId, name: dto.perTopic[0]?.name ?? 'this topic' })
+    setRetakeError(null)
+  }
+
+  /** Confirmed retake from the duration-selection dialog. */
+  const confirmRetake = (durationMin: number) => {
+    if (!dto || !guestId || retaking) return
+    const topicId = retakeTopic?.id ?? dto.perTopic[0]?.topicId
+    if (!topicId) return
     setRetaking(true)
     setRetakeError(null)
-    api.startTest({ guestId, topicId })
-      .then(r => navigate({ view: 'test', attemptId: r.attemptId }))
+    api.startTest({ guestId, topicId, durationMin })
+      .then(r => {
+        setRetakeTopic(null)
+        navigate({ view: 'test', attemptId: r.attemptId })
+      })
       .catch(e => setRetakeError(e instanceof Error ? e.message : 'Could not start a new test'))
       .finally(() => setRetaking(false))
   }
@@ -268,6 +286,11 @@ export function ResultView({ attemptId }: { attemptId: string }) {
           {dto.examLabel}
           {isRiishe && (
             <Badge variant="outline" className="border-gold/40 bg-gold/10 text-gold">Riishe test</Badge>
+          )}
+          {dto.config.timingMode === TOPIC_PRACTICE_TIMING_MODE && (
+            <Badge variant="outline" className="max-w-full whitespace-normal border-border bg-elevated text-left leading-snug text-muted-foreground">
+              <Clock className="h-3 w-3 shrink-0" aria-hidden /> Custom practice timing · {dto.config.durationMin} min — not the official exam time
+            </Badge>
           )}
         </p>
 
@@ -695,6 +718,17 @@ export function ResultView({ attemptId }: { attemptId: string }) {
               : 'All questions in this attempt are original BEAN Education practice questions with author-verified answers — no unverified material is presented as previous-year.'}
         </p>
       </section>
+
+      {/* EXAM-LOCK-1 — retake goes through the duration-selection step */}
+      <TopicDurationDialog
+        topicName={retakeTopic?.name ?? ''}
+        questionCount={dto?.config.count ?? 0}
+        open={retakeTopic !== null}
+        pending={retaking}
+        error={retakeError}
+        onOpenChange={o => { if (!o) setRetakeTopic(null) }}
+        onConfirm={confirmRetake}
+      />
     </div>
   )
 }

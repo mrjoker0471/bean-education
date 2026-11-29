@@ -111,6 +111,8 @@ import type {
   ResearchSessionDetailDTO,
   ResearchFollowUpTurnDTO,
   PyqCandidatesResponse,
+  CoverageOverviewResponse,
+  CoverageExamDetailDTO,
   RiisheChatSourceDTO
 } from './types'
 import type { RiisheTutorMode, RiisheResponseLanguage } from '@/lib/riishe/tutor'
@@ -186,6 +188,23 @@ export function learnerTimezone(): string | undefined {
 }
 
 export const api = {
+  /** Generic JSON GET — used by the CI-5 governance surfaces for real backend data. */
+  get: <T,>(url: string) => jsonFetch<T>(url),
+
+  /** Generic JSON POST — server-authorised actions; errors surface as thrown Errors with the server message. */
+  post: async <T,>(url: string, body: unknown): Promise<T> => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body ?? {}),
+    })
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    if (!res.ok) {
+      throw new Error(typeof data.error === 'string' ? data.error : `request failed (${res.status})`)
+    }
+    return data as T
+  },
+
   catalog: () => jsonFetch<CatalogResponse>('/api/catalog'),
 
   exams: (opts: { search?: string; category?: string; state?: string; featured?: boolean } = {}) => {
@@ -220,6 +239,10 @@ export const api = {
     subjectId?: string
     topicId?: string
     type?: 'TOPIC' | 'SUBJECT' | 'MIXED' | 'REVISION'
+    // EXAM-LOCK-1: custom practice duration for TOPIC tests only — must be one
+    // of the fixed presets (30/60/90/120); the server validates and rejects
+    // arbitrary values. Official tests never send this field.
+    durationMin?: number
   }) => jsonFetch<{ attemptId: string; url: string }>('/api/tests/start', { method: 'POST', body: JSON.stringify(body) }),
 
   attemptState: (attemptId: string, guestId: string) =>
@@ -608,6 +631,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  // EXAM-CONTENT-1 — aggregate-only coverage intelligence (curator/admin only;
+  // the server enforces the role on every request).
+  pyqCoverage: (params: { exam?: string; stage?: string; subject?: string; source?: string; status?: string; limit?: number; offset?: number } = {}) => {
+    const p = new URLSearchParams()
+    if (params.exam) p.set('exam', params.exam)
+    if (params.stage) p.set('stage', params.stage)
+    if (params.subject) p.set('subject', params.subject)
+    if (params.source) p.set('source', params.source)
+    if (params.status) p.set('status', params.status)
+    if (params.limit) p.set('limit', String(params.limit))
+    if (params.offset) p.set('offset', String(params.offset))
+    const qs = p.toString()
+    return jsonFetch<CoverageOverviewResponse | CoverageExamDetailDTO>(`/api/pyq/coverage${qs ? `?${qs}` : ''}`)
+  },
 
   // ─── BEAN Teach (Phase 4A): teacher marketplace — free pilot foundation ───
   teachApplication: () => jsonFetch<TeachApplicationResponse>('/api/teach/application'),
@@ -718,6 +755,16 @@ export const api = {
     ),
   teachBook: (classId: string) =>
     jsonFetch<{ booking: MyBookingDTO }>(`/api/teach/classes/${encodeURIComponent(classId)}/book`, { method: 'POST', body: '{}' }),
+
+  // ─── CI-4G: teacher-facing observer controls (owner-only API) ───────────────
+  observerStatus: (classId: string) =>
+    jsonFetch<{ liveStatus: string | null; observer: import('@/lib/ci/fleet/observer').ClassroomObserverDTO | null }>(
+      `/api/teach/classes/${encodeURIComponent(classId)}/live/observer`,
+    ),
+  observerEnable: (classId: string) =>
+    jsonFetch<unknown>(`/api/teach/classes/${encodeURIComponent(classId)}/live/observer`, { method: 'POST', body: '{}' }),
+  observerWithdraw: (classId: string) =>
+    jsonFetch<{ observer: unknown }>(`/api/teach/classes/${encodeURIComponent(classId)}/live/observer`, { method: 'DELETE' }),
   teachCancelBooking: (classId: string) =>
     jsonFetch<{ booking: { id: string; status: string } }>(`/api/teach/classes/${encodeURIComponent(classId)}/book`, { method: 'DELETE' }),
   teachMyBookings: () => jsonFetch<MyBookingsResponse>('/api/teach/my-bookings'),

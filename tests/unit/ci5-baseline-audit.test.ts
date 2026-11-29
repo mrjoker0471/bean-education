@@ -1,0 +1,282 @@
+// ─── CI-5A: baseline integrity + durability audit ─────────────────────────────
+// Machine-checks the claims recorded in
+// docs/BEAN-CLASSROOM-INTELLIGENCE-CI5-BASELINE.md against the ACTUAL source
+// and behaviour at the CI-5 starting point. These guards are regression
+// protection for the whole milestone: if any CI-4 gate silently moves, the
+// suite fails here first.
+//
+// Honesty rules:
+//   • The durability gap (process-local capabilityStore) is asserted AS A GAP —
+//     CI-5E replaces it; when CI-5E lands, the "restart loses approval" proof
+//     still holds for the legacy in-memory path while the durable path is
+//     exercised by tests/unit/ci5-language-governance.test.ts.
+//   • No pack is promoted, no capability is approved, no fixture pretends to be
+//     a real reviewer decision.
+
+import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  defaultLanguageCapabilities,
+  recordCapabilityMeasurement,
+  listLanguageCapabilities,
+  resetLanguageCapabilitiesForTests,
+} from '../../src/lib/ci/fleet/language'
+import {
+  listDomainPacks,
+  computePackChecksum,
+  getDomainPack,
+} from '../../src/lib/ci/fleet/domain-packs'
+import { resolveCuratedStatus, type PackReviewRow } from '../../src/lib/ci/fleet/curator'
+import { shouldAutoDispatchFleet } from '../../src/lib/ci/fleet/dispatcher'
+
+const REPO = join(import.meta.dir, '..', '..')
+
+// ─── 1. Ledger: CI-4 remains COMPLETE, nothing regressed ──────────────────────
+
+describe('CI5 baseline: milestone ledger', () => {
+  const ledger = JSON.parse(readFileSync(join(REPO, 'docs/milestone-ledger.json'), 'utf8')) as {
+    milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
+  }
+
+  test('ledger has 33 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1)', () => {
+    expect(ledger.milestones.length).toBe(33)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(33)
+    const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
+    expect(ci5).toBeDefined()
+    expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
+    expect(['PUSHED', 'COMPLETE']).toContain(ci5!.status)
+  })
+
+  test('branch-sync-1 ledger record exists for the repository-maintenance milestone', () => {
+    const sync = ledger.milestones.find((m) => m.id === 'branch-sync-1')
+    expect(sync).toBeDefined()
+    expect(sync!.branch).toBe('chore/bean-education-branch-sync-1')
+    expect(sync!.baseMainSha).toBe('514c2a07fce5e31703e9f6315be132762d7d5566')
+    expect(['IN_PROGRESS', 'PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(sync!.status)
+  })
+
+  test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
+    const examLock = ledger.milestones.find((m) => m.id === 'exam-lock-1')
+    expect(examLock).toBeDefined()
+    expect(examLock!.status).toBe('COMPLETE')
+    expect(examLock!.syncStatus).toBe('SYNCHRONIZED')
+    expect(examLock!.baseMainSha).toBe('4ca00615736a3bc3040445d2ba8a9e1759ecdfd6')
+    expect(examLock!.commits).toContain('3228b32334e1f6532a48edb6b3e51ffa30cc4366')
+    expect(examLock!.remoteFeatureSha).toBe('3228b32334e1f6532a48edb6b3e51ffa30cc4366')
+    expect(examLock!.pr?.number).toBe(58)
+    expect(examLock!.pr?.state).toBe('MERGED')
+    expect(examLock!.mergeCommitSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect(examLock!.finalMainSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect(examLock!.ci.some((c) => c.runId === '46219218893' && c.conclusion === 'SUCCESS')).toBe(true)
+  })
+
+  test('exam-content-1 ledger record exists for the coverage milestone', () => {
+    const content = ledger.milestones.find((m) => m.id === 'exam-content-1')
+    expect(content).toBeDefined()
+    expect(content!.baseMainSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect((content!.commits ?? []).length).toBeGreaterThan(0)
+    expect(['IN_PROGRESS', 'PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(content!.status)
+    expect(content!.branch).toBe('feat/bean-education-exam-content-1')
+  })
+
+  test('CI-4 remains COMPLETE / IN_SYNC referencing merged PR #42 at a6c8d336', () => {
+    const ci4 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci4')
+    expect(ci4).toBeDefined()
+    expect(ci4!.status).toBe('COMPLETE')
+    expect(ci4!.syncStatus).toBe('IN_SYNC')
+    expect(ci4!.finalMainSha).toBe('a6c8d33665ef866e94762d5d37b0719d9280d02e')
+    expect(ci4!.pr?.number).toBe(42)
+    expect(ci4!.pr?.state).toBe('MERGED')
+  })
+
+  test('auth milestone (PR #43) remains COMPLETE / SYNCHRONIZED', () => {
+    const auth = ledger.milestones.find((m) => m.id === 'bean-auth-age-legal-consent-ux')
+    expect(auth).toBeDefined()
+    expect(auth!.status).toBe('COMPLETE')
+    expect(auth!.syncStatus).toBe('SYNCHRONIZED')
+    expect(auth!.finalMainSha).toBe('d02d5ee55e54d63dacc5bb772ba5daacf6a10b33')
+    expect(auth!.pr?.state).toBe('MERGED')
+  })
+})
+
+// ─── 2. Domain packs: 12 registered, all IN_REVIEW, risk classes correct ──────
+
+describe('CI5 baseline: domain packs', () => {
+  test('all 12 packs registered and declared IN_REVIEW', () => {
+    const packs = listDomainPacks()
+    expect(packs.length).toBe(12)
+    for (const { pack } of packs) expect(pack.status).toBe('IN_REVIEW')
+  })
+
+  test('risk classes: exactly one HIGH_STAKES (health) and one ELEVATED (finance)', () => {
+    const packs = listDomainPacks().map((p) => p.pack)
+    expect(packs.filter((p) => p.riskClass === 'HIGH_STAKES').map((p) => p.domainId)).toEqual(['health-medicine-edu'])
+    expect(packs.filter((p) => p.riskClass === 'ELEVATED').map((p) => p.domainId)).toEqual(['accounting-finance'])
+    expect(packs.filter((p) => p.riskClass === 'STANDARD').length).toBe(10)
+  })
+
+  test('curator gate: zero recorded approvals ⇒ no pack is VERIFIED (derived state only)', () => {
+    for (const { pack } of listDomainPacks()) {
+      const curated = resolveCuratedStatus(pack, [])
+      expect(curated.status).toBe('IN_REVIEW')
+      expect(curated.approvalsRecorded).toBe(0)
+      expect(curated.approvalsRequired).toBe(pack.riskClass === 'HIGH_STAKES' ? 2 : 1)
+    }
+  })
+
+  test('curator checksum binding: an approval bound to a DIFFERENT checksum never verifies', () => {
+    const { pack, checksum } = getDomainPack('mathematics-statistics')!
+    const stale: PackReviewRow = {
+      id: 'stale',
+      packId: pack.domainId,
+      packVersion: pack.packVersion,
+      packChecksum: '0'.repeat(64), // not the current checksum
+      riskClass: pack.riskClass,
+      decision: 'APPROVED',
+      reviewerStudentId: 'student-a',
+      reviewerName: 'Student A',
+      rationale: 'inspected a version that no longer exists',
+      evidence: 'stale checksum binding — must not count',
+      createdAt: new Date(),
+    }
+    const curated = resolveCuratedStatus(pack, [stale])
+    expect(curated.status).toBe('IN_REVIEW')
+    expect(curated.approvalsRecorded).toBe(0)
+    expect(checksum.length).toBe(64)
+  })
+})
+
+// ─── 3. Transcription: structurally UNSUPPORTED, unreachable by any path ──────
+
+describe('CI5 baseline: transcription restriction', () => {
+  test('every catalogue language has TRANSCRIPTION UNSUPPORTED by default', () => {
+    const caps = defaultLanguageCapabilities()
+    const transcription = caps.filter((c) => c.task === 'TRANSCRIPTION')
+    expect(transcription.length).toBe(11)
+    for (const c of transcription) {
+      expect(c.status).toBe('UNSUPPORTED')
+      expect(c.testRef).toContain('§9.2')
+    }
+  })
+
+  test('a measurement call on TRANSCRIPTION is a silent no-op (§9.2 gate)', () => {
+    resetLanguageCapabilitiesForTests()
+    recordCapabilityMeasurement({
+      language: 'en',
+      task: 'TRANSCRIPTION',
+      passed: true,
+      testRef: 'attack-benchmark',
+      measuredAt: '2026-01-01',
+      humanApproved: true, // even with the flag — CI-5E must keep this closed
+    })
+    const rec = listLanguageCapabilities().find((c) => c.language === 'en' && c.task === 'TRANSCRIPTION')
+    expect(rec?.status).toBe('UNSUPPORTED')
+  })
+
+  test('a durable human approval on TRANSCRIPTION is refused with the §9.2 reason', async () => {
+    resetLanguageCapabilitiesForTests()
+    const { persistLanguageMeasurement, languageGovernanceDbFromPrisma } = await import('../../src/lib/ci/fleet/language-governance')
+    // the durable measurement path refuses TRANSCRIPTION outright
+    const measurement = await persistLanguageMeasurement(languageGovernanceDbFromPrisma({}), {
+      language: 'ta',
+      languageTag: 'ta',
+      task: 'TRANSCRIPTION',
+      passed: true,
+      testRef: 'attack-benchmark',
+      measuredAt: '2026-01-01',
+    } as never)
+    expect(measurement.ok).toBe(false)
+    if (!measurement.ok) expect(measurement.error).toContain('structurally UNSUPPORTED')
+  })
+
+  test('observer source guard: transcriptionEnabled is a literal false (structured-only)', () => {
+    const src = readFileSync(join(REPO, 'src/lib/ci/fleet/observer.ts'), 'utf8')
+    expect(src).toContain('transcriptionEnabled: z.literal(false)')
+    expect(src).not.toMatch(/assemblyai|deepgram|whisper|omnilingual/i)
+  })
+})
+
+// ─── 4. Fleet dispatch: default-off preserved ─────────────────────────────────
+
+describe('CI5 baseline: fleet dispatch default-off', () => {
+  test('empty env / partial lookalikes never dispatch; only exact "true" does', () => {
+    expect(shouldAutoDispatchFleet({})).toBe(false)
+    expect(shouldAutoDispatchFleet({ BEAN_CI_FLEET_AUTO_DISPATCH: undefined })).toBe(false)
+    expect(shouldAutoDispatchFleet({ BEAN_CI_FLEET_AUTO_DISPATCH: 'TRUE' })).toBe(false)
+    expect(shouldAutoDispatchFleet({ BEAN_CI_FLEET_AUTO_DISPATCH: '1' })).toBe(false)
+    expect(shouldAutoDispatchFleet({ BEAN_CI_FLEET_AUTO_DISPATCH: 'true ' })).toBe(false)
+    expect(shouldAutoDispatchFleet({ BEAN_CI_FLEET_AUTO_DISPATCH: 'true' })).toBe(true)
+  })
+})
+
+// ─── 5. CRITICAL: language approval durability — gap CLOSED in CI-5E ────────
+
+describe('CI5 baseline: language durability audit (CI-5E closed the gap)', () => {
+  test('the in-memory default view can NEVER reach VERIFIED — no write path mints it', () => {
+    resetLanguageCapabilitiesForTests()
+    recordCapabilityMeasurement({
+      language: 'en',
+      task: 'TEXT_UNDERSTANDING',
+      passed: true,
+      testRef: 'baseline-proof-bench',
+      measuredAt: '2026-01-01',
+    })
+    // CI-4F's self-certification hole (humanApproved flag → VERIFIED) is gone:
+    // the measurement records LIMITED and nothing else
+    const rec = listLanguageCapabilities().find((c) => c.language === 'en' && c.task === 'TEXT_UNDERSTANDING')
+    expect(rec?.status).toBe('LIMITED')
+    expect(rec?.humanApproved).toBe(false)
+    expect(listLanguageCapabilities().some((c) => c.status === 'VERIFIED')).toBe(false)
+  })
+
+  test('the legacy in-memory approval function is REMOVED — VERIFIED exists only through the durable governance path', () => {
+    const languageModule = recordCapabilityMeasurement as unknown as Record<string, unknown>
+    void languageModule
+    const src = readFileSync(join(REPO, 'src/lib/ci/fleet/language.ts'), 'utf8')
+    expect(src).not.toContain('recordHumanLanguageApproval')
+    expect(src).toContain('only path to VERIFIED is the durable governance module')
+    // the durable module owns the approval path with scope + binding checks
+    const govSrc = readFileSync(join(REPO, 'src/lib/ci/fleet/language-governance.ts'), 'utf8')
+    expect(govSrc).toContain('export async function recordLanguageCapabilityReview')
+    expect(govSrc).toContain('reviewerCanReviewLanguage')
+  })
+
+  test('source guard: language.ts still has NO database import (default view stays pure)', () => {
+    const src = readFileSync(join(REPO, 'src/lib/ci/fleet/language.ts'), 'utf8')
+    expect(src).not.toMatch(/from '@\/lib\/db'|from '\.\.\/\.\.\/lib\/db'/)
+    expect(src).toMatch(/const capabilityStore: LanguageCapabilityRecord\[\]/)
+  })
+
+  test('source guard: the durable governance module enforces scope + measurement binding + §9.2', () => {
+    const govSrc = readFileSync(join(REPO, 'src/lib/ci/fleet/language-governance.ts'), 'utf8')
+    expect(govSrc).toContain("task === 'TRANSCRIPTION'")
+    expect(govSrc).toContain("measurement not found — an UNMEASURED capability cannot be reviewed or approved")
+    expect(govSrc).toContain('reviewerCanReviewLanguage(reviewer, measurement.languageTag')
+    expect(govSrc).toContain("SUPERSEDED")
+  })
+
+  test('TRANSCRIPTION remains structurally unreachable in the in-memory view (measurement no-op + UNSUPPORTED)', () => {
+    resetLanguageCapabilitiesForTests()
+    recordCapabilityMeasurement({
+      language: 'en',
+      task: 'TRANSCRIPTION',
+      passed: true,
+      testRef: 'attack-benchmark',
+      measuredAt: '2026-01-01',
+    })
+    const rec = listLanguageCapabilities().find((c) => c.language === 'en' && c.task === 'TRANSCRIPTION')
+    expect(rec?.status).toBe('UNSUPPORTED')
+    expect(listLanguageCapabilities().filter((c) => c.task === 'TRANSCRIPTION').every((c) => c.status === 'UNSUPPORTED')).toBe(true)
+  })
+})
+
+// ─── 6. Pack checksum determinism (the binding CI-5D reviews must carry) ─────
+
+describe('CI5 baseline: pack checksum determinism', () => {
+  test('computePackChecksum is deterministic across calls', () => {
+    const a = getDomainPack('education-pedagogy')!
+    expect(computePackChecksum(a.pack)).toBe(a.checksum)
+    expect(computePackChecksum(a.pack)).toBe(computePackChecksum(a.pack))
+  })
+})

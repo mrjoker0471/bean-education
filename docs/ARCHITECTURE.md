@@ -21,18 +21,18 @@ The app is a hash-routed SPA: a single `src/app/page.tsx` renders views from `#/
 
 - **Guest + shared**: catalogue, exam, topic, test runner, result, progress, PDF reader, materials, Riishe workspace, practice, topics, BEAN Intelligence, settings, auth.
 - **Student (Phase 2B)**: `#/onboarding` (5-step skippable wizard, re-openable as `?edit=1` profile editor), `#/dashboard` (personal home: continue-learning, progress, goals, deterministic recommendations), `#/workspace` (My Learning: library/subjects/search/organise over the existing materials + Riishe pipeline), `#/goals` (CRUD + deterministic plan hints).
-- **Curator (Phase 2B)**: `#/pyq-studio` (Import / Review queue / History) — role-gated in UI, enforced server-side.
+- **Curator (Phase 2B)**: `#/pyq-studio` (Import / Review queue / Candidates / Coverage / History) — role-gated in UI, enforced server-side. The Coverage tab (EXAM-CONTENT-1) shows aggregate-only verified exam-content coverage (exam → stage → subject → topic drill-down, source/verification filters, real practice-eligibility per topic).
 - **Marketplace (Phase 4A)**: `#/classes` + `#/classes/:id` (guest AND student class discovery/detail), `#/teach/apply` (application), `#/teach/dashboard` (approved-teacher workspace), `#/teach/review` (admin application review).
 
 Auth routing: sign-up → onboarding; sign-in → onboarding when `onboardedAt` is null, else dashboard. The header switches nav sets by role (guests keep their original nav plus the Classes entry; PYQ Studio appears for curators, Teacher Review for admins — hiding in the UI is never the enforcement).
 
 ## Backend architecture
 
-54 route files (68 handler functions) under `src/app/api/**` — 14 of those files (19 handlers) are the Phase 4A teach/admin-teach endpoints. Conventions:
+226 route files under `src/app/api/**` — including the Phase 4A teach/admin-teach endpoints and the EXAM-CONTENT-1 aggregate-only coverage endpoint (`GET /api/pyq/coverage`, curator-only, read-only). Conventions:
 
 - Ownership scoping is dual-identity: rows carry BOTH `guestId` and (since 2A) optional `studentId`; `resolveOwnerScope()` + `ownedBy()` build the OR-scope. Signed-in students claim device data via `POST /api/auth/claim-guest` (never rewriting guest identity).
 - **Identity & sessions** (`src/lib/auth.ts`, ADR-010/014): scrypt password hashing; random 256-bit tokens live only in an httpOnly SameSite=Lax cookie; the DB stores SHA-256 hashes; 30-day sliding expiry. `AuthStudent` carries `role` + `onboardedAt`.
-- **Roles** (`src/lib/roles.ts`, Phase 2B): STUDENT (default) / PYQ_CURATOR / ADMIN. Pure decision functions (`hasRole`, `roleDenial` — 401 when signed out, 403 when signed in without the role) + `requirePyqCurator()` guard used by all four PYQ endpoints. No API can raise a role; promotion is operator-CLI only (`scripts/grant-role.ts`).
+- **Roles** (`src/lib/roles.ts`, Phase 2B): STUDENT (default) / PYQ_CURATOR / ADMIN. Pure decision functions (`hasRole`, `roleDenial` — 401 when signed out, 403 when signed in without the role) + `requirePyqCurator()` guard used by all PYQ endpoints. No API can raise a role; promotion is operator-CLI only (`scripts/grant-role.ts`).
 - DTOs in `src/lib/types.ts`; serializers in `src/lib/serialize.ts`.
 - Test engine is server-authoritative: questions served without `correctIndex`; scoring, negative marking, TIMED_OUT auto-submit and idempotent submission server-side.
 - Files never touch `public/`: uploads live in `db/uploads/` (mode 0600), streamed owner-only with Range support. `/api/pdf` proxies external PDFs strictly against a DB whitelist.

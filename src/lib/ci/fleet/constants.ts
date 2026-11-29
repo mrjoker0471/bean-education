@@ -70,14 +70,34 @@ export const FLEET_POOL = {
 } as const
 export type FleetPool = (typeof FLEET_POOL)[keyof typeof FLEET_POOL]
 
-/** Domain-pack lifecycle (charter §6.4: "human reviewer and approval state"). */
+/** Domain-pack lifecycle (charter §6.4: "human reviewer and approval state").
+ *  CI-4C adds REJECTED as a distinct terminal review outcome: RETIRED means a
+ *  previously-usable pack is withdrawn; REJECTED means a human curator refused
+ *  this version — it never dispatches and only a new pack version can restart
+ *  review. */
 export const PACK_STATUS = {
   DRAFT: 'DRAFT',
   IN_REVIEW: 'IN_REVIEW',
   VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED',
   RETIRED: 'RETIRED',
 } as const
 export type PackStatus = (typeof PACK_STATUS)[keyof typeof PACK_STATUS]
+
+/**
+ * CI-4C curator review decisions (append-only ledger rows, charter §6.4/§12).
+ * APPROVED advances the human publication gate (HIGH_STAKES requires TWO
+ * distinct reviewers); REJECTED is terminal for the reviewed version;
+ * CHANGES_REQUESTED and RE_REVIEW_REQUESTED are work states that keep the
+ * pack out of the VERIFIED gate until resolved.
+ */
+export const PACK_REVIEW_DECISION = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CHANGES_REQUESTED: 'CHANGES_REQUESTED',
+  RE_REVIEW_REQUESTED: 'RE_REVIEW_REQUESTED',
+} as const
+export type PackReviewDecision = (typeof PACK_REVIEW_DECISION)[keyof typeof PACK_REVIEW_DECISION]
 
 /**
  * Charter §7.2 source hierarchy. Numeric rank 1 (best) … 6 (context only).
@@ -92,6 +112,31 @@ export const SOURCE_QUALITY_CLASS = {
   COMMUNITY_CONTEXT: 'COMMUNITY_CONTEXT', // 6 — context only, never sole authority
 } as const
 export type SourceQualityClass = (typeof SOURCE_QUALITY_CLASS)[keyof typeof SOURCE_QUALITY_CLASS]
+
+/**
+ * CI-4A licence restrictions — what the licence itself imposes on BEAN's
+ * usage. These gate the CONTENT-INGESTION path (retrieval/ingestion into
+ * prompts or knowledge records); they never affect citation-level reference
+ * use (naming a source with attribution is not reproduction).
+ *
+ * Audit basis (CI-4A, 2026-11-25): OpenStax's own distribution declares
+ * Attribution-NonCommercial-ShareAlike 4.0 International — CI-3's CC-BY-4.0
+ * record was a misclassification and is corrected; NC-licensed content cannot
+ * be ingested into a commercial operation without separate written permission.
+ */
+export const SOURCE_LICENCE_RESTRICTION = {
+  /** Ingestion forbidden while BEAN operates commercially, absent permission. */
+  NON_COMMERCIAL: 'NON_COMMERCIAL',
+  /** Adaptations of ingested content must carry the same licence + attribution. */
+  SHARE_ALIKE: 'SHARE_ALIKE',
+  /** Adaptations forbidden — citation/reference use only. */
+  NO_DERIVATIVES: 'NO_DERIVATIVES',
+  /** Metadata/reference links only — no content ingestion at all. */
+  REFERENCE_ONLY: 'REFERENCE_ONLY',
+  /** Reuse permission is being sought — quarantined until resolved. */
+  PERMISSION_PENDING: 'PERMISSION_PENDING',
+} as const
+export type SourceLicenceRestriction = (typeof SOURCE_LICENCE_RESTRICTION)[keyof typeof SOURCE_LICENCE_RESTRICTION]
 
 /** Charter §12 task statuses — model failure ≠ low confidence ≠ no evidence. */
 export const FLEET_TASK_STATUS = {
@@ -147,3 +192,47 @@ export const FLEET_OBSERVATION_MAX = 1000
 export const FLEET_MAX_UNKNOWN_ITEMS = 10
 /** Max domains one lesson may dispatch specialists for (charter §16.1 cap). */
 export const FLEET_MAX_DOMAINS_PER_CLASS = 3
+
+// ─── CI-3C: fleet task roles, priorities and worker-pool bounds ──────────────
+
+/**
+ * Dispatch role groups. The dispatcher plans server-side; a task's role group
+ * decides its queue priority and which capacity rules apply. These values are
+ * persisted on `ClassroomFleetTask.taskRole`.
+ */
+export const FLEET_TASK_ROLE = {
+  /** Charter-mandated post-class pair: learner + teacher judge. */
+  CORE: 'CORE',
+  /** Always-dispatched honesty pair: evidence auditor + safety guardian. */
+  MANDATORY_AUDIT: 'MANDATORY_AUDIT',
+  /** Dynamic subject experts resolved against domain packs. */
+  DOMAIN_SPECIALIST: 'DOMAIN_SPECIALIST',
+  /** Multilingual coordination — only on real multilingual evidence. */
+  LANGUAGE: 'LANGUAGE',
+  /** Post-report coaching — first against capacity pressure (skippable). */
+  ENRICHMENT: 'ENRICHMENT',
+} as const
+export type FleetTaskRole = (typeof FLEET_TASK_ROLE)[keyof typeof FLEET_TASK_ROLE]
+
+/** Lower runs first. Honest ordering (charter §4/§11): the core pair first,
+ * then domain/language specialists so their outputs EXIST, then the mandatory
+ * audit pair (which challenges specialist outputs — it can only do that after
+ * them), then enrichment coaching last. */
+export const FLEET_TASK_PRIORITY = {
+  CORE: 10,
+  DOMAIN_SPECIALIST: 20,
+  LANGUAGE: 30,
+  MANDATORY_AUDIT: 40,
+  ENRICHMENT: 50,
+} as const
+
+/** Worker-pool bounds (charter §4.3 — bounded pools, never unbounded). */
+export const FLEET_LEASE_MS = 8 * 60_000
+export const FLEET_POLL_MS = 5_000
+export const FLEET_HEARTBEAT_MS = 60_000
+export const FLEET_MAX_ATTEMPTS = 3
+/** Backpressure point: when the QUEUED backlog exceeds this, ENRICHMENT tasks are skipped honestly. */
+export const FLEET_BACKLOG_BACKPRESSURE = 50
+export const FLEET_WORKER_CONCURRENCY_DEFAULT = 4
+export const FLEET_WORKER_CONCURRENCY_MIN = 1
+export const FLEET_WORKER_CONCURRENCY_MAX = 32

@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { safeParse, shuffle } from '@/lib/serialize'
 import { isValidAnswerIndex } from '@/lib/answer-index'
 import { recordAttemptEvidence } from '@/lib/learning/evidence'
+import { runnerTitleFor, stripQuestionTopicNames } from '@/lib/exam-lock'
 import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
@@ -74,9 +75,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const answeredCount = Object.entries(answers)
       .filter(([qid, idx]) => isValidAnswerIndex(idx, optionCounts.get(qid) ?? 0)).length
 
+    // EXAM-LOCK-1: while a topic-practice attempt is IN PROGRESS the topic
+    // identity never reaches the active runner — the stored title stays real
+    // (needed for resume matching) but the response carries a neutral locked
+    // title and per-question topic labels are stripped. Results, explanations
+    // and the revision/learning systems keep full topic context after submit.
+    const runnerTitle = runnerTitleFor(attempt, attempt.title)
+    const runnerQuestions = stripQuestionTopicNames(ordered, attempt)
+
     return NextResponse.json({
       id: attempt.id,
-      title: attempt.title,
+      title: runnerTitle,
       examLabel: attempt.examLabel,
       status: attempt.status,
       source: attempt.source,
@@ -87,7 +96,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       endsAt,
       answeredCount,
       savedAnswers: answers, // resume support — refresh-safe
-      questions: ordered,
+      questions: runnerQuestions,
     })
   } catch (err) {
     console.error('[api/attempts GET]', err)
