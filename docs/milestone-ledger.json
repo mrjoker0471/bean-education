@@ -622,9 +622,9 @@
       "remoteFeatureSha": "0d98a107ca9764176de7c61e3d10257a1c337e68",
       "pushVerifiedAt": "2026-11-23T05:44:00Z",
       "pr": {
-        "number": null,
-        "state": "NOT_CREATED",
-        "url": "https://github.com/mrjoker0471/bean-education/compare/main...feat/bean-legal-pages-redesign"
+        "number": 30,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/30"
       },
       "ci": [
         {
@@ -646,13 +646,15 @@
       "ciNote": [
         "Branch CI verified via GitHub Actions HTML (sandbox has SSH deploy-key authorization only; REST rate-limited at check time). PR creation is a recorded gate per ADR-008: GitHub PRs require the owner session (deploy keys cannot create PRs); the owner opened and merged PRs #27 and #28 this way. Compare URL recorded above — no PR number is invented. Local verification before push: eslint clean, tsc --noEmit clean, 1241/1241 tests pass, production build OK, browser-verified at 1440 and 390 (meta chips, mobile TOC, Notice callouts, back-to-top, zero console errors).",
         "Privacy/data-handling statements re-verified against the code during this milestone: scrypt password hashing (N=16384,r=8,p=1, 16-byte salt, 64-byte key), 30-day sliding sessions on an httpOnly cookie with only a SHA-256 token hash stored, Google OAuth limited to 'openid email profile' scopes with no access/refresh token storage, no email/analytics/advertising SDKs, random device-local guest identifiers, JSON export attachment, typed-DELETE + password re-authentication for deletion.",
-        "Post-merge state (mergeCommitSha/finalMainSha/syncStatus/status COMPLETE) must only be recorded after a real PR is opened and merged."
+        "Post-merge state (mergeCommitSha/finalMainSha/syncStatus/status COMPLETE) must only be recorded after a real PR is opened and merged.",
+        " | 2026-11-29 reconciliation (EXAM-CONTENT-1 baseline session): PR #30 (opened by the owner session) MERGED at 2026-11-23T05:52:27Z with merge commit bb12daa = finalMainSha (GitHub REST API, authenticated). All three recorded milestone commits (abd7308, bf65888, 0d98a10) proven ancestors of origin/main via git merge-base --is-ancestor. Remote branch tip re-verified 2026-11-29 via git ls-remote: d6ef917 (the 2026-11-24 branch-synchronization push, itself an ancestor of main). Historical values preserved; integration recorded from GitHub evidence only."
       ],
-      "finalMainSha": null,
-      "syncStatus": "PENDING",
-      "status": "PUSHED",
+      "finalMainSha": "bb12daa5460103ab913fa8c15baa49840e7cfda9",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
       "evidence": "docs/LEGAL-PAGES-REDESIGN-2026-11.md",
-      "updatedAt": "2026-11-23T05:47:00Z"
+      "updatedAt": "2026-11-29T04:05:00Z",
+      "mergeCommitSha": "bb12daa5460103ab913fa8c15baa49840e7cfda9"
     },
     {
       "id": "bean-classroom-intelligence",
@@ -670,9 +672,9 @@
       "remoteFeatureSha": null,
       "pushVerifiedAt": null,
       "pr": {
-        "number": null,
-        "state": "NONE",
-        "url": "https://github.com/mrjoker0471/bean-education/compare/main...feat/bean-classroom-intelligence"
+        "number": 32,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/32"
       },
       "ci": [
         {
@@ -706,11 +708,16 @@
           "subject": "quality job on 2e56481 (push, CI-1F production readiness) — verified via GitHub Actions HTML"
         }
       ],
-      "finalMainSha": null,
-      "syncStatus": "PENDING",
-      "status": "PUSHED",
+      "finalMainSha": "e5782af5080e4b008748088fe7fc6e7de8368e01",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
       "evidence": "Milestone ledger + results report: docs/CLASSROOM-INTELLIGENCE-RESULTS.md. Every push SHA-verified via git ls-remote at push time; CI conclusions read from the branch's GitHub Actions page (unauthenticated REST API was IP-rate-limited). Full suite 1288 pass / 0 fail; tsc + eslint + production build clean; two live end-to-end evaluation runs completed against the real provider (benchmarks in the results doc). PR per ADR-008: opened by the owner session when authorised.",
-      "ciNote": "The ledger-sync commit that records this entry rides on top of the verified feature tip 2e56481; its own CI run is the ledger's final recorded check."
+      "ciNote": [
+        "The ledger-sync commit that records this entry rides on top of the verified feature tip 2e56481; its own CI run is the ledger's final recorded check.",
+        " | 2026-11-29 reconciliation (EXAM-CONTENT-1 baseline session): Integrated via owner PRs #31 (head fd281f8, MERGED 2026-11-23T06:49:26Z, merge commit 29724cfe) and #32 (head adc1100e — contains CI-1F tip 2e56481 and the branch ledger-sync commit; MERGED 2026-11-23T07:25:10Z, merge commit e5782af = finalMainSha). All six recorded milestone commits proven ancestors of origin/main via git merge-base --is-ancestor (checked individually 2026-11-29). Remote branch tip re-verified 2026-11-29 via git ls-remote: d6ef917 (ancestor of main). remoteFeatureSha stays null as originally recorded (never captured pre-reconciliation); integration proven by PR + ancestry evidence, not rewritten."
+      ],
+      "mergeCommitSha": "e5782af5080e4b008748088fe7fc6e7de8368e01",
+      "updatedAt": "2026-11-29T04:05:00Z"
     },
     {
       "id": "bean-classroom-intelligence-ci2",
@@ -785,9 +792,9 @@
       "remoteFeatureSha": "3980992098b978986fb8d48c37a46765ed5e3e24",
       "pushVerifiedAt": "2026-11-24T06:00:28Z",
       "pr": {
-        "number": null,
-        "state": "NONE",
-        "url": "https://github.com/mrjoker0471/bean-education/compare/main...feat/bean-classroom-intelligence-ci2"
+        "number": 36,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/36"
       },
       "ci": [
         {
@@ -801,12 +808,16 @@
           "subject": "quality workflow on 2c5c5fb (homepage editorial refresh, branch tip) — 2m4s, verified via Actions HTML"
         }
       ],
-      "ciNote": "Work unit rides on the CI-2 feature branch (owner-directed continuation); baseMainSha therefore null — content sits on top of the CI-2 tip 7abd15f, not directly on main. Ledger commit for this entry is itself a docs-only commit created after remoteFeatureSha was verified (same accepted pattern as CI-2 entries 267fe65/d272042). | 2026-11-24: PR #34 merged the CI-2 prefix (through 7abd15f) so this entry’s commits are the only unmerged work on the branch (ahead 3+ledger docs commit, behind 2 merge commits — DIVERGENT by classification). Follow-up PR to main NOT opened by the sandbox: no authorised PR-creation credential exists here (deploy key is push-only; no gh CLI, no API token, browser unauthenticated). Per docs/GIT-BRANCH-HYGIENE.md step 11 the PR gate stops and reports the manual action: open PR from feat/bean-classroom-intelligence-ci2 → main via the compare URL with the prepared title/body (delivered in session report). Branch tip d488539 CI run #213 SUCCESS (2m9s, Actions HTML); run 45331311419 (owner-cited) SUCCESS. | 2026-11-24 CI-3 session: branch synchronized with main per GIT-BRANCH-HYGIENE.md rule 4 — merge commit 3980992 (origin/main d6ef917 merged into feat/bean-classroom-intelligence-ci2; zero content conflict, both merge commits already ancestors of prior tip content). Full suite re-run 1339/0 + lint clean on the merge tip before push. Remote tip verified 3980992098b978986fb8d48c37a46765ed5e3e24 via git ls-remote (push e3e3681..3980992, fast-forward). PR remains MANUAL: owner opens feat/bean-classroom-intelligence-ci2 -> main via compare URL; prepared title: \"feat(home): homepage editorial refresh + branch reconciliation (header brand box removal, hero redesign, ledger records)\"; branch is now non-divergent (behind=0) so the PR is a clean 5-commit diff.",
-      "finalMainSha": null,
-      "syncStatus": "PENDING",
-      "status": "PUSHED",
+      "ciNote": [
+        "Work unit rides on the CI-2 feature branch (owner-directed continuation); baseMainSha therefore null — content sits on top of the CI-2 tip 7abd15f, not directly on main. Ledger commit for this entry is itself a docs-only commit created after remoteFeatureSha was verified (same accepted pattern as CI-2 entries 267fe65/d272042). | 2026-11-24: PR #34 merged the CI-2 prefix (through 7abd15f) so this entry’s commits are the only unmerged work on the branch (ahead 3+ledger docs commit, behind 2 merge commits — DIVERGENT by classification). Follow-up PR to main NOT opened by the sandbox: no authorised PR-creation credential exists here (deploy key is push-only; no gh CLI, no API token, browser unauthenticated). Per docs/GIT-BRANCH-HYGIENE.md step 11 the PR gate stops and reports the manual action: open PR from feat/bean-classroom-intelligence-ci2 → main via the compare URL with the prepared title/body (delivered in session report). Branch tip d488539 CI run #213 SUCCESS (2m9s, Actions HTML); run 45331311419 (owner-cited) SUCCESS. | 2026-11-24 CI-3 session: branch synchronized with main per GIT-BRANCH-HYGIENE.md rule 4 — merge commit 3980992 (origin/main d6ef917 merged into feat/bean-classroom-intelligence-ci2; zero content conflict, both merge commits already ancestors of prior tip content). Full suite re-run 1339/0 + lint clean on the merge tip before push. Remote tip verified 3980992098b978986fb8d48c37a46765ed5e3e24 via git ls-remote (push e3e3681..3980992, fast-forward). PR remains MANUAL: owner opens feat/bean-classroom-intelligence-ci2 -> main via compare URL; prepared title: \"feat(home): homepage editorial refresh + branch reconciliation (header brand box removal, hero redesign, ledger records)\"; branch is now non-divergent (behind=0) so the PR is a clean 5-commit diff.",
+        " | 2026-11-29 reconciliation (EXAM-CONTENT-1 baseline session): Owner PR #36 (head 479d5c5, MERGED 2026-11-24T06:45:47Z, merge commit efb10eb = finalMainSha) integrated the CI-2 branch carrying this work unit. Homepage commits d7851f4 and 2c5c5fb and the recorded remoteFeatureSha 3980992 all proven ancestors of origin/main via git merge-base --is-ancestor (checked 2026-11-29); the 3980992 CI-3A sync-merge message records \"homepage refresh preserved\". Remote ci2 tip re-verified 2026-11-29 via git ls-remote: 479d5c5 (ancestor of main). Historical values preserved."
+      ],
+      "finalMainSha": "efb10eb227a4ad587db6ae7c3453102e07a9fe14",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
       "evidence": "docs/screenshots/homepage/ (8 genuine browser screenshots: hero 1440/768/390, teacher section 1440/390, footer 1440, teach-apply navigation 1440/390); full suite re-run 1339/0 before push; lint and tsc clean",
-      "updatedAt": "2026-11-24T06:00:28Z"
+      "updatedAt": "2026-11-29T04:05:00Z",
+      "mergeCommitSha": "efb10eb227a4ad587db6ae7c3453102e07a9fe14"
     },
     {
       "id": "bean-classroom-intelligence-ci3",
@@ -1535,6 +1546,70 @@
       "status": "COMPLETE",
       "evidence": "docs/BEAN-CLASSROOM-INTELLIGENCE-CI7-FINDINGS.md; docs/BEAN-CLASSROOM-INTELLIGENCE-CI7-PILOT-PROTOCOL.md; docs/BEAN-CLASSROOM-INTELLIGENCE-CI7-PILOT-READINESS.md",
       "updatedAt": "2026-11-28T01:20:00Z"
+    },
+    {
+      "id": "exam-lock-1",
+      "title": "EXAM-LOCK-1 — Locked Topic Practice & Intelligent Timer: topic identity masked during active topic-practice attempts (neutral runner title, server-side per-question topic-label stripping, restored after submission), mandatory server-validated 30/60/90/120-minute custom practice durations persisted in the existing attempt configJson snapshot with server-derived endsAt, resumed attempts retain their original duration, official exam timing/marking and Riishe flows untouched",
+      "branch": "feat/bean-education-exam-lock-1",
+      "baseMainSha": "4ca00615736a3bc3040445d2ba8a9e1759ecdfd6",
+      "commits": [
+        "3228b32334e1f6532a48edb6b3e51ffa30cc4366"
+      ],
+      "remoteFeatureSha": "3228b32334e1f6532a48edb6b3e51ffa30cc4366",
+      "pushVerifiedAt": "2026-11-29T03:10:47Z",
+      "pr": {
+        "number": 58,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/58"
+      },
+      "mergeCommitSha": "0c154f690ac70d191d855e990d54f2ce9c99719e",
+      "ci": [
+        {
+          "runId": "46219163554",
+          "conclusion": "SUCCESS",
+          "subject": "run #364 (event push) on feature head 3228b32 — earliest GitHub-server-side evidence of the pushed branch, created 2026-11-29T03:10:47Z"
+        },
+        {
+          "runId": "46219185906",
+          "conclusion": "SUCCESS",
+          "subject": "run #365 (event pull_request) for PR #58 on head 3228b32, created 2026-11-29T03:11:05Z"
+        },
+        {
+          "runId": "46219218893",
+          "conclusion": "SUCCESS",
+          "subject": "run #366 (event push) on main at the PR #58 merge commit 0c154f69 — the post-merge main gate, created 2026-11-29T03:11:30Z"
+        }
+      ],
+      "ciNote": "Implementation, local verification and bundle packaging were done in the implementation session (docs/EXAM-LOCK-1-RESULTS.md sections 1-5; checks NOT re-run at publication). Publication completed 2026-11-29 from the byte-verified complete-history bundle (both /home/z and /tmp copies identical, 67,343,417 bytes) via GitHub OAuth device authorization (owner-authorized; token kept in a protected session file, never printed or stored in the repo). pushVerifiedAt is the earliest GitHub-server-side timestamp proving the pushed SHA (CI run #364 created_at); the publication session independently verified the remote SHA via git ls-remote before the push was accepted and again afterwards. All 21 changed files verified on the PR via the authenticated REST API. Merge commit 0c154f69 proven an ancestor of origin/main via git merge-base. Feature branch tip 3228b32 is itself an ancestor of main (no unique work left behind) — SYNCHRONIZED per repo convention for merged branches.",
+      "finalMainSha": "0c154f690ac70d191d855e990d54f2ce9c99719e",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
+      "evidence": "docs/EXAM-LOCK-1-RESULTS.md (implementation evidence sections 1-5 preserved; section 6.2 carries the verified publication record); 9 genuine browser screenshots under docs/screenshots/exam-lock-1/",
+      "updatedAt": "2026-11-29T04:05:00Z"
+    },
+    {
+      "id": "exam-content-1",
+      "title": "EXAM-CONTENT-1 — Verified Exam Coverage Intelligence: aggregate-only coverage service (exam/stage/subject/unit/topic by source and verification state, real practice-eligibility per topic against the unchanged VERIFIED-only/minimum-4 contract), curator-only GET /api/pyq/coverage, and a Coverage tab inside PYQ Studio with filters, drill-down, pagination and honest empty states; EXAM-LOCK-1 records and three PUSHED ledger entries reconciled from GitHub merge evidence; intake workflow audited, preserved unchanged",
+      "branch": "feat/bean-education-exam-content-1",
+      "baseMainSha": "0c154f690ac70d191d855e990d54f2ce9c99719e",
+      "commits": [
+        "176767f"
+      ],
+      "remoteFeatureSha": "5afd4399853b4b55871674c1fc945825f38e44bc",
+      "pushVerifiedAt": "2026-11-29T05:05:00Z",
+      "pr": {
+        "number": null,
+        "state": "NONE",
+        "url": null
+      },
+      "mergeCommitSha": null,
+      "ci": [],
+      "ciNote": "Implementation commit 176767f recorded by the ledger commit riding on top of it (same accepted pattern as the CI-2 ledger commits). Status is IN_PROGRESS at commit time: push, PR, CI and merge evidence is appended to this entry (or recorded via the ledger completion record) only as each is independently verified — push via git ls-remote, PR/CI via the authenticated REST API, merge via merge-base ancestry. Local verification before commit: bun test --isolate 1961 pass / 0 fail across 145 files; tsc --noEmit clean; eslint clean; production build OK; prisma validate OK; browser verification at 1440/1366/390 against an isolated verification database (screenshots in docs/screenshots/exam-content-1/). The configured database was audited read-only only. | 2026-11-29 push: normal (non-force) push created the remote branch; git ls-remote verified tip 5afd439 (= this ledger commit, riding on feature commit 176767f) and main still 0c154f69. Status PUSHED; PR/CI/merge evidence appended as verified.",
+      "finalMainSha": null,
+      "syncStatus": "PENDING",
+      "status": "PUSHED",
+      "evidence": "docs/EXAM-CONTENT-1-RESULTS.md; docs/EXAM-CONTENT-COVERAGE-1.md (measured baseline: configured DB empty — zero catalogue/content rows; seed inventory 77 exams / 1,992 topics / 9,487 ORIGINAL VERIFIED questions measured in a throwaway fixture only); 12 genuine browser screenshots under docs/screenshots/exam-content-1/",
+      "updatedAt": "2026-11-29T05:05:00Z"
     }
   ],
   "branchReconciliation": {

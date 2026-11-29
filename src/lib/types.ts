@@ -2076,3 +2076,109 @@ export interface PyqCandidatesResponse {
   limit: number
   offset: number
 }
+
+// ─── Coverage intelligence (EXAM-CONTENT-1 — curator/admin only) ─────────────
+// Aggregate-only DTOs: question text, options, answer keys, explanations and
+// review notes never appear in any coverage response.
+
+export type CoverageTopicEligibility = 'READY' | 'INSUFFICIENT' | 'EMPTY'
+
+export interface CoverageQuestionMixDTO {
+  total: number
+  bySource: { ORIGINAL: number; PYQ_VERIFIED: number; PYQ_UNVERIFIED: number }
+  byStatus: { VERIFIED: number; UNVERIFIED: number; REJECTED: number }
+  practiceEligible: number
+}
+
+export interface CoverageSummaryDTO {
+  catalog: { exams: number; stages: number; subjects: number; units: number; topics: number }
+  questions: CoverageQuestionMixDTO
+  topics: {
+    withQuestions: number
+    withoutQuestions: number
+    practiceReady: number
+    insufficient: number
+    noEligible: number
+  }
+}
+
+export interface CoverageCountsDTO {
+  total: number
+  original: number
+  pyqVerified: number
+  pyqUnverified: number
+  rejected: number
+  practiceEligible: number
+}
+
+export interface CoverageExamRowDTO {
+  id: string
+  slug: string
+  name: string
+  shortName: string | null
+  authority: string
+  status: string
+  featured: boolean
+  topics: number
+  counts: CoverageCountsDTO
+  practiceReadyTopics: number
+}
+
+export interface CoverageTopicRowDTO {
+  id: string
+  name: string
+  slug: string
+  order: number
+  unitId: string
+  unitName: string
+  subjectId: string
+  subjectName: string
+  stageId: string
+  stageName: string
+  examId: string
+  examName: string
+  counts: CoverageCountsDTO
+  eligibility: CoverageTopicEligibility
+}
+
+export interface CoverageStageRowDTO {
+  id: string
+  slug: string
+  name: string
+  order: number
+  topics: number
+  counts: { total: number; practiceEligible: number }
+}
+
+export interface CoverageSubjectRowDTO {
+  id: string
+  slug: string
+  name: string
+  order: number
+  stageId: string
+  topics: number
+  counts: { total: number; practiceEligible: number }
+}
+
+export interface CoverageExamsPageDTO {
+  items: CoverageExamRowDTO[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface CoverageExamDetailDTO {
+  view: 'exam'
+  exam: { id: string; slug: string; name: string; shortName: string | null; authority: string; status: string }
+  summary: CoverageQuestionMixDTO
+  topics: { total: number; practiceReady: number; insufficient: number; noEligible: number }
+  stages: CoverageStageRowDTO[]
+  subjects: CoverageSubjectRowDTO[]
+  topicsPage: { items: CoverageTopicRowDTO[]; total: number; limit: number; offset: number }
+}
+
+export interface CoverageOverviewResponse {
+  view: 'overview'
+  summary: CoverageSummaryDTO
+  exams: CoverageExamsPageDTO
+}

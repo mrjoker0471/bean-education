@@ -39,13 +39,37 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 30 milestone entries with unique ids (29 pre-CI-7 + the CI-7 record)', () => {
-    expect(ledger.milestones.length).toBe(30)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(30)
+  test('ledger has 32 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1)', () => {
+    expect(ledger.milestones.length).toBe(32)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(32)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
     expect(['PUSHED', 'COMPLETE']).toContain(ci5!.status)
+  })
+
+  test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
+    const examLock = ledger.milestones.find((m) => m.id === 'exam-lock-1')
+    expect(examLock).toBeDefined()
+    expect(examLock!.status).toBe('COMPLETE')
+    expect(examLock!.syncStatus).toBe('SYNCHRONIZED')
+    expect(examLock!.baseMainSha).toBe('4ca00615736a3bc3040445d2ba8a9e1759ecdfd6')
+    expect(examLock!.commits).toContain('3228b32334e1f6532a48edb6b3e51ffa30cc4366')
+    expect(examLock!.remoteFeatureSha).toBe('3228b32334e1f6532a48edb6b3e51ffa30cc4366')
+    expect(examLock!.pr?.number).toBe(58)
+    expect(examLock!.pr?.state).toBe('MERGED')
+    expect(examLock!.mergeCommitSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect(examLock!.finalMainSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect(examLock!.ci.some((c) => c.runId === '46219218893' && c.conclusion === 'SUCCESS')).toBe(true)
+  })
+
+  test('exam-content-1 ledger record exists for the coverage milestone', () => {
+    const content = ledger.milestones.find((m) => m.id === 'exam-content-1')
+    expect(content).toBeDefined()
+    expect(content!.baseMainSha).toBe('0c154f690ac70d191d855e990d54f2ce9c99719e')
+    expect((content!.commits ?? []).length).toBeGreaterThan(0)
+    expect(['IN_PROGRESS', 'PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(content!.status)
+    expect(content!.branch).toBe('feat/bean-education-exam-content-1')
   })
 
   test('CI-4 remains COMPLETE / IN_SYNC referencing merged PR #42 at a6c8d336', () => {
