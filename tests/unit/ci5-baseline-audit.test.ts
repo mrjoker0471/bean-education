@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 33 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1)', () => {
-    expect(ledger.milestones.length).toBe(33)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(33)
+  test('ledger has 35 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1)', () => {
+    expect(ledger.milestones.length).toBe(35)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(35)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
@@ -97,6 +97,43 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(auth!.syncStatus).toBe('SYNCHRONIZED')
     expect(auth!.finalMainSha).toBe('d02d5ee55e54d63dacc5bb772ba5daacf6a10b33')
     expect(auth!.pr?.state).toBe('MERGED')
+  })
+
+  test('academic-catalog-1 (PR #65) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 4ab95cd', () => {
+    const academic = ledger.milestones.find((m) => m.id === 'academic-catalog-1')
+    expect(academic).toBeDefined()
+    expect(academic!.status).toBe('COMPLETE')
+    expect(academic!.syncStatus).toBe('SYNCHRONIZED')
+    expect(academic!.branch).toBe('feat/bean-education-academic-catalog-1')
+    expect(academic!.baseMainSha).toBe('13281216b30e14ceef08cceff4570e16145dfa31')
+    expect(academic!.commits).toContain('84bdc50b41830fb218182d32bcdd4403d1fa0106')
+    expect(academic!.remoteFeatureSha).toBe('84bdc50b41830fb218182d32bcdd4403d1fa0106')
+    expect(academic!.pr?.number).toBe(65)
+    expect(academic!.pr?.state).toBe('MERGED')
+    expect(academic!.mergeCommitSha).toBe('4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41')
+    expect(academic!.finalMainSha).toBe('4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41')
+    expect(academic!.ci.some((c) => c.runId === '46353921390' && c.conclusion === 'SUCCESS')).toBe(true)
+  })
+
+  test('product-consolidation-1 (PR #66) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit f5381ae, with the eight audit follow-ups still deferred', () => {
+    const consolidation = ledger.milestones.find((m) => m.id === 'product-consolidation-1')
+    expect(consolidation).toBeDefined()
+    expect(consolidation!.status).toBe('COMPLETE')
+    expect(consolidation!.syncStatus).toBe('SYNCHRONIZED')
+    expect(consolidation!.branch).toBe('feat/product-feature-consolidation-1')
+    expect(consolidation!.baseMainSha).toBe('4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41')
+    expect(consolidation!.commits).toContain('78cd8aa76ea5393ca00aa63b26ad0630ce442ece')
+    expect(consolidation!.remoteFeatureSha).toBe('78cd8aa76ea5393ca00aa63b26ad0630ce442ece')
+    expect(consolidation!.pr?.number).toBe(66)
+    expect(consolidation!.pr?.state).toBe('MERGED')
+    expect(consolidation!.mergeCommitSha).toBe('f5381ae388768fce3d8b481b65eb15038fd2870a')
+    expect(consolidation!.finalMainSha).toBe('f5381ae388768fce3d8b481b65eb15038fd2870a')
+    expect(consolidation!.ci.some((c) => c.runId === '46362880553' && c.conclusion === 'SUCCESS')).toBe(true)
+    // the eight documented pattern-level follow-ups stay explicitly deferred — the
+    // completion record must name them as deferred, never as completed
+    expect(consolidation!.ciNote).toContain('DEFERRED')
+    expect(consolidation!.ciNote).toContain('P1–P8')
+    expect(consolidation!.ciNote).toContain('are NOT part of this completion')
   })
 })
 

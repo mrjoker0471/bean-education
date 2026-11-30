@@ -1661,6 +1661,86 @@
       "status": "COMPLETE",
       "evidence": "docs/BRANCH-SYNC-1-AUDIT.md; tests/unit/branch-health-gate.test.ts (13 fixture-repo regression tests); docs/GIT-BRANCH-HYGIENE.md (historical-record rule)",
       "updatedAt": "2026-11-29T06:35:00Z"
+    },
+    {
+      "id": "academic-catalog-1",
+      "title": "ACADEMIC-CATALOG-1 — Academic Courses & Semester Assessments: additive institution-style Course → Semester → Paper → Unit → Topic catalogue with its own five-way-provenance question bank (ORIGINAL | AI_GENERATED | IMPORTED × UNVERIFIED | VERIFIED | REJECTED; human curator review the only VERIFIED writer), curator import/review/coverage inside the existing PYQ Studio (new Academic tab), and student practice through the SAME server-authoritative assessment engine via the shared assessment-source adapter (ACADEMIC joins BANK/RIISHE — one runner/timing/scoring/idempotent-submission code path); official paper practice uses the paper's own authoritative duration/marks/negative marking; locked topic practice reuses the EXAM-LOCK-1 30/60/90/120 presets and runner masking; Question.examId stays a hard FK with zero government-catalogue changes; visibility PRIVATE/ORG/PUBLIC with curator-only publication; additive-only migration 20261130010345_academic_catalog_1 (CREATE TABLE/INDEX/ADD COLUMN only) proven data-preserving on a seeded pre-migration database",
+      "branch": "feat/bean-education-academic-catalog-1",
+      "baseMainSha": "13281216b30e14ceef08cceff4570e16145dfa31",
+      "commits": [
+        "84bdc50b41830fb218182d32bcdd4403d1fa0106"
+      ],
+      "remoteFeatureSha": "84bdc50b41830fb218182d32bcdd4403d1fa0106",
+      "pushVerifiedAt": "2026-11-30T04:31:56Z",
+      "pr": {
+        "number": 65,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/65"
+      },
+      "mergeCommitSha": "4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41",
+      "ci": [
+        {
+          "runId": "46353850575",
+          "conclusion": "SUCCESS",
+          "subject": "run (event push) on feature head 84bdc50 (feat/bean-education-academic-catalog-1) — earliest GitHub-server-side evidence of the pushed branch, created 2026-11-30T04:31:56Z; quality job log records 'Ran 2073 tests across 153 files.'; verified via the authenticated REST API"
+        },
+        {
+          "runId": "46353909350",
+          "conclusion": "SUCCESS",
+          "subject": "run (event pull_request) for PR #65 on head 84bdc50, created 2026-11-30T04:32:31Z; quality job log records 'Ran 2073 tests across 153 files.'; verified via the authenticated REST API"
+        },
+        {
+          "runId": "46353921390",
+          "conclusion": "SUCCESS",
+          "subject": "run (event push) on main at the PR #65 merge commit 4ab95cd — the post-merge main gate, created 2026-11-30T04:32:38Z; verified via the authenticated REST API"
+        }
+      ],
+      "ciNote": "Fresh implementation executed under explicit owner authorization (Path B) after the original environment (bundle + handoff artifacts) was unrecoverably lost; the lost commit 3979eb0a was NEVER published and is NOT claimed recovered — this entry records the shipped implementation only (docs/ACADEMIC-CATALOG-1-RESULTS.md header). Local verification at feature commit 84bdc50: bun test --isolate 2,073 pass / 0 fail across 153 files (12,733 assertions; incl. EXAM-LOCK-1, PYQ, CI1–CI7, teach, trust, career, ops + 7 new academic suites), lint clean, tsc --noEmit clean, production build clean; prisma validate PASS, migrate deploy PASS on fresh DBs, drift gate 'No difference detected.', and the additive-only migration proven data-preserving on a seeded synthetic pre-migration DB (all counts/row contents identical, academic columns NULL, academic tables empty). DATABASE STATE — VERIFIED IMPLEMENTATION vs CONTENT: the milestone's code, migration and verification are fully shipped and CI-proven, but the configured real database contained NO academic content and was NOT populated during the milestone; every fixture in the browser walkthrough was synthetic, lived outside the repository in throwaway file:/tmp databases, and no academic catalogue/content rows were fabricated (docs/ACADEMIC-CATALOG-1-RESULTS.md §5 Honesty statement). | 2026-11-30 push: normal (non-force) push created the remote branch; pushVerifiedAt is the earliest GitHub-server-side timestamp proving the pushed SHA (push run 46353850575 created_at); git ls-remote independently verified tip 84bdc50 before and after, and the remote branch tip remained 84bdc50 until the 2026-11-30 close-out synchronization. | 2026-11-30 PR #65 merge: MERGED 2026-11-30T04:32:36Z by mrjoker0471 (owner) — PR title as created: 'feat(education): add academic courses and semester assessments' (commit-subject style, not a milestone-styled title; recorded verbatim for accuracy, unchanged since merge); merge commit 4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41 was live origin/main and is proven an ancestor of live main via git merge-base --is-ancestor; all 70 PR files verified via the authenticated REST API. | 2026-11-30 close-out synchronization: during the documentation close-out the remote feature branch (tip 84bdc50, zero unique commits — ahead=0, ancestry proven) was fast-forwarded to live main f5381ae388768fce3d8b481b65eb15038fd2870a with an ordinary non-force push verified before and after via git ls-remote, as part of the repo-wide drift pass (44 zero-unique fast-forward candidates advanced, 0 divergent, 0 skipped) — SYNCHRONIZED per repo policy for merged branches; ledger finalMainSha stays 4ab95cd (historical evidence, immutable). Status COMPLETE: every recorded publication, PR, CI, ancestry and synchronization check is machine-proven. | Final-gate dependency: the branch-health gate re-run against post-close-out main requires this close-out record itself to merge first.",
+      "finalMainSha": "4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
+      "evidence": "docs/ACADEMIC-CATALOG-1-RESULTS.md (implementation + migration + verification evidence; §5 honesty statement: configured DB had no academic content, none fabricated); docs/ACADEMIC-CATALOG-1-DESIGN.md; 22 committed browser screenshots under docs/screenshots/academic-catalog-1/",
+      "updatedAt": "2026-11-30T06:22:55Z"
+    },
+    {
+      "id": "product-consolidation-1",
+      "title": "PRODUCT-CONSOLIDATION-1 — Full-Repository Feature Consolidation & Product Alignment: audit-first product-wide consolidation (evidence-based duplication matrix docs/PRODUCT-CONSOLIDATION-AUDIT.md — 17 confirmed findings fixed, 15 verified-distinct surfaces kept distinct by evidence, 8 pattern-level follow-ups P1–P8 explicitly DEFERRED) with no capability removal, no API contract change, no migration and no new dependency: one navigation source of truth (src/lib/navigation.ts) shared by desktop AND mobile with BEAN Intelligence on both surfaces; signed-in personal surfaces grouped behind one My Learning menu and admins get one Administration menu (Teacher Review, Trust Center, Organizations, Career Moderation, Reviewer Governance + PYQ Studio; curator-only accounts keep the studio top-level); previously unreachable surfaces made discoverable (#/admin/trust, #/admin/ci5-reviewers, the #/experts → #/expert-apply → #/reviewer chain, #/topics); four confirmed defects fixed (dead home teacher path #/teach-apply → canonical #/teach/apply; CI-5 masked report-evidence client path → real POST /api/ci5/reviewer/report-view; routeToHash missing 'learning' case; nav active-state collisions on #/materials and #/riishe); legacy #/riishe-research[/session] spellings canonicalized via history.replaceState with the parser still accepting both; one shared MaterialEditDialog replacing duplicate workspace-organise/materials-rename forms; one verification-badge helper replacing two identical maps; AdminCi5GovernancePanel gains the standard client admin gate; duplicate home cards merged/renamed with labels aligned to canonical names; verified-dead code removed (observer-controls.tsx + eight zero-reference exports); deep routes highlight their parent domain",
+      "branch": "feat/product-feature-consolidation-1",
+      "baseMainSha": "4ab95cd1c3b2d6a54aea457bda3cd8c5f6e59d41",
+      "commits": [
+        "78cd8aa76ea5393ca00aa63b26ad0630ce442ece"
+      ],
+      "remoteFeatureSha": "78cd8aa76ea5393ca00aa63b26ad0630ce442ece",
+      "pushVerifiedAt": "2026-11-30T05:51:15Z",
+      "pr": {
+        "number": 66,
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/66"
+      },
+      "mergeCommitSha": "f5381ae388768fce3d8b481b65eb15038fd2870a",
+      "ci": [
+        {
+          "runId": "46362355169",
+          "conclusion": "SUCCESS",
+          "subject": "run (event push) on feature head 78cd8aa (feat/product-feature-consolidation-1) — earliest GitHub-server-side evidence of the pushed branch, created 2026-11-30T05:51:15Z; quality job log records 'Ran 2102 tests across 154 files.'; verified via the authenticated REST API"
+        },
+        {
+          "runId": "46362411186",
+          "conclusion": "SUCCESS",
+          "subject": "run (event pull_request) for PR #66 on head 78cd8aa, created 2026-11-30T05:51:47Z; quality job log records 'Ran 2102 tests across 154 files.'; verified via the authenticated REST API"
+        },
+        {
+          "runId": "46362880553",
+          "conclusion": "SUCCESS",
+          "subject": "run (event push) on main at the PR #66 merge commit f5381ae — the post-merge main gate, created 2026-11-30T05:56:09Z; quality job log records 'Ran 2102 tests across 154 files.'; verified via the authenticated REST API"
+        }
+      ],
+      "ciNote": "Audit-first milestone: the duplication matrix (docs/PRODUCT-CONSOLIDATION-AUDIT.md) was completed before any code change — 17 confirmed findings (F1–F17) fixed with cited-line evidence, 15 similar-looking surfaces (K1–K15) investigated and KEPT DISTINCT with evidence they are different capabilities, and EIGHT pattern-level follow-ups (P1–P8, audit §2.3) documented but NOT done — they remain explicitly DEFERRED as of this close-out (P1 24 no-caller API routes preserved; P2 three upload implementations; P3 hand-rolled list filter bars; P4 two loading/empty/error generations; P5 per-view spinner/badge/card primitives; P6 client mirror maps; P7 two view monoliths; P8 duplicate fetch paths). Canonical destinations, aliases and ownership: docs/PRODUCT-INFORMATION-ARCHITECTURE.md. Local verification at feature commit 78cd8aa: bun test --isolate 2,102 pass / 0 fail across 154 files (new navigation-invariant, alias/canonicalization and home-card no-duplicate-destination suites; full regression incl. EXAM-LOCK-1 and ACADEMIC-CATALOG-1 green), lint clean, tsc --noEmit clean, production build clean, Prisma drift gate 'No difference detected.'; 36 genuine browser screenshots (docs/screenshots/product-consolidation-1/) covering guest/student/admin/curator journeys, both catalogues, practice execution, career/classes/institution, admin boundaries and mobile at 390px with exact 1280px desktop-fit measured for every role set. | 2026-11-30 push: normal (non-force) push created the remote branch; pushVerifiedAt is the earliest GitHub-server-side timestamp proving the pushed SHA (push run 46362355169 created_at); git ls-remote independently verified tip 78cd8aa before and after, and the remote branch tip remained 78cd8aa until the 2026-11-30 close-out synchronization. | 2026-11-30 PR #66 merge: MERGED 2026-11-30T05:56:07Z by mrjoker0471 (owner) — PR title as created: 'PRODUCT-CONSOLIDATION-1: Consolidate duplicate features into canonical product experiences'; merge commit f5381ae388768fce3d8b481b65eb15038fd2870a = live origin/main and proven an ancestor of live main via git merge-base --is-ancestor; all 63 PR files verified via the authenticated REST API. | 2026-11-30 close-out synchronization: during the documentation close-out the remote feature branch (tip 78cd8aa, zero unique commits — ahead=0, ancestry proven) was fast-forwarded to live main f5381ae388768fce3d8b481b65eb15038fd2870a with an ordinary non-force push verified before and after via git ls-remote, as part of the repo-wide drift pass (44 zero-unique fast-forward candidates advanced, 0 divergent, 0 skipped) — SYNCHRONIZED per repo policy for merged branches; ledger finalMainSha stays f5381ae (historical evidence, immutable). Status COMPLETE: every recorded publication, PR, CI, ancestry and synchronization check is machine-proven; the eight P1–P8 follow-ups are NOT part of this completion. | Final-gate dependency: the branch-health gate re-run against post-close-out main requires this close-out record itself to merge first.",
+      "finalMainSha": "f5381ae388768fce3d8b481b65eb15038fd2870a",
+      "syncStatus": "SYNCHRONIZED",
+      "status": "COMPLETE",
+      "evidence": "docs/PRODUCT-CONSOLIDATION-AUDIT.md (evidence-based duplication matrix: 17 confirmed fixes, 15 verified-distinct surfaces, P1–P8 deferred follow-ups); docs/PRODUCT-INFORMATION-ARCHITECTURE.md (canonical destinations, aliases, ownership); 36 genuine browser screenshots under docs/screenshots/product-consolidation-1/",
+      "updatedAt": "2026-11-30T06:22:55Z"
     }
   ],
   "branchReconciliation": {
