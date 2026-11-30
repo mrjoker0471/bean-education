@@ -7,7 +7,7 @@
 //       path-portability proofs (canonical + validated remap) → cleanup
 //   R2  verification battery details: integrity_check ok, zero FK violations,
 //       migration history matches the real prisma/migrations chain (30/30)
-//   R2b the drill fixture used the REAL migration chain (30 migration dirs)
+//   R2b the drill fixture used the REAL migration chain (31 migration dirs)
 //   R3  migration-history verification detects missing and extra applied migrations
 //   R4  restored-file verification detects corrupted, missing and unexpected files
 //   R5  manifest verification detects truncation and sidecar mismatches
@@ -124,14 +124,16 @@ describe('OPS-2 restore drill happy path', () => {
     expect(byId.get('db-file-references')?.detail).toContain('2 upload(s) + 1 ACTIVE evidence file(s)')
   })
 
-  it('R2b: the drill fixture used the REAL migration chain (30 migration directories)', () => {
+  it('R2b: the drill fixture used the REAL migration chain (31 migration directories)', () => {
     expect(happyDrill.ok).toBe(true)
-    // The standalone fixture (same builder, same chain) proves 30/30 — the
+    // The standalone fixture (same builder, same chain) proves 31/31 — the
     // drill's own fixture was cleaned up with its workRoot, as designed.
+    // (ACADEMIC-CATALOG-1 added the 31st migration; the count tracks the real
+    // chain, never a hard-coded constant elsewhere.)
     const applied = verifyMigrationHistory(fixture.dbPath, projectRoot)
     expect(applied.ok).toBe(true)
-    expect(applied.expectedCount).toBe(30)
-    expect(applied.appliedCount).toBe(30)
+    expect(applied.expectedCount).toBe(31)
+    expect(applied.appliedCount).toBe(31)
   })
 })
 
@@ -147,7 +149,7 @@ describe('OPS-2 migration-history verification', () => {
     const result = verifyMigrationHistory(doctored, projectRoot)
     expect(result.ok).toBe(false)
     expect(result.missing).toContain('20261118000000_baseline')
-    expect(result.appliedCount).toBe(29)
+    expect(result.appliedCount).toBe(30)
   })
 
   it('R3: an extra applied-migration row (not in the chain) is detected', async () => {

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { safeParse, shuffle } from '@/lib/serialize'
+import { safeParse } from '@/lib/serialize'
 import { isValidAnswerIndex } from '@/lib/answer-index'
 import { recordAttemptEvidence } from '@/lib/learning/evidence'
 import { runnerTitleFor, stripQuestionTopicNames } from '@/lib/exam-lock'
+import { loadAssessmentRunnerQuestions, loadAssessmentScoreRows, loadAssessmentOptionCounts } from '@/lib/assessment-source'
 import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
@@ -14,36 +15,9 @@ function notFound() {
   return NextResponse.json({ error: 'Attempt not found' }, { status: 404 })
 }
 
-/** Load the questions behind an attempt — catalogue bank OR Riishe-generated. */
-async function loadAttemptQuestions(attempt: { id: string; source: string; questionIdsJson: string }) {
-  const ids = safeParse<string[]>(attempt.questionIdsJson, [])
-  if (attempt.source === 'RIISHE') {
-    const rows = await db.riisheQuestion.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, text: true, optionsJson: true, topic: true, order: true },
-    })
-    const byId = new Map(rows.map(q => [q.id, q]))
-    return ids.map(i => byId.get(i)).filter((q): q is NonNullable<typeof q> => !!q).map(q => ({
-      id: q.id,
-      text: q.text,
-      options: safeParse<string[]>(q.optionsJson, []),
-      topicName: q.topic ?? undefined,
-    }))
-  }
-  const rows = await db.question.findMany({
-    where: { id: { in: ids } },
-    select: { id: true, text: true, optionsJson: true, topic: { select: { name: true } } },
-  })
-  const byId = new Map(rows.map(q => [q.id, q]))
-  return ids.map(i => byId.get(i)).filter((q): q is NonNullable<typeof q> => !!q).map(q => ({
-    id: q.id,
-    text: q.text,
-    options: safeParse<string[]>(q.optionsJson, []),
-    topicName: q.topic?.name,
-  }))
-}
-
 // GET — current attempt state for the runner (questions without answers)
+// Question resolution goes through the shared assessment-source adapter:
+// BANK (catalogue) | RIISHE (AI-generated) | ACADEMIC (academic papers).
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
@@ -68,7 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ redirect: 'result' })
     }
 
-    const ordered = await loadAttemptQuestions(attempt)
+    const ordered = await loadAssessmentRunnerQuestions(attempt.source, attempt.questionIdsJson)
 
     // answeredCount must count VALID answers only (per-question option range)
     const optionCounts = new Map(ordered.map(q => [q.id, q.options.length]))
@@ -112,34 +86,15 @@ const submitSchema = z.object({
   timeSpentSec: z.number().int().min(0).max(60 * 60 * 6),
 })
 
-/** Number of options a stored question carries (0 when the row is malformed). */
-function optionCountOf(optionsJson: string | null): number {
-  const opts = safeParse<string[]>(optionsJson ?? '', [])
-  return Array.isArray(opts) ? opts.length : 0
-}
-
 async function scoreAttempt(attemptId: string, answers: Record<string, number>, timeSpentSec: number, status: 'SUBMITTED' | 'TIMED_OUT') {
   const attempt = await db.attempt.findUnique({ where: { id: attemptId } })
   if (!attempt) return
   const config = safeParse(attempt.configJson, { count: 0, durationMin: 0, marksPerQuestion: 1, negativeMark: 0 })
   const ids = safeParse<string[]>(attempt.questionIdsJson, [])
 
-  // Questions come from the bank or from Riishe's validated set — same scoring
-  interface ScoreRow { id: string; correctIndex: number; optionCount: number; topicId: string | null; topicName: string | null }
-  let rows: ScoreRow[] = []
-  if (attempt.source === 'RIISHE') {
-    const rq = await db.riisheQuestion.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, correctIndex: true, optionsJson: true, topic: true },
-    })
-    rows = rq.map(q => ({ id: q.id, correctIndex: q.correctIndex, optionCount: optionCountOf(q.optionsJson), topicId: q.topic ? `t:${q.topic}` : null, topicName: q.topic ?? null }))
-  } else {
-    const bq = await db.question.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, correctIndex: true, optionsJson: true, topicId: true, topic: { select: { name: true } } },
-    })
-    rows = bq.map(q => ({ id: q.id, correctIndex: q.correctIndex, optionCount: optionCountOf(q.optionsJson), topicId: q.topicId, topicName: q.topic?.name ?? null }))
-  }
+  // Questions come from the bank, Riishe's validated set, or the academic
+  // bank — the shared adapter keeps scoring source-agnostic.
+  const rows = await loadAssessmentScoreRows(attempt.source, attempt.questionIdsJson)
   const byId = new Map(rows.map(q => [q.id, q]))
 
   let correct = 0, wrong = 0, skipped = 0
@@ -211,12 +166,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const merged: Record<string, number> = { ...current }
     // Phase 2A: never persist an index outside a question's real option range —
     // invalid values would later count as answered/wrong in result rendering.
-    const stored = await db.question.findMany({ where: { id: { in: [...allowedIds] } }, select: { id: true, optionsJson: true } })
-    const riisheStored = attempt.source === 'RIISHE'
-      ? await db.riisheQuestion.findMany({ where: { id: { in: [...allowedIds] } }, select: { id: true, optionsJson: true } })
-      : []
-    const counts = new Map<string, number>()
-    for (const q of [...stored, ...riisheStored]) counts.set(q.id, optionCountOf(q.optionsJson))
+    // Option counts come from the shared adapter (BANK | RIISHE | ACADEMIC).
+    const counts = await loadAssessmentOptionCounts(attempt.source, [...allowedIds])
     for (const [qid, idx] of Object.entries(parsed.data.answers)) {
       if (!allowedIds.has(qid)) continue
       if (!isValidAnswerIndex(idx, counts.get(qid) ?? 0)) continue
@@ -281,4 +232,3 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
 export const revalidate = 0
 export const runtime = 'nodejs'
-void shuffle

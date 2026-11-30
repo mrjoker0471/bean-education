@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { safeParse } from '@/lib/serialize'
 import { isValidAnswerIndex } from '@/lib/answer-index'
+import { loadAssessmentResultRows } from '@/lib/assessment-source'
 import type { AttemptResultDTO } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -25,8 +26,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const answers = safeParse<Record<string, number>>(attempt.answersJson, {})
     const perTopicMap = safeParse<Record<string, { name: string; correct: number; total: number }>>(attempt.perTopicJson, {})
 
-    // Bank questions or Riishe's validated set — the result shape is shared,
-    // Riishe questions additionally carry category/topic/page refs/evidence.
+    // Bank questions, Riishe's validated set, or academic paper questions —
+    // the shared adapter keeps the result shape identical across sources.
+    // Riishe rows additionally carry category/page refs/evidence, resolved
+    // separately below.
     interface Row {
       id: string; text: string; optionsJson: string; correctIndex: number; explanation: string
       topicId: string | null; topicName: string | null
@@ -53,23 +56,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         difficulty: q.difficulty,
       }))
     } else {
-      const bq = await db.question.findMany({
-        where: { id: { in: ids } },
-        select: {
-          id: true, text: true, optionsJson: true, correctIndex: true, explanation: true,
-          topicId: true,
-          sourceType: true, sourcePaper: true, year: true,
-          topic: { select: { name: true } },
-        },
-      })
-      rows = bq.map(q => ({
+      const base = await loadAssessmentResultRows(attempt.source, attempt.questionIdsJson)
+      rows = base.map(q => ({
         id: q.id,
         text: q.text,
         optionsJson: q.optionsJson,
         correctIndex: q.correctIndex,
         explanation: q.explanation,
         topicId: q.topicId,
-        topicName: q.topic?.name ?? null,
+        topicName: q.topicName,
         sourceType: q.sourceType,
         sourcePaper: q.sourcePaper,
         year: q.year,

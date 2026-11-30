@@ -21,7 +21,7 @@ The app is a hash-routed SPA: a single `src/app/page.tsx` renders views from `#/
 
 - **Guest + shared**: catalogue, exam, topic, test runner, result, progress, PDF reader, materials, Riishe workspace, practice, topics, BEAN Intelligence, settings, auth.
 - **Student (Phase 2B)**: `#/onboarding` (5-step skippable wizard, re-openable as `?edit=1` profile editor), `#/dashboard` (personal home: continue-learning, progress, goals, deterministic recommendations), `#/workspace` (My Learning: library/subjects/search/organise over the existing materials + Riishe pipeline), `#/goals` (CRUD + deterministic plan hints).
-- **Curator (Phase 2B)**: `#/pyq-studio` (Import / Review queue / Candidates / Coverage / History) — role-gated in UI, enforced server-side. The Coverage tab (EXAM-CONTENT-1) shows aggregate-only verified exam-content coverage (exam → stage → subject → topic drill-down, source/verification filters, real practice-eligibility per topic).
+- **Curator (Phase 2B)**: `#/pyq-studio` (Import / Review queue / Candidates / Coverage / History / Academic) — role-gated in UI, enforced server-side. The Coverage tab (EXAM-CONTENT-1) shows aggregate-only verified exam-content coverage (exam → stage → subject → topic drill-down, source/verification filters, real practice-eligibility per topic). The Academic tab (ACADEMIC-CATALOG-1) mirrors the same discipline for the academic catalogue (import / review / history / coverage — reported separately from government coverage).
 - **Marketplace (Phase 4A)**: `#/classes` + `#/classes/:id` (guest AND student class discovery/detail), `#/teach/apply` (application), `#/teach/dashboard` (approved-teacher workspace), `#/teach/review` (admin application review).
 
 Auth routing: sign-up → onboarding; sign-in → onboarding when `onboardedAt` is null, else dashboard. The header switches nav sets by role (guests keep their original nav plus the Classes entry; PYQ Studio appears for curators, Teacher Review for admins — hiding in the UI is never the enforcement).
@@ -53,8 +53,9 @@ Pipeline stages (honest-failure aware): upload validation → **durable job runn
 ## Data model (28 models, Prisma/SQLite, migration-managed)
 
 - Catalogue: `Category → Exam → Stage → Subject → Unit → Topic` (cascade), `Note`, `Resource` per topic.
+- Academic catalogue (ACADEMIC-CATALOG-1, additive; separate from the government catalogue — `Question.examId` stays a hard FK): `AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit → AcademicTopic`, `AcademicQuestion` (sourceType ORIGINAL | AI_GENERATED | IMPORTED; verificationStatus UNVERIFIED | VERIFIED | REJECTED; `academicHash` dedup; per-row citations), `AcademicImportBatch` / `AcademicReviewEvent` / `AcademicAuditEvent` (append-only). Course visibility `PRIVATE | ORG | PUBLIC`, publication `DRAFT | PUBLISHED` (curator-only), practice eligibility = verified ≥ 4.
 - Bank: `Question` (sourceType ORIGINAL | PYQ_VERIFIED | PYQ_UNVERIFIED; provenance: `pyqHash`, `sourceRef`, `importedBatchId`, `reviewedBy/At/Note`), `TestTemplate`.
-- Activity: `Attempt` (BANK | RIISHE, dual guest/student ownership, server-scored).
+- Activity: `Attempt` (BANK | RIISHE | ACADEMIC, dual guest/student ownership, server-scored).
 - Riishe: `StudyDocument`, `RiisheTest`, `RiisheQuestion`, `RiisheExplanation`, `RiisheChatTurn` (all dual-owner), `RiisheJob`, `JobQuota`.
 - Student identity (2A) + roles (2B): `Student` (scrypt hash, `role` default STUDENT, `onboardedAt`), `Session` (hashed tokens), `StudyGoal`.
 - PYQ curation: `PyqImportBatch` (audit trail, curator `importedBy`), `PyqReviewEvent` (2B, append-only: reviewer, role held, action, justification, timestamp).
@@ -69,7 +70,7 @@ Schema changes go through additive migrations only: `bun run db:backup` → edit
 - Single-node SQLite: job claims, quotas AND class-seat accounting are correct for one writer; transactions serialise and the conditional seat-claim UPDATE is the correctness mechanism; multi-process soft limits are documented in PHASE2A docs.
 - BEAN Teach is a free pilot: the planned price is metadata only and nothing in the schema or code can create a charge (ADR-019); the live classroom is live-only — no recording/egress exists in schema or code (ADR-020), and classrooms require LiveKit Cloud credentials (honest NOT_CONFIGURED state otherwise).
 - No email service: password reset / email verification remain unavailable (guest mode and scrypt auth unaffected); BEAN Teach has no notifications either — students discover cancellations via My bookings.
-- PYQ imports require a catalogue `examSlug` (hard FK) — college/university semester papers are not representable yet; surfaced honestly in the studio (docs/PHASE2B_PYQ_CURATOR.md).
+- PYQ imports require a catalogue `examSlug` (hard FK, unchanged). College/university semester papers are represented in the SEPARATE additive academic catalogue (ACADEMIC-CATALOG-1 — `AcademicQuestion` tables + PYQ-Studio **Academic** tab); the FK was not relaxed and no synthetic exam rows exist (docs/ACADEMIC-CATALOG-1-DESIGN.md).
 - On-device AI is foundation-scoped: capability detection + consent-gated adapter; the optional runtime is not shipped (docs/PHASE2A_AI_RUNTIME.md).
 - Production build should be re-verified in CI/staging (docs/PHASE2B_RESULTS.md § Static checks).
 

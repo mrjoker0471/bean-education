@@ -15,6 +15,7 @@ An AI-powered learning ecosystem for every student. BEAN Education brings person
 | Student accounts (email/password, guest migration, export, deletion) | Working (Phase 2A) |
 | Onboarding, learning profile, student dashboard, My Learning workspace, goals & planning | Working (Phase 2B) |
 | Roles (STUDENT / PYQ_CURATOR / ADMIN) + PYQ curation studio (import → review → verified, provenance, audit trail, coverage intelligence) | Working (Phase 2B; bank honestly zero-PYQ until a reviewed import) |
+| Academic courses — institution-style course → semester → paper → unit → topic catalogue with its own verified question bank, official-paper practice (paper's own authoritative timing/marking), locked topic practice (EXAM-LOCK-1 presets), and curator import/review/coverage in the PYQ Studio Academic tab (`#/academic`) | Working (ACADEMIC-CATALOG-1; additive — `Question.examId` FK untouched, catalogue honestly empty until curated imports; private courses stay private, publication is curator-authorised) |
 | Durable AI job queue + hourly quotas | Working (Phase 2A) |
 | PYQ ingestion rules (validation, dedupe, review gating) | Working (Phase 2A foundation, curator-gated in 2B) |
 | On-device AI (browser inference) | Capability detection + consent-gated adapter (foundation) |

@@ -32,6 +32,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/bean/empty-state'
 import { CoverageTab, type StudioTab } from '@/components/bean/pyq-coverage-tab'
+import { AcademicStudioTab } from '@/components/bean/academic-studio-tab'
 import { useAppStore } from '@/lib/store'
 import { api } from '@/lib/api'
 import { formatDate } from '@/components/bean/format'
@@ -187,13 +188,14 @@ function StudioPanel({ role }: { role: string }) {
         </Alert>
       </header>
 
-      <Tabs value={tab} onValueChange={v => setTab(v === 'review' ? 'review' : v === 'candidates' ? 'candidates' : v === 'coverage' ? 'coverage' : v === 'history' ? 'history' : 'import')} className="mt-6">
+      <Tabs value={tab} onValueChange={v => setTab(v === 'review' ? 'review' : v === 'candidates' ? 'candidates' : v === 'coverage' ? 'coverage' : v === 'history' ? 'history' : v === 'academic' ? 'academic' : 'import')} className="mt-6">
         <TabsList className="grid w-full max-w-3xl grid-cols-5">
           <TabsTrigger value="import">Import</TabsTrigger>
           <TabsTrigger value="review">Review queue</TabsTrigger>
           <TabsTrigger value="candidates">Candidates</TabsTrigger>
           <TabsTrigger value="coverage">Coverage</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="academic">Academic</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -202,6 +204,7 @@ function StudioPanel({ role }: { role: string }) {
       {tab === 'candidates' && <CandidatesTab key={reloadKey} onChanged={() => setReloadKey(k => k + 1)} />}
       {tab === 'coverage' && <CoverageTab onNavigateTab={next => setTab(next)} />}
       {tab === 'history' && <HistoryTab />}
+      {tab === 'academic' && <AcademicStudioTab />}
     </div>
   )
 }

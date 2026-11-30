@@ -50,11 +50,15 @@ const SIGNED_IN_NAV: NavItem[] = [
   { key: 'institution', label: 'Institution', icon: Building2, hash: '#/institution', activeFor: ['institution', 'institution-org'] },
   { key: 'career', label: 'Career', icon: Briefcase, hash: '#/career', activeFor: ['career', 'career-profile', 'career-portfolio', 'career-opportunities', 'career-opportunity', 'career-applications', 'career-employer'] },
   { key: 'catalog', label: 'Exams', icon: BookOpen, hash: '#/catalog', activeFor: ['catalog', 'exam', 'topic', 'test', 'result'] },
+  // ACADEMIC-CATALOG-1 — academic course catalogue (additive)
+  { key: 'academic', label: 'Academic', icon: GraduationCap, hash: '#/academic', activeFor: ['academic', 'academic-course', 'academic-paper'] },
   { key: 'progress', label: 'My Progress', icon: TrendingUp, hash: '#/progress', activeFor: ['progress'] },
 ]
 
 const GUEST_NAV: NavItem[] = [
   { key: 'catalog', label: 'Exams', icon: BookOpen, hash: '#/catalog', activeFor: ['catalog', 'exam', 'topic', 'test', 'result'] },
+  // ACADEMIC-CATALOG-1 — academic course catalogue (additive)
+  { key: 'academic', label: 'Academic', icon: GraduationCap, hash: '#/academic', activeFor: ['academic', 'academic-course', 'academic-paper'] },
   { key: 'learning', label: 'Learning', icon: Compass, hash: '#/learning', activeFor: ['learning'] },
   { key: 'classes', label: 'Classes', icon: GraduationCap, hash: '#/classes', activeFor: ['classes', 'class'] },
   { key: 'opportunities', label: 'Opportunities', icon: Briefcase, hash: '#/career/opportunities', activeFor: ['career-opportunities', 'career-opportunity'] },

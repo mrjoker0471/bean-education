@@ -44,6 +44,10 @@ export interface LockableAttempt {
   topicId: string | null | undefined
   source: string
   status: string
+  // ACADEMIC-CATALOG-1 (additive): academic topic-practice attempts carry the
+  // plain-ref academicTopicId. Existing BANK/RIISHE rows leave it undefined —
+  // the checks below keep their original behaviour for them.
+  academicTopicId?: string | null | undefined
 }
 
 /**
@@ -51,6 +55,9 @@ export interface LockableAttempt {
  * Only BANK topic-scoped attempts lock — Riishe document tests, official
  * templates and exam/subject/mixed/revision tests keep their existing
  * runner labels.
+ *
+ * Unchanged by ACADEMIC-CATALOG-1: the BANK rule stays exactly as shipped;
+ * academic topic practice locks through isLockedAcademicTopicPractice below.
  */
 export function isLockedTopicPractice(attempt: LockableAttempt): boolean {
   return (
@@ -61,9 +68,29 @@ export function isLockedTopicPractice(attempt: LockableAttempt): boolean {
   )
 }
 
+/**
+ * ACADEMIC-CATALOG-1 (additive): a locked academic topic-practice attempt
+ * behaves like EXAM-LOCK-1 topic practice — custom preset timing and a masked
+ * runner. Only ACADEMIC attempts with an academic topic scope lock; official
+ * academic paper practice (paper's own authoritative timing) never locks.
+ */
+export function isLockedAcademicTopicPractice(attempt: LockableAttempt): boolean {
+  return (
+    attempt.source === 'ACADEMIC' &&
+    attempt.academicTopicId != null &&
+    attempt.academicTopicId !== '' &&
+    attempt.status === 'IN_PROGRESS'
+  )
+}
+
+/** True when either lock applies — used by the shared runner-masking helpers. */
+export function isLockedPracticeAttempt(attempt: LockableAttempt): boolean {
+  return isLockedTopicPractice(attempt) || isLockedAcademicTopicPractice(attempt)
+}
+
 /** Active-runner title: hide the topic identity until submission. */
 export function runnerTitleFor(attempt: LockableAttempt, storedTitle: string): string {
-  return isLockedTopicPractice(attempt) ? LOCKED_TOPIC_TEST_TITLE : storedTitle
+  return isLockedPracticeAttempt(attempt) ? LOCKED_TOPIC_TEST_TITLE : storedTitle
 }
 
 /** Strip per-question topic labels while a topic attempt is locked. */
@@ -71,6 +98,6 @@ export function stripQuestionTopicNames<T extends { topicName?: string }>(
   questions: T[],
   attempt: LockableAttempt,
 ): T[] {
-  if (!isLockedTopicPractice(attempt)) return questions
+  if (!isLockedPracticeAttempt(attempt)) return questions
   return questions.map(q => ({ ...q, topicName: undefined }))
 }

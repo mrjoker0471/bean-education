@@ -57,8 +57,8 @@ The last 50 import batches with counts and expandable row errors — the shared 
 
 **The current PYQ database requires a catalogue `examSlug`** — `Question.examId` is a hard foreign key. The catalogue today models government-exam-style entries, so:
 
-- College/university **semester papers** and generic **course assessments** cannot be represented as PYQ rows yet. The studio states this in the UI instead of forcing every paper into a government-exam category.
-- Future work (separate milestone): extend the catalogue with education-category-aware containers (e.g. `Course`/`Paper` entities) OR relax the FK to a provenance-only label with a review gate. Both need migration design + test-selection changes; neither is faked in this phase.
+- College/university **semester papers** and generic **course assessments** cannot be represented as PYQ rows. The studio states this in the UI instead of forcing every paper into a government-exam category.
+- **RESOLVED by ACADEMIC-CATALOG-1 (separate milestone, additive):** college/university papers now live in a dedicated academic catalogue (`AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit → AcademicTopic → AcademicQuestion`) with the same provenance/human-review discipline, mirrored in the studio's **Academic** tab. `Question.examId` stays a hard foreign key — the FK was NOT relaxed and no synthetic exam rows were created; government PYQ imports/reviews are byte-for-byte unchanged. See `docs/ACADEMIC-CATALOG-1-DESIGN.md`.
 - Web-based historical question research is explicitly NOT part of this milestone — that is a future Riishe Deep Research phase.
 
 ## API contracts used by the studio

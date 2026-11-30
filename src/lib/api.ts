@@ -67,6 +67,14 @@ import type {
   RevisionCheckDTO,
   RiisheChatResponseDTO,
   RiisheChatTurnDTO,
+  AcademicCoursesResponse,
+  AcademicCourseDetailDTO,
+  AcademicStartResponse,
+  AcademicQuestionsResponse,
+  AcademicBatchesResponse,
+  AcademicImportResult,
+  AcademicCoverageOverviewResponse,
+  AcademicCoverageDetailResponse,
   RiisheExplanationsDTO,
   RiisheTestDetailDTO,
   RiisheTopicsResponseDTO,
@@ -645,6 +653,84 @@ export const api = {
     const qs = p.toString()
     return jsonFetch<CoverageOverviewResponse | CoverageExamDetailDTO>(`/api/pyq/coverage${qs ? `?${qs}` : ''}`)
   },
+
+  // ─── ACADEMIC-CATALOG-1 — academic course catalogue & curation ─────────────
+  // Learner-facing (guests see PUBLIC + PUBLISHED only; server enforces).
+  academicCourses: () => jsonFetch<AcademicCoursesResponse>('/api/academic/courses'),
+  academicCourse: (slug: string) =>
+    jsonFetch<{ course: AcademicCourseDetailDTO }>(`/api/academic/courses/${encodeURIComponent(slug)}`),
+  academicStart: (body: {
+    guestId: string
+    scope: 'PAPER' | 'TOPIC'
+    paperId?: string
+    academicTopicId?: string
+    durationMin?: number
+  }) => jsonFetch<AcademicStartResponse>('/api/academic/tests/start', { method: 'POST', body: JSON.stringify(body) }),
+  // Course management (owner | org admin | curator — server enforces every rule)
+  academicCreateCourse: (body: {
+    title: string
+    code?: string
+    programme?: string
+    description?: string
+    language?: string
+    slug?: string
+    visibility: 'PRIVATE' | 'ORG' | 'PUBLIC'
+    organizationId?: string | null
+    syllabusProvenance?: string
+  }) => jsonFetch<{ course: { id: string; slug: string; title: string; visibility: string; publicationStatus: string } }>('/api/academic/courses', { method: 'POST', body: JSON.stringify(body) }),
+  academicCreateSemester: (body: { courseId: string; semesterNumber: number; label?: string }) =>
+    jsonFetch<{ semester: { id: string; semesterNumber: number } }>('/api/academic/semesters', { method: 'POST', body: JSON.stringify(body) }),
+  academicCreatePaper: (body: {
+    semesterId: string
+    title: string
+    paperCode?: string
+    credits?: number
+    durationMin: number
+    totalQuestions: number
+    marksPerQuestion?: number
+    negativeMark?: number
+    language?: string
+    syllabusProvenance?: string
+    order?: number
+  }) => jsonFetch<{ paper: { id: string; title: string } }>('/api/academic/papers', { method: 'POST', body: JSON.stringify(body) }),
+  academicCreateStructure: (body: {
+    paperId: string
+    units: Array<{ title: string; order?: number; topics?: Array<{ title: string; order?: number }> }>
+  }) => jsonFetch<{ units: Array<{ id: string; title: string; topics: Array<{ id: string; title: string }> }> }>('/api/academic/structure', { method: 'POST', body: JSON.stringify(body) }),
+  // Curator-only academic curation (server enforces roles on every request)
+  academicImport: (body: { paperId: string; fileName: string; sourceCitation?: string; items: Record<string, unknown>[] }) =>
+    jsonFetch<AcademicImportResult>('/api/academic/import', { method: 'POST', body: JSON.stringify(body) }),
+  academicQuestions: (params: { status?: string; paper?: string; batch?: string; q?: string; limit?: number; offset?: number } = {}) => {
+    const p = new URLSearchParams()
+    if (params.status) p.set('status', params.status)
+    if (params.paper) p.set('paper', params.paper)
+    if (params.batch) p.set('batch', params.batch)
+    if (params.q) p.set('q', params.q)
+    if (params.limit) p.set('limit', String(params.limit))
+    if (params.offset) p.set('offset', String(params.offset))
+    const qs = p.toString()
+    return jsonFetch<AcademicQuestionsResponse>(`/api/academic/questions${qs ? `?${qs}` : ''}`)
+  },
+  academicReview: (body: { questionId: string; action: 'APPROVE' | 'REJECT'; note?: string }) =>
+    jsonFetch<{ question: { id: string; verificationStatus: string } }>('/api/academic/review', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  academicBatches: () => jsonFetch<AcademicBatchesResponse>('/api/academic/batches'),
+  academicCoverage: (params: { course?: string; paper?: string; limit?: number; offset?: number } = {}) => {
+    const p = new URLSearchParams()
+    if (params.course) p.set('course', params.course)
+    if (params.paper) p.set('paper', params.paper)
+    if (params.limit) p.set('limit', String(params.limit))
+    if (params.offset) p.set('offset', String(params.offset))
+    const qs = p.toString()
+    return jsonFetch<AcademicCoverageOverviewResponse | AcademicCoverageDetailResponse>(`/api/academic/coverage${qs ? `?${qs}` : ''}`)
+  },
+  academicPublish: (slug: string, publicationStatus: 'DRAFT' | 'PUBLISHED') =>
+    jsonFetch<{ ok: boolean; publicationStatus: string }>(`/api/academic/courses/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      body: JSON.stringify({ publicationStatus }),
+    }),
 
   // ─── BEAN Teach (Phase 4A): teacher marketplace — free pilot foundation ───
   teachApplication: () => jsonFetch<TeachApplicationResponse>('/api/teach/application'),
