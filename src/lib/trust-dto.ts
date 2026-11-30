@@ -278,19 +278,6 @@ export interface AdminTrustActionDTO extends TrustActionDTO {
   endedById: string | null
 }
 
-export function toAdminTrustAction(
-  action: TrustAction & { teacherProfile?: { teachingName: string } | null },
-  now: Date,
-): AdminTrustActionDTO {
-  return {
-    ...toTrustActionDTO(action, now),
-    teacherProfileId: action.teacherProfileId,
-    teachingName: action.teacherProfile?.teachingName ?? null,
-    createdByAdminId: action.createdByAdminId,
-    endedById: action.endedById,
-  }
-}
-
 // ─── Appeals ─────────────────────────────────────────────────────────────────
 
 export interface AppealEventDTO {

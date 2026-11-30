@@ -91,6 +91,20 @@ export const INSTITUTION_GROUP_TABS: readonly InstitutionGroupTab[] = [
   'announcements',
 ]
 
+/**
+ * PRODUCT-CONSOLIDATION-1 (F9): legacy hash spellings that parseHash accepts
+ * for backward compatibility but routeToHash never emits. Bookmarks/typed URLs
+ * are rewritten to the canonical form (without a history entry) on boot and on
+ * every hashchange, so one view never lives at two addresses. Strict, exact
+ * matches only — never rewrites anything parseHash would treat differently.
+ */
+export function canonicalizeHash(hash: string): string {
+  if (hash === '#/riishe-research') return '#/riishe/research'
+  const session = /^#\/riishe-research-session\/([^/?]+)/.exec(hash)
+  if (session) return `#/riishe/research/${session[1]}${hash.slice(session[0].length)}`
+  return hash
+}
+
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '')
   const [path, query] = raw.split('?')
@@ -297,6 +311,10 @@ export function routeToHash(route: Route): string {
     case 'onboarding': return `#/onboarding${route.edit ? '?edit=1' : ''}`
     case 'dashboard': return '#/dashboard'
     case 'workspace': return '#/workspace'
+    // PRODUCT-CONSOLIDATION-1: the learning hub had no serialization case —
+    // `navigate({ view: 'learning' })` fell through to '#/' (the dashboard's
+    // "Open hub" button navigated HOME). Now it serializes to its route.
+    case 'learning': return '#/learning'
     case 'goals': return '#/goals'
     case 'pyq-studio': return '#/pyq-studio'
     // ACADEMIC-CATALOG-1 — academic course catalogue
@@ -419,9 +437,26 @@ export const useAppStore = create<AppState>((set, get) => ({
     } catch {
       guestId = uuidv4()
     }
-    set({ guestId, route: parseHash(window.location.hash), _hydrated: true })
+    // Canonicalize legacy alias spellings in place before first parse (F9).
+    const initialHash = canonicalizeHash(window.location.hash)
+    if (initialHash !== window.location.hash) {
+      try {
+        window.history.replaceState(null, '', initialHash)
+      } catch {
+        // Non-fatal — parsing the original hash still lands on the right view.
+      }
+    }
+    set({ guestId, route: parseHash(initialHash), _hydrated: true })
     window.addEventListener('hashchange', () => {
-      set({ route: parseHash(window.location.hash) })
+      const canonical = canonicalizeHash(window.location.hash)
+      if (canonical !== window.location.hash) {
+        try {
+          window.history.replaceState(null, '', canonical)
+        } catch {
+          // Non-fatal.
+        }
+      }
+      set({ route: parseHash(canonical) })
     })
     // Session probe (Phase 2A): settle the signed-in/guest state once on boot.
     void get().refreshAuth()

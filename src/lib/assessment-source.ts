@@ -56,10 +56,6 @@ export interface AssessmentResultRow {
 /** The attempt sources the lifecycle understands. */
 export type AssessmentSource = 'BANK' | 'RIISHE' | 'ACADEMIC'
 
-export function isAssessmentSource(value: string): value is AssessmentSource {
-  return value === 'BANK' || value === 'RIISHE' || value === 'ACADEMIC'
-}
-
 function optionCountOf(optionsJson: string | null): number {
   const opts = safeParse<string[]>(optionsJson ?? '', [])
   return Array.isArray(opts) ? opts.length : 0

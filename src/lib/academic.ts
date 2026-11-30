@@ -83,10 +83,6 @@ export function isValidAcademicPublicationStatus(value: unknown): value is Acade
   return typeof value === 'string' && (ACADEMIC_PUBLICATION_STATUSES as readonly string[]).includes(value)
 }
 
-export function isValidAcademicVerificationStatus(value: unknown): value is AcademicVerificationStatus {
-  return typeof value === 'string' && (ACADEMIC_VERIFICATION_STATUSES as readonly string[]).includes(value)
-}
-
 export function isValidAcademicSourceType(value: unknown): value is AcademicSourceType {
   return typeof value === 'string' && (ACADEMIC_SOURCE_TYPES as readonly string[]).includes(value)
 }

@@ -2,6 +2,28 @@
 
 All notable changes to BEAN Education. Format based on Keep a Changelog.
 
+## [PRODUCT-CONSOLIDATION-1] — Feature consolidation & product alignment (2026-11-30)
+
+### Changed
+- Navigation: `src/lib/navigation.ts` is now the single source of truth for the desktop AND mobile header (role-scoped, unit-tested for disjoint active-state ownership). BEAN Intelligence appears on both surfaces; deep routes highlight their parent domain; the signed-in personal surfaces (Learning intelligence, My Learning, Goals, My Progress) group behind one **My Learning** menu; admins get one **Administration** menu (Teacher Review, Trust Center, Organizations, Career Moderation, Reviewer Governance + PYQ Studio) — curator-only accounts keep the studio top-level. Desktop CTA renamed to "Practise" (same `#/practice` destination).
+- Home: the duplicate "Interactive Learning Studio" card (same destination as "Riishe AI") was merged; card labels now match their canonical destinations ("My materials", "Learning intelligence" → `#/learning`).
+- The previously unreachable features are discoverable: Trust Center + Reviewer Governance via the Administration menu; the expert network via a footer "Expert directory" link plus an "Open reviewer workspace" link on approved applications; the topics browser via workspace/Riishe-hub "Discovered topics" links.
+- One shared `MaterialEditDialog` (title / full modes) replaces the duplicate workspace-organise and materials-rename dialogs; one verification-badge helper replaces two identical implementations; the CI-5 governance panel gains the standard client admin gate.
+
+### Fixed
+- Home "For teachers" begin-path navigated to a never-valid `#/teach-apply` hash (Page not found) — now the canonical `#/teach/apply`.
+- CI-5 masked report-evidence view called a non-existent API path — corrected to `POST /api/ci5/reviewer/report-view` (route contract unchanged).
+- `routeToHash` had no `learning` case: the dashboard's "Open hub" button navigated home instead of `#/learning`.
+- Legacy `#/riishe-research[/session]` hash spellings now canonicalize to `#/riishe/research[/…]` in place (parser still accepts both for bookmarks).
+- Reviewer-governance empty-state copy pointed applicants to `#/reviewer` instead of `#/expert-apply`.
+
+### Documentation
+- `docs/PRODUCT-CONSOLIDATION-AUDIT.md`: the full evidence-based duplication matrix (17 confirmed findings with exact file/line evidence, 15 verified-distinct surfaces, 8 documented follow-ups).
+- `docs/PRODUCT-INFORMATION-ARCHITECTURE.md`: canonical destination registry, navigation structure, alias table and shared-service ownership map.
+
+### Verification
+- Full regression green: 2,096 tests / 154 files / 0 fail (including the new navigation-invariant, canonicalization and no-duplicate-home-card suites); lint, `tsc --noEmit` and production build clean; Prisma drift gate "No difference detected."; 36 genuine browser screenshots (`docs/screenshots/product-consolidation-1/`).
+
 ## [ACADEMIC-CATALOG-1] — Academic courses & semester assessments (2026-11-30)
 
 ### Added

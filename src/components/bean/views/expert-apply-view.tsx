@@ -467,6 +467,18 @@ export function ExpertApplyView() {
                 <span key={s} className="rounded-full border border-border bg-elevated px-2 py-0.5 text-muted-foreground">{s}</span>
               ))}
             </div>
+            {/* PRODUCT-CONSOLIDATION-1 (F7): the reviewer workspace at #/reviewer
+                had no in-product entry point — approved reviewers reach it here. */}
+            {(profile.status === 'APPROVED' || profile.status === 'ACTIVE') && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 border-gold/40 text-gold hover:bg-gold/10"
+                onClick={() => useAppStore.getState().navigate({ view: 'reviewer-workspace' })}
+              >
+                Open reviewer workspace
+              </Button>
+            )}
           </div>
 
           {isOpen && (

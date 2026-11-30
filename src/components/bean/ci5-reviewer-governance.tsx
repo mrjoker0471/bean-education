@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/bean/empty-state'
 import { api } from '@/lib/api'
+import { useAppStore } from '@/lib/store'
 import { toast } from '@/hooks/use-toast'
 
 // ─── shared bits ──────────────────────────────────────────────────────────────
@@ -119,6 +120,12 @@ interface AuditDTO {
 type AdminTab = 'reviewers' | 'assignments' | 'language' | 'benchmarks' | 'audits' | 'verification'
 
 export function AdminCi5GovernancePanel() {
+  // PRODUCT-CONSOLIDATION-1 (F10): the same client-side admin gate every other
+  // admin view renders — server authorization remains the authoritative check.
+  const authedStudent = useAppStore(s => s.authedStudent)
+  const authChecked = useAppStore(s => s.authChecked)
+  const navigate = useAppStore(s => s.navigate)
+  const isAdmin = authedStudent?.role === 'ADMIN'
   const [tab, setTab] = useState<AdminTab>('reviewers')
   const [loading, setLoading] = useState(true)
   const [reviewers, setReviewers] = useState<AdminReviewer[]>([])
@@ -148,7 +155,21 @@ export function AdminCi5GovernancePanel() {
     }
   }, [])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    if (!authChecked || !isAdmin) return
+    void load()
+  }, [load, authChecked, isAdmin])
+
+  if (!authChecked) {
+    return <div className="flex min-h-[40vh] items-center justify-center" role="status"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
+  }
+  if (!isAdmin) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+        <EmptyState icon={ShieldCheck} title="Administrators only" description="Reviewer governance is restricted to BEAN administrators (server-enforced)." actionLabel="Go home" onAction={() => navigate({ view: 'home' })} />
+      </div>
+    )
+  }
 
   const reviewerAction = async (profileId: string, action: string, extra: Record<string, unknown> = {}) => {
     setActionBusy(profileId + action)
@@ -207,7 +228,7 @@ export function AdminCi5GovernancePanel() {
         <div className="mt-5 flex flex-col gap-4">
           {tab === 'reviewers' && (
             reviewers.length === 0 ? (
-              <EmptyState title="No reviewer profiles yet" description="Reviewer applications appear here after accounts apply through #/reviewer." />
+              <EmptyState title="No reviewer profiles yet" description="Reviewer applications appear here after accounts apply through #/expert-apply." />
             ) : (
               reviewers.map((r) => (
                 <div key={r.id} className="rounded-xl border border-border bg-elevated/60 p-4" data-testid="ci5-reviewer-row">
@@ -461,7 +482,7 @@ export function Ci5ReviewerWorkspace() {
   const openMaskedView = async (reportId: string) => {
     setBusy(reportId)
     try {
-      const res = await api.post<{ maskedView: MaskedView | null }>('/api/ci5/reviewer/assignments/report-view', { reportId })
+      const res = await api.post<{ maskedView: MaskedView | null }>('/api/ci5/reviewer/report-view', { reportId })
       setMaskedView(res.maskedView ?? null)
     } catch {
       toast({ title: 'Masked view unavailable', variant: 'destructive' })

@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/bean/empty-state'
+import { verificationBadgeClass, verificationLabel } from '@/lib/institution-ui'
 import { useAppStore } from '@/lib/store'
 import type { MyOrganizationsResponse, PublicOrganizationDTO } from '@/lib/types'
 import { toast } from '@/hooks/use-toast'
@@ -52,34 +53,9 @@ const ORG_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'OTHER', label: 'Other' },
 ]
 
-export function verificationBadgeClass(status: string): string {
-  switch (status) {
-    case 'APPROVED':
-      return 'border-success/40 bg-success/10 text-success'
-    case 'PENDING_REVIEW':
-      return 'border-gold/40 bg-gold/10 text-gold'
-    case 'REJECTED':
-    case 'SUSPENDED':
-      return 'border-destructive/40 bg-destructive/10 text-destructive'
-    default:
-      return 'border-border bg-elevated text-muted-foreground'
-  }
-}
-
-export function verificationLabel(status: string): string {
-  switch (status) {
-    case 'APPROVED':
-      return 'Identity reviewed by BEAN'
-    case 'PENDING_REVIEW':
-      return 'Verification pending'
-    case 'REJECTED':
-      return 'Verification declined'
-    case 'SUSPENDED':
-      return 'Suspended'
-    default:
-      return 'Not verified yet'
-  }
-}
+// PRODUCT-CONSOLIDATION-1 (F14): verification badge copy/classes moved to
+// `src/lib/institution-ui.ts` — the single authority shared with the org
+// workspace view (previously implemented twice with identical label maps).
 
 export function InstitutionView() {
   const navigate = useAppStore(s => s.navigate)

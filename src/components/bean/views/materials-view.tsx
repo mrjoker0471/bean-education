@@ -23,14 +23,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { MaterialEditDialog } from '@/components/bean/material-edit-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -526,8 +519,7 @@ function MaterialCard({
   const navigate = useAppStore(s => s.navigate)
 
   const [renameOpen, setRenameOpen] = useState(false)
-  const [renameValue, setRenameValue] = useState(doc.title)
-  const [busy, setBusy] = useState<'rename' | 'retry' | null>(null)
+  const [busy, setBusy] = useState<'retry' | null>(null)
 
   const readyTests = doc.tests.filter(t => t.status === 'READY')
   const hasReadyTest = readyTests.length > 0
@@ -535,23 +527,6 @@ function MaterialCard({
   const extraTopics = doc.topics.length - visibleTopics.length
 
   const metaLabels = [doc.examLabel, doc.subjectLabel, doc.topicLabel].filter((v): v is string => !!v)
-
-  const doRename = () => {
-    const next = renameValue.trim()
-    if (!next || busy) return
-    setBusy('rename')
-    api
-      .renameMaterial(doc.id, guestId, { title: next })
-      .then(() => {
-        toast({ title: 'Renamed', description: `This material is now “${next}”.` })
-        setRenameOpen(false)
-        onChanged()
-      })
-      .catch((e: unknown) => {
-        toast({ title: 'Could not rename', description: e instanceof Error ? e.message : 'Try again.', variant: 'destructive' })
-      })
-      .finally(() => setBusy(null))
-  }
 
   const doRemove = () => {
     api
@@ -690,10 +665,7 @@ function MaterialCard({
           size="sm"
           variant="ghost"
           className="min-h-9 text-muted-foreground hover:text-gold"
-          onClick={() => {
-            setRenameValue(doc.title)
-            setRenameOpen(true)
-          }}
+          onClick={() => setRenameOpen(true)}
           aria-label={`Rename ${doc.title}`}
         >
           <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden /> Rename
@@ -749,43 +721,16 @@ function MaterialCard({
         </AlertDialog>
       </div>
 
-      {/* Rename dialog */}
-      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
-        <DialogContent className="bg-card sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display">Rename material</DialogTitle>
-            <DialogDescription>Give this document a name you will recognise in your library.</DialogDescription>
-          </DialogHeader>
-          <div>
-            <Label htmlFor={`rename-${doc.id}`} className="text-xs text-muted-foreground">
-              Title
-            </Label>
-            <Input
-              id={`rename-${doc.id}`}
-              value={renameValue}
-              onChange={e => setRenameValue(e.target.value)}
-              maxLength={160}
-              className="mt-1.5"
-              onKeyDown={e => {
-                if (e.key === 'Enter') doRename()
-              }}
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" className="border-border text-muted-foreground hover:bg-elevated" onClick={() => setRenameOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              className="bg-gold text-primary-foreground hover:bg-gold-hover"
-              disabled={!renameValue.trim() || busy === 'rename'}
-              onClick={doRename}
-            >
-              {busy === 'rename' && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-              Save name
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Rename dialog — PRODUCT-CONSOLIDATION-1 (F13): shared edit dialog
+          (title mode). Same PATCH endpoint as the workspace organise flow. */}
+      <MaterialEditDialog
+        doc={doc}
+        guestId={guestId}
+        mode="title"
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+        onSaved={onChanged}
+      />
     </article>
   )
 }

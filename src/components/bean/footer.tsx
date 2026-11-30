@@ -10,6 +10,11 @@ export function Footer() {
 
   const navLinks = [
     { label: 'All examinations', view: { view: 'catalog' } as const },
+    // PRODUCT-CONSOLIDATION-1: the academic catalogue and the expert network
+    // gain footer discoverability (F7) — expert-apply is one hop from the
+    // directory, so the whole expert chain is reachable without a URL.
+    { label: 'Academic courses', view: { view: 'academic' } as const },
+    { label: 'Expert directory', view: { view: 'expert-directory' } as const },
     { label: 'BEAN Intelligence', view: { view: 'bean', seeded: false } as const },
     { label: 'My progress', view: { view: 'progress' } as const },
     // Phase 7: institution & career entry points
