@@ -14,8 +14,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { EmptyState } from '@/components/bean/empty-state'
+import { MaterialEditDialog } from '@/components/bean/material-edit-dialog'
 import { useAppStore } from '@/lib/store'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -26,7 +26,6 @@ import {
   FolderOpen,
   GraduationCap,
   Loader2,
-  PenLine,
   Play,
   RefreshCw,
   Search,
@@ -157,9 +156,21 @@ export function WorkspaceView() {
         <>
           {/* My Subjects */}
           <section aria-label="My subjects" className="mt-8">
-            <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
-              <BookOpen className="h-4 w-4 text-gold" aria-hidden /> My subjects
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
+                <BookOpen className="h-4 w-4 text-gold" aria-hidden /> My subjects
+              </h2>
+              {/* PRODUCT-CONSOLIDATION-1 (F8): the topics browser at #/topics had
+                  no entry point — contextual link from its owning domain. */}
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'topics' })}
+                className="text-xs text-muted-foreground transition-colors hover:text-gold"
+                aria-label="Browse the topics Riishe discovered in your materials"
+              >
+                Discovered topics
+              </button>
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
@@ -288,10 +299,15 @@ export function WorkspaceView() {
       )}
 
       {editing && (
-        <OrganiseDialog
+        // PRODUCT-CONSOLIDATION-1 (F13): shared edit dialog (full mode = title
+        // + subject/topic labels). Replaces the former hand-rolled
+        // OrganiseDialog — same PATCH endpoint, one authoritative surface.
+        <MaterialEditDialog
           doc={editing}
           guestId={guestId}
-          onClose={() => setEditing(null)}
+          mode="full"
+          open={!!editing}
+          onOpenChange={o => { if (!o) setEditing(null) }}
           onSaved={() => {
             setEditing(null)
             setReloadKey(k => k + 1)
@@ -302,74 +318,3 @@ export function WorkspaceView() {
   )
 }
 
-function OrganiseDialog({
-  doc,
-  guestId,
-  onClose,
-  onSaved,
-}: {
-  doc: MaterialListItemDTO
-  guestId: string
-  onClose: () => void
-  onSaved: () => void
-}) {
-  const [title, setTitle] = useState(doc.title)
-  const [subject, setSubject] = useState(doc.subjectLabel ?? '')
-  const [topic, setTopic] = useState(doc.topicLabel ?? '')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const save = async () => {
-    if (saving) return
-    setSaving(true)
-    setError(null)
-    try {
-      await api.renameMaterial(doc.id, guestId, {
-        title: title.trim() || undefined,
-        subjectLabel: subject.trim() || null,
-        topicLabel: topic.trim() || null,
-      })
-      onSaved()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save — try again.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Organise document">
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
-          <PenLine className="h-4 w-4 text-gold" aria-hidden /> Organise “{doc.title}”
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Labels group documents in your workspace — they are yours and never shown to anyone else.
-        </p>
-        <div className="mt-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="org-title">Title</Label>
-            <Input id="org-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="org-subject">Subject</Label>
-            <Input id="org-subject" value={subject} onChange={e => setSubject(e.target.value)} maxLength={120} placeholder="e.g. Physics, Financial Accounting" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="org-topic">Topic</Label>
-            <Input id="org-topic" value={topic} onChange={e => setTopic(e.target.value)} maxLength={120} placeholder="e.g. Thermodynamics, Chapter 4" />
-          </div>
-          {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" className="text-muted-foreground hover:text-foreground" onClick={onClose} disabled={saving}>
-              Cancel
-            </Button>
-            <Button className="bg-gold text-primary-foreground hover:bg-gold-hover" onClick={save} disabled={saving}>
-              {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />} Save
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}

@@ -75,6 +75,8 @@ import {
   submissionDraftError,
   submissionStatusBadgeClass,
   upcomingOrgClasses,
+  verificationBadgeClass,
+  verificationLabel,
 } from '@/lib/institution-ui'
 import type { AssignmentLifecycleAction } from '@/lib/institution-ui'
 import {
@@ -251,9 +253,9 @@ export function InstitutionOrgView({ orgId, section }: { orgId: string; section?
           <div>
             <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">{org.displayName || org.name}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className={verificationBadge(dash.verification.status)}>
+              <Badge variant="outline" className={verificationBadgeClass(dash.verification.status)}>
                 {dash.verification.status === 'APPROVED' && <BadgeCheck className="mr-1 h-3 w-3" aria-hidden />}
-                {verificationCopy(dash.verification.status)}
+                {verificationLabel(dash.verification.status)}
               </Badge>
               <Badge variant="outline" className="border-border text-muted-foreground">You: {dash.membership.role.toLowerCase()}</Badge>
             </div>
@@ -317,26 +319,6 @@ export function InstitutionOrgView({ orgId, section }: { orgId: string; section?
       </div>
     </div>
   )
-}
-
-function verificationBadge(status: string): string {
-  switch (status) {
-    case 'APPROVED': return 'border-success/40 bg-success/10 text-success'
-    case 'PENDING_REVIEW': return 'border-gold/40 bg-gold/10 text-gold'
-    case 'REJECTED':
-    case 'SUSPENDED': return 'border-destructive/40 bg-destructive/10 text-destructive'
-    default: return 'border-border bg-elevated text-muted-foreground'
-  }
-}
-
-function verificationCopy(status: string): string {
-  switch (status) {
-    case 'APPROVED': return 'Identity reviewed by BEAN'
-    case 'PENDING_REVIEW': return 'Verification pending'
-    case 'REJECTED': return 'Verification declined'
-    case 'SUSPENDED': return 'Suspended'
-    default: return 'Not verified yet'
-  }
 }
 
 function SubmitForReviewButton({ orgId, onDone }: { orgId: string; onDone: () => void }) {

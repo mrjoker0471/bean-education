@@ -7,7 +7,9 @@
 //     navigates into the real platform surfaces. No glowing eyebrow badges and
 //     no statistic chips — the zero-value counter strip was removed by design
 //     decision and is never replaced with invented numbers.
-//   • The actual implemented features (11 cards in three groups), each linked
+//   • The actual implemented features (10 cards in three groups — the former
+//     duplicate "Interactive Learning Studio" card was merged into Riishe AI,
+//     whose destination it shared), each linked
 //     to its real destination route — no simulated features, no invented
 //     statistics. Sign-in and teacher-approval requirements are shown honestly.
 //   • Clear distinction between the student and teacher experiences.
@@ -70,26 +72,22 @@ export const FEATURE_GROUPS: { eyebrow: string; title: string; blurb: string; fe
       {
         id: 'study-workspace',
         icon: Upload,
-        title: 'Study Workspace',
+        title: 'My materials',
         description: 'Upload textbooks, notes and past papers, get them analysed into topics, and keep a personal library you can resume any time.',
         hash: '#/materials',
         note: 'Guest-friendly — your session data stays on this device until you claim it.',
       },
-      {
-        id: 'learning-studio',
-        icon: ClipboardCheck,
-        title: 'Interactive Learning Studio',
-        description: 'Turn a document into concept maps, step-by-step explanations, formula walkthroughs, flashcards, self-marked recall and mini-tests — with history and retention controls.',
-        hash: '#/riishe',
-        note: 'Open one of your materials to start a Studio activity.',
-      },
+      // F11/F12: the former separate "Interactive Learning Studio" card pointed
+      // to the SAME destination as Riishe AI (the studio is a surface inside
+      // the Riishe workspace) — merged into the Riishe AI card above, whose
+      // description already names research and studio capabilities.
       {
         id: 'learning-intelligence',
         icon: LineChart,
-        title: 'Personal learning intelligence',
-        description: 'A dashboard built from your real attempts: progress tracking, study goals, revision planning and honest mistake and weak-topic insights.',
-        hash: '#/dashboard',
-        requires: ['sign-in'],
+        title: 'Learning intelligence',
+        description: 'Your real attempts, honestly read: a mastery map, revision planning, a mistake ledger and next-best actions — the intelligence hub the dashboard links to.',
+        hash: '#/learning',
+        note: 'Works in guest mode too; sign in to keep it with your account.',
       },
     ],
   },
@@ -183,7 +181,7 @@ export function HomeView() {
 //   • Exactly one primary and one secondary action; returning visitors
 //     additionally see their real continuation target.
 
-const BEGIN_PATHS = [
+export const BEGIN_PATHS = [
   {
     key: 'students',
     label: 'For students',
@@ -194,7 +192,9 @@ const BEGIN_PATHS = [
     key: 'teachers',
     label: 'For teachers',
     description: 'Apply for approval, publish classes and teach in live classrooms.',
-    hash: '#/teach-apply',
+    // F1: canonical teach-application hash — the previous '#/teach-apply'
+    // literal parsed to not-found (parseHash only knows '#/teach/apply').
+    hash: '#/teach/apply',
   },
   {
     key: 'institutions',
@@ -521,7 +521,7 @@ function BeanMethod() {
 }
 
 // ─── Teacher recruitment (the one deliberately boxed section) ───
-// Wired to the real application route (#/teach-apply) and the real BEAN Teach
+// Wired to the real application route (#/teach/apply) and the real BEAN Teach
 // marketplace (#/classes). No invented benefits, no earnings claims — the only
 // promise is the true one: every application is reviewed by the BEAN team.
 function BecomeTeacherSection() {

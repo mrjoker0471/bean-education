@@ -31,13 +31,6 @@ export const CLASS_STATUS = {
   COMPLETED: 'COMPLETED',
 } as const
 
-export const BOOKING_STATUS = {
-  CONFIRMED: 'CONFIRMED',
-  CANCELLED: 'CANCELLED',
-  ATTENDED: 'ATTENDED',
-  NO_SHOW: 'NO_SHOW',
-} as const
-
 export const AUDIT_ENTITY = {
   TEACHER_PROFILE: 'TEACHER_PROFILE',
   CLASS_SESSION: 'CLASS_SESSION',
@@ -112,20 +105,9 @@ export function parseJsonArray(raw: string | null | undefined): string[] {
   }
 }
 
-export function stringifyJsonArray(values: string[]): string {
-  return JSON.stringify(values)
-}
-
 // ─── Guards ──────────────────────────────────────────────────────────────────
 
 export type Guard<T> = { ok: true; student: AuthStudent; value: T } | { ok: false; status: 401 | 403; error: string }
-
-/** Require any signed-in student (guests are refused with 401). */
-export async function requireSignedIn(): Promise<Guard<null>> {
-  const student = await requireStudent()
-  if (!student) return { ok: false, status: 401, error: 'Sign in required' }
-  return { ok: true, student, value: null }
-}
 
 /**
  * Require an ADMIN. Admin review is the only path to teacher approval and no
@@ -165,11 +147,6 @@ export async function requireApprovedTeacher(): Promise<
     }
   }
   return { ok: true, student, profile }
-}
-
-/** Is `student` the owner of this profile? Pure ownership comparison. */
-export function isProfileOwner(student: AuthStudent, profile: Pick<TeacherProfile, 'studentId'>): boolean {
-  return profile.studentId === student.id
 }
 
 // ─── Audit helper (append-only — rows are never updated or deleted) ──────────

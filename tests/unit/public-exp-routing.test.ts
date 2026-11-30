@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'bun:test'
 import { parseHash, routeToHash } from '@/lib/store'
-import { FEATURE_GROUPS } from '@/components/bean/views/home-view'
+import { BEGIN_PATHS, FEATURE_GROUPS } from '@/components/bean/views/home-view'
 import {
   postAuthDestination,
   postOnboardingDestination,
@@ -36,9 +36,13 @@ describe('public legal routes', () => {
 describe('homepage feature cards — every destination is a real route', () => {
   const allFeatures = FEATURE_GROUPS.flatMap(g => g.features)
 
-  it('shows the full milestone feature set (11 cards in 3 groups)', () => {
+  // PRODUCT-CONSOLIDATION-1: the former "Interactive Learning Studio" card was
+  // MERGED into "Riishe AI" — both pointed to #/riishe (F11). 10 cards remain.
+  it('shows the consolidated feature set (10 cards in 3 groups, no duplicate destinations)', () => {
     expect(FEATURE_GROUPS.length).toBe(3)
-    expect(allFeatures.length).toBe(11)
+    expect(allFeatures.length).toBe(10)
+    const destinations = allFeatures.map(f => f.hash)
+    expect(new Set(destinations).size).toBe(destinations.length)
   })
 
   it('no feature card navigates to not-found (no dead CTA)', () => {
@@ -53,8 +57,7 @@ describe('homepage feature cards — every destination is a real route', () => {
       'exam-preparation': 'catalog',
       'riishe-ai': 'riishe',
       'study-workspace': 'materials',
-      'learning-studio': 'riishe',
-      'learning-intelligence': 'dashboard',
+      'learning-intelligence': 'learning',
       'bean-teach': 'classes',
       'live-classrooms': 'classes',
       'teacher-growth': 'teach-dashboard',
@@ -67,11 +70,22 @@ describe('homepage feature cards — every destination is a real route', () => {
     }
   })
 
-  it('sign-in-required cards declare it honestly', () => {
-    const dashboard = allFeatures.find(f => f.id === 'learning-intelligence')
-    expect(dashboard?.requires).toContain('sign-in')
+  it('sign-in-required cards declare it honestly (learning intelligence is guest-compatible)', () => {
+    const learning = allFeatures.find(f => f.id === 'learning-intelligence')
+    // F12: the intelligence hub works for guests — no sign-in badge.
+    expect(learning?.requires ?? []).not.toContain('sign-in')
     const teacherDash = allFeatures.find(f => f.id === 'teacher-growth')
     expect(teacherDash?.requires).toContain('teacher-approval')
+  })
+
+  // F1: the home "For teachers" begin-path previously emitted '#/teach-apply',
+  // which parses to not-found — the canonical hash must be used at the source.
+  it('every begin-path parses to a real route (no dead home entry)', () => {
+    expect(BEGIN_PATHS.length).toBe(3)
+    for (const p of BEGIN_PATHS) {
+      expect(parseHash(p.hash).view).not.toBe('not-found')
+    }
+    expect(parseHash(BEGIN_PATHS.find(p => p.key === 'teachers')!.hash).view).toBe('teach-apply')
   })
 
   it('live classrooms tab query parses to bookings', () => {

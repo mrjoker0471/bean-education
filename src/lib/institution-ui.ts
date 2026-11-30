@@ -289,3 +289,46 @@ export function announcementExpiryState(expiresAt: string | null | undefined, no
   if (t - now.getTime() <= 72 * 3600_000) return 'SOON'
   return null
 }
+
+// ─── PRODUCT-CONSOLIDATION-1 (F14): single verification-badge surface ─────────
+// The identical label map was implemented twice (institution-view exported it;
+// institution-org-view kept a private copy). This module is now the one
+// authority for organization verification presentation in the client.
+
+export type OrganizationVerificationStatus =
+  | 'APPROVED'
+  | 'PENDING_REVIEW'
+  | 'REJECTED'
+  | 'SUSPENDED'
+  | (string & {})
+
+/** Badge classes for an organization's verification status. */
+export function verificationBadgeClass(status: string): string {
+  switch (status) {
+    case 'APPROVED':
+      return 'border-success/40 bg-success/10 text-success'
+    case 'PENDING_REVIEW':
+      return 'border-gold/40 bg-gold/10 text-gold'
+    case 'REJECTED':
+    case 'SUSPENDED':
+      return 'border-destructive/40 bg-destructive/10 text-destructive'
+    default:
+      return 'border-border bg-elevated text-muted-foreground'
+  }
+}
+
+/** Human copy for an organization's verification status. */
+export function verificationLabel(status: string): string {
+  switch (status) {
+    case 'APPROVED':
+      return 'Identity reviewed by BEAN'
+    case 'PENDING_REVIEW':
+      return 'Verification pending'
+    case 'REJECTED':
+      return 'Verification declined'
+    case 'SUSPENDED':
+      return 'Suspended'
+    default:
+      return 'Not verified yet'
+  }
+}

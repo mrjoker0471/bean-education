@@ -247,11 +247,23 @@ function RiisheHub({ initialTopic }: { initialTopic?: string }) {
             <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-foreground">
               <BookOpen className="h-4 w-4 text-gold" aria-hidden /> Analysed materials
             </h2>
-            {readyMaterials.length > 0 && (
-              <Badge variant="outline" className="border-border text-muted-foreground">
-                {readyMaterials.length} ready
-              </Badge>
-            )}
+            <div className="flex items-center gap-3">
+              {/* PRODUCT-CONSOLIDATION-1 (F8): the topics browser at #/topics had
+                  no entry point — contextual link from the Riishe domain hub. */}
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'topics' })}
+                className="text-xs text-muted-foreground transition-colors hover:text-gold"
+                aria-label="Browse the topics Riishe discovered across your materials"
+              >
+                Discovered topics
+              </button>
+              {readyMaterials.length > 0 && (
+                <Badge variant="outline" className="border-border text-muted-foreground">
+                  {readyMaterials.length} ready
+                </Badge>
+              )}
+            </div>
           </div>
 
           {!materialsReady && !materialsError && (
