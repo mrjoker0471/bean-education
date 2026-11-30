@@ -30,6 +30,11 @@ export type Route =
   | { view: 'goals' }
   | { view: 'learning' }
   | { view: 'pyq-studio' }
+  // ACADEMIC-CATALOG-1 — academic course catalogue (additive; every existing
+  // route unchanged). Course → semester → paper → unit → topic → practice.
+  | { view: 'academic' }
+  | { view: 'academic-course'; slug: string }
+  | { view: 'academic-paper'; paperId: string; courseSlug?: string }
   // Phase 4A — BEAN Teach marketplace (additive; every existing route unchanged)
   | { view: 'classes'; tab?: 'browse' | 'bookings' }
   | { view: 'class'; classId: string }
@@ -151,6 +156,12 @@ export function parseHash(hash: string): Route {
       return { view: 'learning' }
     case 'pyq-studio':
       return { view: 'pyq-studio' }
+    // ACADEMIC-CATALOG-1 — academic course catalogue
+    case 'academic':
+      if (!parts[1]) return { view: 'academic' }
+      if (parts[1] === 'course' && parts[2]) return { view: 'academic-course', slug: decodeURIComponent(parts[2]) }
+      if (parts[1] === 'paper' && parts[2]) return { view: 'academic-paper', paperId: decodeURIComponent(parts[2]), courseSlug: params.get('course') ?? undefined }
+      return { view: 'academic' }
     // Phase 4A — BEAN Teach marketplace
     case 'classes':
       return parts[1]
@@ -288,6 +299,15 @@ export function routeToHash(route: Route): string {
     case 'workspace': return '#/workspace'
     case 'goals': return '#/goals'
     case 'pyq-studio': return '#/pyq-studio'
+    // ACADEMIC-CATALOG-1 — academic course catalogue
+    case 'academic': return '#/academic'
+    case 'academic-course': return `#/academic/course/${encodeURIComponent(route.slug)}`
+    case 'academic-paper': {
+      const p = new URLSearchParams()
+      if (route.courseSlug) p.set('course', route.courseSlug)
+      const qs = p.toString()
+      return `#/academic/paper/${encodeURIComponent(route.paperId)}${qs ? '?' + qs : ''}`
+    }
     // Phase 4A — BEAN Teach marketplace
     case 'classes': return `#/classes${route.tab === 'bookings' ? '?tab=bookings' : ''}`
     case 'class': return `#/classes/${encodeURIComponent(route.classId)}`

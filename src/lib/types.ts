@@ -174,7 +174,9 @@ export interface AttemptStateDTO {
   title: string
   examLabel: string
   status: 'IN_PROGRESS' | 'SUBMITTED' | 'TIMED_OUT' | 'ABANDONED'
-  source: 'BANK' | 'RIISHE'
+  // ACADEMIC-CATALOG-1 (additive): ACADEMIC source attempts reuse this DTO —
+  // existing BANK/RIISHE semantics untouched.
+  source: 'BANK' | 'RIISHE' | 'ACADEMIC'
   documentId: string | null
   riisheTestId: string | null
   config: {
@@ -183,6 +185,9 @@ export interface AttemptStateDTO {
     marksPerQuestion: number
     negativeMark: number
     // EXAM-LOCK-1: 'CUSTOM_TOPIC_PRACTICE' on custom-timed topic practice only.
+    // ACADEMIC-CATALOG-1: 'OFFICIAL_PAPER' on academic paper practice — the
+    // paper's own authoritative timing; 'CUSTOM_TOPIC_PRACTICE' on locked
+    // academic topic practice.
     timingMode?: string
   }
   serverNow: number
@@ -212,7 +217,7 @@ export interface AttemptResultDTO {
   title: string
   examLabel: string
   examSlug: string | null
-  source: 'BANK' | 'RIISHE'
+  source: 'BANK' | 'RIISHE' | 'ACADEMIC'
   documentId: string | null
   riisheTestId: string | null
   status: 'SUBMITTED' | 'TIMED_OUT'
@@ -2181,4 +2186,198 @@ export interface CoverageOverviewResponse {
   view: 'overview'
   summary: CoverageSummaryDTO
   exams: CoverageExamsPageDTO
+}
+
+// ─── ACADEMIC-CATALOG-1 — academic catalogue DTOs (additive) ──────────────────
+
+export interface AcademicCourseSummaryDTO {
+  id: string
+  slug: string
+  title: string
+  code: string | null
+  programme: string | null
+  description: string | null
+  language: string
+  visibility: 'PRIVATE' | 'ORG' | 'PUBLIC'
+  publicationStatus: 'DRAFT' | 'PUBLISHED'
+  organizationId: string | null
+  semesterCount: number
+  createdAt: string
+}
+
+export interface AcademicPaperSummaryDTO {
+  id: string
+  title: string
+  paperCode: string | null
+  credits: number | null
+  durationMin: number
+  totalQuestions: number
+  marksPerQuestion: number
+  negativeMark: number
+  language: string
+  order: number
+  // Aggregate-only verified counts — learner-facing responses never carry
+  // review metadata or curator identities.
+  verifiedCount: number
+  practiceEligible: boolean
+  // Unit/topic syllabus tree (learner-visible structure; topics carry their
+  // own aggregate verified counts for honest topic-practice availability).
+  units: AcademicUnitNodeDTO[]
+}
+
+export interface AcademicTopicNodeDTO {
+  id: string
+  title: string
+  order: number
+  verifiedCount: number
+}
+
+export interface AcademicUnitNodeDTO {
+  id: string
+  title: string
+  order: number
+  topics: AcademicTopicNodeDTO[]
+}
+
+export interface AcademicSemesterDTO {
+  id: string
+  semesterNumber: number
+  label: string | null
+  papers: AcademicPaperSummaryDTO[]
+}
+
+export interface AcademicCourseDetailDTO {
+  id: string
+  slug: string
+  title: string
+  code: string | null
+  programme: string | null
+  description: string | null
+  language: string
+  visibility: 'PRIVATE' | 'ORG' | 'PUBLIC'
+  publicationStatus: 'DRAFT' | 'PUBLISHED'
+  syllabusProvenance: string | null
+  canManage: boolean
+  semesters: AcademicSemesterDTO[]
+}
+
+export interface AcademicCoursesResponse {
+  courses: AcademicCourseSummaryDTO[]
+}
+
+export interface AcademicStartResponse {
+  attemptId: string
+  resumed: boolean
+}
+
+// Curator-facing academic DTOs (PYQ Studio academic extension)
+export interface AcademicQuestionCardDTO {
+  id: string
+  paperId: string
+  paperTitle: string
+  courseTitle: string
+  unitTitle: string | null
+  topicTitle: string | null
+  text: string
+  options: string[]
+  correctIndex: number
+  explanation: string
+  difficulty: string
+  language: string
+  sourceType: string
+  sourcePaper: string | null
+  year: number | null
+  questionNumber: string | null
+  sourceRef: string | null
+  verificationStatus: string
+  reviewedBy: string | null
+  reviewedAt: string | null
+  reviewNote: string | null
+  importBatchId: string | null
+  createdAt: string
+}
+
+export interface AcademicQuestionsResponse {
+  questions: AcademicQuestionCardDTO[]
+  statusCounts: { unverified: number; verified: number; rejected: number; total: number }
+}
+
+export interface AcademicBatchesResponse {
+  batches: Array<{
+    id: string
+    paperTitle: string
+    courseTitle: string
+    fileName: string
+    sourceCitation: string | null
+    importedBy: string
+    totalRows: number
+    createdCount: number
+    duplicateCount: number
+    failedCount: number
+    errors: Array<{ row: number; error: string }>
+    createdAt: string
+  }>
+}
+
+export interface AcademicImportResult {
+  batchId: string
+  totalRows: number
+  createdCount: number
+  duplicateCount: number
+  failedCount: number
+  errors: Array<{ row: number; error: string }>
+}
+
+// Coverage Intelligence — academic view (aggregate-only, never merged with
+// government-exam coverage)
+export interface AcademicCoveragePaperRow {
+  paperId: string
+  paperTitle: string
+  paperCode: string | null
+  courseSlug: string
+  courseTitle: string
+  semesterNumber: number
+  original: number
+  aiGenerated: number
+  imported: number
+  verified: number
+  unverified: number
+  rejected: number
+  practiceEligible: boolean
+}
+
+export interface AcademicCoverageTopicRow {
+  topicId: string
+  topicTitle: string
+  unitTitle: string
+  paperId: string
+  paperTitle: string
+  original: number
+  aiGenerated: number
+  imported: number
+  verified: number
+  unverified: number
+  rejected: number
+  practiceEligible: boolean
+}
+
+export interface AcademicCoveragePaperDetail {
+  paper: AcademicCoveragePaperRow
+  units: Array<{
+    id: string
+    title: string
+    verified: number
+    unverified: number
+    rejected: number
+    topics: AcademicCoverageTopicRow[]
+  }>
+}
+
+export interface AcademicCoverageOverviewResponse {
+  papers: AcademicCoveragePaperRow[]
+  pagination: { limit: number; offset: number; total: number }
+}
+
+export interface AcademicCoverageDetailResponse {
+  paper: AcademicCoveragePaperDetail
 }

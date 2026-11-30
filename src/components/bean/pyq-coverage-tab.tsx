@@ -40,7 +40,7 @@ import type {
   CoverageTopicRowDTO,
 } from '@/lib/types'
 
-export type StudioTab = 'import' | 'review' | 'candidates' | 'coverage' | 'history'
+export type StudioTab = 'import' | 'review' | 'candidates' | 'coverage' | 'history' | 'academic'
 
 type SourceFilter = '' | 'ORIGINAL' | 'PYQ_VERIFIED' | 'PYQ_UNVERIFIED'
 type StatusFilter = '' | 'VERIFIED' | 'UNVERIFIED' | 'REJECTED'

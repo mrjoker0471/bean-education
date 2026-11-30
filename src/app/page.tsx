@@ -24,6 +24,9 @@ import { WorkspaceView } from '@/components/bean/views/workspace-view'
 import { GoalsView } from '@/components/bean/views/goals-view'
 import { LearningView } from '@/components/bean/views/learning-view'
 import { PyqStudioView } from '@/components/bean/views/pyq-studio-view'
+import { AcademicView } from '@/components/bean/views/academic-view'
+import { AcademicCourseView } from '@/components/bean/views/academic-course-view'
+import { AcademicPaperView } from '@/components/bean/views/academic-paper-view'
 import { ClassesView } from '@/components/bean/views/classes-view'
 import { ClassDetailView } from '@/components/bean/views/class-detail-view'
 import { TeacherApplyView } from '@/components/bean/views/teacher-apply-view'
@@ -117,6 +120,10 @@ export default function Page() {
             {route.view === 'goals' && <GoalsView />}
             {route.view === 'learning' && <LearningView />}
             {route.view === 'pyq-studio' && <PyqStudioView />}
+            {/* ACADEMIC-CATALOG-1 — academic course catalogue (additive) */}
+            {route.view === 'academic' && <AcademicView />}
+            {route.view === 'academic-course' && route.slug && <AcademicCourseView slug={route.slug} />}
+            {route.view === 'academic-paper' && route.paperId && <AcademicPaperView paperId={route.paperId} courseSlug={route.courseSlug} />}
             {route.view === 'classes' && <ClassesView initialTab={route.tab} />}
             {route.view === 'class' && route.classId && <ClassDetailView classId={route.classId} />}
             {route.view === 'teach-apply' && <TeacherApplyView />}

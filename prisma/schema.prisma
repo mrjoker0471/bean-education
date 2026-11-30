@@ -250,14 +250,21 @@ model Attempt {
   submittedAt     DateTime?
   template        TestTemplate? @relation(fields: [templateId], references: [id])
   exam            Exam?         @relation(fields: [examId], references: [id])
-  source          String        @default("BANK") // BANK (catalogue questions) | RIISHE (AI-generated set)
+  source          String        @default("BANK") // BANK (catalogue questions) | RIISHE (AI-generated set) | ACADEMIC (academic paper/topic practice)
   documentId      String?
   riisheTestId    String?
   riisheTest      RiisheTest?   @relation(fields: [riisheTestId], references: [id])
 
+  // ── ACADEMIC-CATALOG-1 (additive): academic practice plain refs (no FK —
+  // attempt history survives catalogue edits, mirroring TopicMastery.topicId)
+  academicCourseId String?
+  academicPaperId  String?
+  academicTopicId  String?
+
   @@index([guestId])
   @@index([studentId])
   @@index([status])
+  @@index([academicPaperId])
 }
 
 // ─── Riishe: uploaded study material → AI analysis → generated tests ─────────
@@ -2653,4 +2660,199 @@ model Ci7PilotActivation {
   createdAt       DateTime @default(now())
 
   @@index([packId, createdAt])
+}
+
+// ─── ACADEMIC-CATALOG-1: academic course catalogue (additive) ────────────────
+// College/university course structure that lives ALONGSIDE the government
+// exam catalogue. Question.examId stays a hard foreign key — academic
+// questions live in their own tables and never enter the government bank.
+// See docs/ACADEMIC-CATALOG-1-DESIGN.md for the full decision record.
+
+// ─── Academic catalogue: course → semester → paper → unit → topic ────────────
+model AcademicCourse {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  title             String
+  code              String? // course code as stated by the owning institution (never invented by BEAN)
+  programme         String? // degree/programme the course belongs to (e.g. "B.Tech CSE")
+  description       String?
+  language          String   @default("English")
+  ownerId           String // creating student — owner-scoped management rights
+  organizationId    String? // plain ref to Organization — when set, org-scoped permissions apply
+  // PRIVATE | ORG | PUBLIC — PRIVATE default; PUBLIC listing requires PUBLISHED
+  visibility        String   @default("PRIVATE")
+  // DRAFT | PUBLISHED — publication is a curator-authorised action, audited
+  publicationStatus String   @default("DRAFT")
+  publishedAt       DateTime?
+  publishedBy       String?
+  syllabusProvenance String? // where the syllabus/structure came from (citation, never invented)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  semesters AcademicSemester[]
+
+  @@index([ownerId])
+  @@index([organizationId])
+  @@index([visibility, publicationStatus])
+}
+
+model AcademicSemester {
+  id             String  @id @default(cuid())
+  courseId       String
+  semesterNumber Int
+  label          String? // free label as stated by the source (e.g. "Odd Semester 2025")
+  course         AcademicCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  papers         AcademicPaper[]
+
+  @@unique([courseId, semesterNumber])
+  @@index([courseId])
+}
+
+model AcademicPaper {
+  id                String  @id @default(cuid())
+  semesterId        String
+  title             String
+  paperCode         String?
+  credits           Int?
+  // Official assessment configuration — authoritative for paper practice;
+  // clients can never override these at runtime.
+  durationMin       Int // official exam duration in minutes (> 0)
+  totalQuestions    Int // official question count
+  marksPerQuestion  Float   @default(1)
+  negativeMark      Float   @default(0)
+  language          String  @default("English")
+  syllabusProvenance String?
+  order             Int     @default(0)
+  isActive          Boolean @default(true)
+  semester          AcademicSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+
+  units     AcademicUnit[]
+  questions AcademicQuestion[]
+
+  @@index([semesterId])
+}
+
+model AcademicUnit {
+  id      String  @id @default(cuid())
+  paperId String
+  title   String
+  order   Int     @default(0)
+  paper   AcademicPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  topics AcademicTopic[]
+  questions AcademicQuestion[]
+
+  @@index([paperId])
+}
+
+model AcademicTopic {
+  id      String  @id @default(cuid())
+  unitId  String
+  title   String
+  order   Int     @default(0)
+  unit    AcademicUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  questions AcademicQuestion[]
+
+  @@index([unitId])
+}
+
+// ─── Academic question bank (mirrors PYQ provenance discipline) ──────────────
+// Five-way source separation: sourceType ORIGINAL | AI_GENERATED | IMPORTED,
+// plus human verification via verificationStatus UNVERIFIED | VERIFIED |
+// REJECTED (reviewedBy is always a human curator session identity — no AI or
+// programmatic path can write VERIFIED). Imported rows land UNVERIFIED and
+// stay invisible to practice until a curator verifies them.
+model AcademicQuestion {
+  id                 String  @id @default(cuid())
+  paperId            String
+  unitId             String?
+  topicId            String?
+  canonicalSlug      String  @unique
+  text               String
+  optionsJson        String // JSON string[]
+  correctIndex       Int
+  explanation        String
+  difficulty         String  @default("MEDIUM") // EASY | MEDIUM | HARD
+  language           String  @default("English")
+  // ORIGINAL | AI_GENERATED | IMPORTED
+  sourceType         String  @default("IMPORTED")
+  sourcePaper        String?
+  year               Int?
+  questionNumber     String? // exact locator on the source paper ("Q.12")
+  sourceRef          String? // citation that lets a second person find the source
+  importBatchId      String? // AcademicImportBatch.id — full audit trail
+  // UNVERIFIED | VERIFIED | REJECTED — practice selects VERIFIED only
+  verificationStatus String  @default("UNVERIFIED")
+  reviewedBy         String? // human curator session identity (never an AI actor)
+  reviewedAt         DateTime?
+  reviewNote         String?
+  academicHash       String // normalized content hash (text+options+key) for duplicate detection
+  createdBy          String // studentId of the importing curator
+  createdAt          DateTime @default(now())
+
+  paper AcademicPaper  @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  unit  AcademicUnit?  @relation(fields: [unitId], references: [id])
+  topic AcademicTopic? @relation(fields: [topicId], references: [id])
+
+  @@index([paperId])
+  @@index([unitId])
+  @@index([topicId])
+  @@index([academicHash])
+  @@index([verificationStatus])
+  @@index([paperId, verificationStatus])
+  @@index([importBatchId])
+}
+
+// ─── Academic import audit (mirrors PyqImportBatch) ──────────────────────────
+model AcademicImportBatch {
+  id              String   @id @default(cuid())
+  courseId        String
+  semesterId      String?
+  paperId         String
+  paperTitle      String
+  courseTitle     String
+  fileName        String
+  sourceCitation  String?
+  importedBy      String
+  totalRows       Int
+  createdCount    Int      @default(0)
+  duplicateCount  Int      @default(0)
+  failedCount     Int      @default(0)
+  errorsJson      String? // JSON [{row, error}]
+  createdAt       DateTime @default(now())
+
+  @@index([paperId])
+  @@index([importedBy])
+}
+
+// ─── Academic review audit (append-only, mirrors PyqReviewEvent) ─────────────
+model AcademicReviewEvent {
+  id           String   @id @default(cuid())
+  questionId   String
+  reviewerId   String
+  reviewerRole String
+  // APPROVE | REJECT
+  action       String
+  note         String
+  createdAt    DateTime @default(now())
+
+  @@index([questionId])
+}
+
+// ─── Academic management audit (append-only) ─────────────────────────────────
+// Records course/structure creation and publication transitions with the
+// acting identity. FK-less by design: audit history survives account deletion.
+model AcademicAuditEvent {
+  id         String   @id @default(cuid())
+  courseId   String
+  actorId    String
+  actorRole  String
+  // COURSE_CREATED | SEMESTER_CREATED | PAPER_CREATED | STRUCTURE_CREATED | COURSE_PUBLISHED | COURSE_UNPUBLISHED
+  action     String
+  detailJson String?
+  createdAt  DateTime @default(now())
+
+  @@index([courseId, createdAt])
 }

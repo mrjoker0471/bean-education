@@ -2,6 +2,21 @@
 
 All notable changes to BEAN Education. Format based on Keep a Changelog.
 
+## [ACADEMIC-CATALOG-1] — Academic courses & semester assessments (2026-11-30)
+
+### Added
+- Additive academic catalogue: `AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit → AcademicTopic` with course code/programme/credits/language, official paper configuration (authoritative duration, question count, marks per question, negative marking) and syllabus provenance metadata.
+- Academic question bank (`AcademicQuestion`) with five-way provenance separation (`ORIGINAL | AI_GENERATED | IMPORTED` source types; human verification `UNVERIFIED | VERIFIED | REJECTED`), content-hash duplicate detection, per-row source citations, import-batch audit and append-only review/management audit events.
+- Shared assessment-source adapter (`src/lib/assessment-source.ts`): the attempt lifecycle (runner state, autosave, scoring, timeout, idempotent submission, result reveal) now resolves questions through one module — `BANK`/`RIISHE` behaviour unchanged, `ACADEMIC` added. Official paper practice (`timingMode: 'OFFICIAL_PAPER'`) and locked topic practice (EXAM-LOCK-1 presets + additive runner masking) reuse the existing engine contracts.
+- Learner surface: `#/academic` → `#/academic/course/:slug` → `#/academic/paper/:paperId` with honest empty states, verified-count badges and practice-eligibility gating (verified ≥ 4).
+- PYQ Studio **Academic** tab: curator-only structured import, human review queue (mandatory 10–400 char justification, append-only audit in the same transaction), import history, and aggregate-only academic coverage reported SEPARATELY from government coverage.
+
+### Security
+- `Question.examId` remains a hard foreign key; no synthetic exam records; the government catalogue, PYQ review semantics and every existing selection query are untouched.
+- Visibility model `PRIVATE | ORG | PUBLIC` with curator-only publication, org-scoped management (org powers never become global), guest isolation (404 on non-visible courses), curator-only import/review, and no AI verification path anywhere.
+- Migration `20261130010345_academic_catalog_1` is additive-only (CREATE TABLE/INDEX/ADD COLUMN) and was proven data-preserving on a seeded pre-migration database; no destructive operations anywhere.
+- Full regression green: 2,073 tests / 153 files / 0 fail (all prior suites incl. EXAM-LOCK-1 unchanged); lint, tsc and production build clean. Docs: `docs/ACADEMIC-CATALOG-1-DESIGN.md`, `docs/ACADEMIC-CATALOG-1-RESULTS.md`.
+
 ## [EXAM-CONTENT-1] — Verified exam coverage intelligence (2026-11-29)
 
 ### Added
