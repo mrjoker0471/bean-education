@@ -1741,6 +1741,27 @@
       "status": "COMPLETE",
       "evidence": "docs/PRODUCT-CONSOLIDATION-AUDIT.md (evidence-based duplication matrix: 17 confirmed fixes, 15 verified-distinct surfaces, P1–P8 deferred follow-ups); docs/PRODUCT-INFORMATION-ARCHITECTURE.md (canonical destinations, aliases, ownership); 36 genuine browser screenshots under docs/screenshots/product-consolidation-1/",
       "updatedAt": "2026-11-30T06:22:55Z"
+    },
+    {
+      "id": "db-foundation-1-g0-phase1",
+      "title": "DB-FOUNDATION-1 G0 PHASE 1 — Local backup capability + disposable restore verification: official restic 0.18.0 release binary downloaded from the official GitHub release, SHA256-verified against the published SHA256SUMS (98f6dd8bf5b59058d04bfd8dab58e196cc2a680666ccee90275a3b722374438e), installed OUTSIDE the Git repository at /home/z/.local/bin/restic (binary sha256 a77b8f59af4da23256edf1f768bc363c224b259082da8f6cc7fc7913535626d3; no pre-existing binary overwritten); the unmodified OPS-2 restore drill PASSED 20/20 steps (real 31-migration-chain disposable fixture via its own DATABASE_URL override, VACUUM INTO staging, AES256-encrypted throwaway repository, restic check + check --read-data byte verification, isolated restore, manifest verification, SQLite integrity_check=ok, foreign_key_check=0 violations, 31/31 migration history, prisma migrate status up-to-date, 4 files byte-exact, DB-to-file reference audit, post-backup-mutation isolation, real-route path-portability probes canonical+remap); ALL FIVE fault-injection scenarios (corrupt-file, corrupt-manifest, missing-file, repo-corruption, incomplete-manifest) DETECTED with exit 0; all six drill runs cleaned from /tmp; configured custom.db sha256 066b9722731fa8280177bce4bed8ac4f7dfc5e8a04700b5e8d79d23131c5120f byte-identical before and after; targeted ops2 suites 75 pass / 0 fail / 446 assertions; lint exit 0; tsc --noEmit (project tsconfig) exit 0; NO cloud account, B2 bucket, credential or real backup repository initialized; overall DB-FOUNDATION-1/G0 off-host objective remains PENDING (G0 Phase 2 owner-gated); database cutover NOT AUTHORIZED; content ingestion NOT AUTHORIZED",
+      "branch": "docs/db-foundation-1-g0-phase1-closeout",
+      "baseMainSha": "acfb2ea947afc7dfb536f35b9c38337fcfe5f12c",
+      "commits": [],
+      "remoteFeatureSha": null,
+      "pushVerifiedAt": null,
+      "pr": {
+        "number": null,
+        "state": "NONE",
+        "url": null
+      },
+      "ci": [],
+      "ciNote": "Lifecycle record: LOCAL PHASE 1 VERIFICATION COMPLETE (all gates green, see evidence document); publication lifecycle PENDING — this entry was created in the closeout documentation commit itself, so its real commit SHA, push verification, PR number and CI runs are recorded by the documentation-only publication-record follow-up commit on the same branch as each becomes available (no invented SHAs/PR numbers/run IDs). CI expectations recorded honestly: the ci.yml push trigger covers main, fix/** and feat/** only — a docs/** branch push does not create a push run; the pull_request trigger targets main, so PR events do fire the quality job on the PR head.",
+      "finalMainSha": "acfb2ea947afc7dfb536f35b9c38337fcfe5f12c",
+      "syncStatus": "PENDING",
+      "status": "IN_PROGRESS",
+      "evidence": "docs/DB-FOUNDATION-1-G0-PHASE1-RESULTS.md (complete measured evidence: restic installation + checksums, 20/20 drill steps, 5/5 fault detections, cleanup verification, DB sha256 before/after, test/lint/tsc results, safety-boundary confirmation, G0 Phase 1 vs Phase 2 distinction)",
+      "updatedAt": "2026-12-01T03:04:45Z"
     }
   ],
   "branchReconciliation": {
