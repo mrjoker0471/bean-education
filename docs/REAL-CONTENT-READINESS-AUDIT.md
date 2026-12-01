@@ -130,19 +130,46 @@ UPSC CSE polity meets identical questions. The catalog is wide; the bank is narr
 
 ### 3.2 Bundled question bank — provenance claims (audited against the data files)
 
-- `src/data/questions.ts` header declares: *"Every question is an ORIGINAL BEAN
-  Education practice question with an author-verified answer and explanation.
-  sourceType stays ORIGINAL — no previous-year provenance is claimed anywhere in this
-  build."* Audited: the seed writes `sourceType: 'ORIGINAL'`,
+- **What the repository DECLARES:** the `src/data/questions.ts` header states: *"Every
+  question is an ORIGINAL BEAN Education practice question with an author-verified
+  answer and explanation. sourceType stays ORIGINAL — no previous-year provenance is
+  claimed anywhere in this build."* The seed writes `sourceType: 'ORIGINAL'`,
   `verificationStatus: 'VERIFIED'` for these rows only; **no PYQ provenance, no
-  external source citation, and no third-party question text exists in the bundled
-  bank**. The rights situation of the bundled bank is therefore clean: it is the
-  project's own authored content (publicly reusable, owned by the project).
+  external source citation, and no third-party question text is claimed or visible in
+  the bundled bank**.
+- **What was measured:** internal duplicate checks over the 347 bundled questions
+  found **0 duplicate texts and 0 duplicate text+options+answer tuples** (§3.1).
+- **What this audit has NOT established:** independent ownership, contributor
+  attribution, and third-party originality of the bundled bank have **not been legally
+  verified or documented** by this audit. The bank's rights position rests entirely on
+  the in-repo declaration above; no "independently verified ownership" or
+  "unrestricted public reuse" claim is made or warranted here. Until ownership and
+  originality are independently established and documented, the bank remains in the
+  **unknown-rights pending documentation** position of §5.1 — with the mitigating
+  measured fact that no third-party source is cited or visible in its data.
 - The seed creates **no RIISHE rows, no Academic rows, no PYQ rows** — verified on the
   rehearsal DB (`RiisheQuestion = 0`, `AcademicQuestion = 0`, `PyqImportBatch = 0`,
   `sourceType != 'ORIGINAL'` count = 0).
 
 ### 3.3 Verification-state discipline (AI content can never auto-become VERIFIED)
+
+**Two distinct verification semantics exist in this codebase — conflating them would
+be inaccurate:**
+
+1. **Seeder author-verified policy (bundled ORIGINAL bank).** `prisma/seed.ts`
+   automatically writes `verificationStatus: 'VERIFIED'` for its own authored ORIGINAL
+   rows (schema comment: *"for ORIGINAL: author-verified answer"*). This is a
+   **declaration-based, automatic** policy applied at seed time — it is NOT human
+   curator verification: it carries no reviewer identity and no per-question review
+   trail.
+2. **Human curator verification (imported content only).** PYQ imports
+   (`PYQ_UNVERIFIED` → `PYQ_VERIFIED` via the review workflow, `reviewedBy` = human
+   reviewer identity) and academic imports (`AcademicQuestion` UNVERIFIED →
+   VERIFIED/REJECTED via the review route, `reviewedBy` documented as *"human curator
+   session identity (never an AI actor)"*) require an explicit human review act. No
+   automatic or AI path sets VERIFIED for imported content.
+
+Code-level evidence for the gates:
 
 - `AcademicQuestion` schema @ `254ed4a`: `verificationStatus` default **UNVERIFIED**;
   comment: *"UNVERIFIED | VERIFIED | REJECTED — practice selects VERIFIED only"*;
@@ -179,14 +206,33 @@ also means **54 of 77 exams have explicitly unverified syllabus trees**.
 | Measure | Result (source data → DB rows after seed, rehearsal DB) |
 |---|---|
 | Distinct notes (canonical) | 65 → 1,801 rows (re-attached per topic) |
-| Distinct resources + exam resources | 53 → 1,475 rows |
+| Resource SOURCE entries (three arrays) | RESOURCES 45 + EXAM_RESOURCES 8 + OFFICIAL_DOCS 80 = **133 entries** (2 official docs also carry topic canonicals) |
+| Resource DB rows persisted | **1,475** — `res_` topic-attached 1,389 + `resx_` exam-level 8 + `resd_` official-doc 78 |
+| Seeder `resources` stat | **1,514 upsert OPERATIONS — not a row count** (reconciled exactly below) |
 | Official document links (government portals) | 80 (2 carry canonical links) |
 | Resource access types (DB rows) | FREE 1,434 / REGISTRATION 41 |
 | Resource link-check states (DB rows, from `resource-verification.json`) | VERIFIED 1,411 / UNREACHABLE 64 |
-| Resource types | ARTICLE 38 / STUDY_NOTES 12 / VIDEO 2 / TEXTBOOK_PDF 1 (source-level) |
+| Source-level types | RESOURCES: ARTICLE 38 / STUDY_NOTES 4 / VIDEO 2 / TEXTBOOK_PDF 1; EXAM_RESOURCES: STUDY_NOTES 8; OFFICIAL_DOCS: OFFICIAL_SUBJECT_SYLLABUS 37 / OFFICIAL_PORTAL 28 / OFFICIAL_NOTICE 7 / OFFICIAL_SYLLABUS 4 / OFFICIAL_BULLETIN 4 |
+
+**Reconciling 1,514 vs 1,475 (exact mechanism, measured with an instrumented copy of
+the seeder run on a disposable DB):** the seeder's `stats.resources` counter
+increments once per upsert **call**. Its exam-level resource blocks sit inside the
+**per-stage** loop, so for multi-stage exams the same deterministic id
+(`resx_<examSlug>_<urlhash>` / `resd_<examSlug>_<urlhash>`) is re-upserted once per
+stage: 125 exam-level calls (weighted by stage count) collapse to 86 persisted rows.
+Measured: **1,514 calls → 1,475 distinct ids → 39 duplicate calls, all `resx_`/`resd_`
+ids of multi-stage exams** (upsc-cse: 4 stages, tnpsc-group-1/capf-ac/uppsc-pcs: 3,
+ssc-cgl/ibps-po/sbi-po/rrb-ntpc/ctet/upsc-ifs/nda/cds/rbi-grade-b/rbi-assistant/
+lic-aao/ugc-net/kpsc-kas/tnpsc-group-2-2a: 2). Arithmetic check: 1,389 topic-level
+ops + 125 exam-level ops = 1,514; 1,389 + 86 = 1,475 rows; 125 − 86 = 39. The
+upserts are idempotent and rewrite identical values (no data difference), so the
+collapse is lossless. Every other entity's counter equals its persisted row count
+exactly.
 
 - Resources are **links out** to external material with link-check states — not copied
-  third-party text. Official docs point at NTA/JEE-style `.nic.in` portals.
+  third-party text. Official docs point at NTA/JEE-style `.nic.in` portals. Linking
+  to a public page is not the same as reproducing its content; any future ingestion
+  of linked material requires the per-source legal-basis check described in §5.1.
 - 64 UNREACHABLE rows are an honest link-rot signal and a maintenance liability.
 
 ### 3.6 Missing information and unreliable content (explicit list)
@@ -204,8 +250,9 @@ also means **54 of 77 exams have explicitly unverified syllabus trees**.
 7. **Verification history for the bundled bank** rests on the in-repo authorship
    declaration ("author-verified"); there is no per-question reviewer identity or
    timestamp trail for the bundled originals (the fields exist for PYQ/academic rows
-   only). This is a provenance gap the owner should acknowledge, though the content is
-   the project's own.
+   only). This is a provenance gap the owner should acknowledge; independent
+   ownership, contributor attribution and third-party originality have not been
+   legally established by this audit (§3.2).
 8. **Question-to-source traceability for originals is by design null** (`sourceRef`,
    `sourceUrl`, `answerKeyRef`, `year` are all empty for ORIGINAL rows) — acceptable
    for authored originals, but it means cross-checking against official answer keys
@@ -251,33 +298,48 @@ origin.**
 
 ### 5.1 Rights classes (four-way, per the audit contract)
 
+**Governing distinction: official publication ≠ permission to reproduce.** A document
+being published by a government or exam authority — or merely hosted on a `.gov.in`
+/ `.nic.in` server — does NOT by itself place it in the "publicly reusable" class.
+Placement in any reuse-permitting class requires a **source-specific check** of the
+publisher's terms, copyright notice, licence, or other documented legal basis,
+recorded per source before any reproduction or ingestion. As of this audit **no
+external source has been cleared**: the 80 official-doc links and 77 exam `sourceRefs`
+are pointers and citations, not clearance evidence.
+
 | Class | What it covers | Examples already referenced by the repo |
 |---|---|---|
-| **Publicly reusable** | Government-published works where copying/reuse is permitted or the material is the government's own publication used as factual reference: official syllabi PDFs, information bulletins, answer keys published by exam authorities | The 80 official-doc links and 77 exam `sourceRefs` already point at `.nic.in` / `.gov.in` portals (NTA, UPSC, SSC, IBPS/SBI, RRB, state PSCs) |
-| **Licensed** | Material that can be used under a specific licence agreement (to be negotiated): coaching-publisher question banks, textbook extracts | None present today |
+| **Publicly reusable** | Sources whose terms/licence affirmatively permit reuse — verified per source and recorded (e.g. open-licence government works) | **None cleared yet.** Candidate pool: official syllabi, bulletins, answer keys on `.nic.in`/`.gov.in` portals — each requires its own terms check before ingestion |
+| **Licensed** | Material usable under a specific, documented licence agreement (to be negotiated): coaching-publisher question banks, textbook extracts | None present today |
 | **Restricted** | Copyrighted material that must not be ingested: commercial question banks, newspaper archives, coaching PDFs circulating on Telegram/file-sharing sites | Must stay out of the pipeline; the hash-dedup + provenance fields exist precisely to reject these |
-| **Unknown-rights** | Everything whose origin cannot be proven: pasted PYQ text from forums, OCR scans without a document reference | Treat as restricted until provenance is established via `sourceRef`/`sourceUrl` |
+| **Unknown-rights** | Everything whose origin cannot be proven or whose reuse basis is not yet documented: pasted PYQ text from forums, OCR scans without a document reference — and, pending independent ownership/originality documentation, the bundled authored bank itself (§3.2) | Default class until a documented legal basis exists; treat as restricted until then |
 
 ### 5.2 Acquisition roadmap (priority order; each step is a future, separately-authorized milestone)
 
 1. **Phase B — seed the authored bank (smallest unblock, owner-authorized operation).**
    The rehearsal proved the seeder is deterministic and idempotent (§6.2). Seeding the
-   bundled bank would make journeys 1–6 live for 1,473 READY topics with the project's
-   own clean-rights content. Known consequence to accept: rows are 100% English and
+   bundled bank would make journeys 1–6 live for 1,473 READY topics using content the
+   repository declares as its own authored work — ownership and originality are not
+   yet independently established or documented (§3.2), so rights documentation should
+   accompany this step. Known consequence to accept: rows are 100% English and
    re-attach 347 originals across 77 exams (documented breadth-vs-depth gap).
 2. **Phase C — real PYQ acquisition through the existing import pipeline.**
-   Sources, in rights order: (a) question papers + final answer keys published on
-   authority portals (UPSC, SSC, RRB, NTA, state PSCs) — publicly reusable with
-   citation; (b) RTI-obtained papers where portals lack archives; (c) licensed
-   publisher content only under signed agreements. Every import row enters as
-   PYQ_UNVERIFIED with `pyqHash`, `sourceRef`/`sourceUrl`, batch id; only human
-   curator review flips it to PYQ_VERIFIED. **AI must never auto-verify; the schema
-   and routes already enforce this and were audited (§3.3).**
+   Candidate sources, in preference order: (a) question papers + final answer keys
+   published on authority portals (UPSC, SSC, RRB, NTA, state PSCs) — official
+   publication makes them citable references, but it is NOT by itself a reproduction
+   licence: each authority's copyright/terms page must be checked and a per-source
+   legal basis recorded before any paper is ingested; (b) RTI-obtained papers where
+   portals lack archives — same per-source basis requirement plus RTI-specific use
+   constraints; (c) licensed publisher content only under signed agreements. Every
+   import row enters as PYQ_UNVERIFIED with `pyqHash`, `sourceRef`/`sourceUrl`, batch
+   id; only human curator review flips it to PYQ_VERIFIED. **AI must never
+   auto-verify; the schema and routes already enforce this and were audited (§3.3).**
 3. **Phase D — academic content acquisition.** Requires first migrating the configured
    DB to the current chain (baseline decision per §6.3) and owner-authorized ingestion
    of institution/paper/topic trees from public university sources (public syllabi,
-   officially published question papers) through `AcademicImportBatch`, all
-   UNVERIFIED until human review.
+   officially published question papers) — each source subject to the same per-source
+   legal-basis check as Phase C (official publication ≠ reproduction permission,
+   §5.1) — through `AcademicImportBatch`, all UNVERIFIED until human review.
 4. **Phase E — verification operations & language.** Curator capacity plan for the
    review queue (human-only verification), syllabus-status upgrade drive for the 54
    UNVERIFIED exams using the same official sources, and Hindi/Tamil language targets
@@ -290,9 +352,9 @@ origin.**
 | Risk | Severity | Mitigation already in repo | Residual action needed |
 |---|---|---|---|
 | Third-party copyrighted PYQ text entering via import | High | hash dedup (`pyqHash`, `academicHash`), provenance fields, UNVERIFIED-by-default, human review gate | Curator SOP for rejecting unknown-rights material |
-| Government content reuse without citation | Medium | `sourceRef` / `sourceUrl` / `sourcePublisher` fields + per-exam `sourceRefs` | Enforce citation-required policy at review time |
+| Government/authority content reproduced without a documented per-source legal basis (citation alone is not clearance) | Medium | `sourceRef` / `sourceUrl` / `sourcePublisher` fields + per-exam `sourceRefs` | Record per-source terms/legal basis BEFORE ingestion; curator SOP rejects sources without a documented basis |
 | Link rot (64 UNREACHABLE resources) | Low | resource-verification link-check JSON | Periodic re-check job |
-| Bundled-bank verification rests on authorship declaration | Low | in-repo provenance statement | Optional: add reviewer-signoff audit trail for originals |
+| Bundled-bank verification rests on authorship declaration; ownership/originality not independently established | Low | in-repo provenance statement | Document ownership/contributor attribution; optional reviewer-signoff audit trail for originals |
 | Legacy DB not under migration management (P3005) | High (ops) | CI gate proves chain correctness on fresh DBs | Baselining decision — rehearsed, documented, **not executed** (§6.3) |
 
 ---
@@ -315,8 +377,9 @@ after evidence collection**. Nothing below touched the configured database.
 
 - Run 1 and Run 2 both exited 0 with **identical stats** —
   categories 10, exams 77, stages 134, subjects 226, units 496, topics 1992,
-  notes 1801, questions 9487, resources 1514 (1,475 unique rows), templates 263 —
-  **idempotency proven**.
+  notes 1801, questions 9487, resource upsert operations 1,514 (→ 1,475 persisted
+  rows; the 39-call delta is exam-level re-upserts across multi-stage exams — exact
+  mechanism reconciled in §3.5), templates 263 — **idempotency proven**.
 - Post-seed DB state (read-only inspection): `Question` = 9,487 rows, **all**
   `sourceType='ORIGINAL'`, **all** `verificationStatus='VERIFIED'`, **all**
   `language='English'`; PYQ rows 0; `pyqHash` non-null 0; `RiisheQuestion` 0;
@@ -327,11 +390,14 @@ after evidence collection**. Nothing below touched the configured database.
   wbpsc-wbcs (39), ssc-cgl (39), uppsc-pcs (37), ssc-cpo (36), mppsc-sse (36),
   kerala-psc-degree (36), rrb-ntpc (34).
 - **Transparency note on the VERIFIED restriction:** the seeder's designed, documented
-  behaviour marks its own authored ORIGINAL bank rows VERIFIED (schema comment:
-  *"for ORIGINAL: author-verified answer"*). The rehearsal exercised this behaviour
-  **only inside the disposable database, which was deleted after evidence collection**;
-  no VERIFIED row exists in the configured database or anywhere persistent. No
-  AI-generated or imported content was marked VERIFIED at any point, anywhere.
+  behaviour automatically marks its own authored ORIGINAL bank rows VERIFIED — the
+  **author-verified policy** of §3.3 (declaration-based, no reviewer identity), which
+  is semantically distinct from human curator verification of imported PYQs and
+  academic questions. The rehearsal exercised this behaviour **only inside the
+  disposable database, which was deleted after evidence collection**; no VERIFIED row
+  exists in the configured database or anywhere persistent. No AI-generated or
+  imported content was marked VERIFIED at any point, anywhere — that content class can
+  only reach VERIFIED through explicit human curator review.
 
 ### 6.3 R3 — Migration compatibility against a disposable copy of the legacy configured DB
 
@@ -392,8 +458,10 @@ legacy copy) was deleted after evidence collection. No disposable artifact persi
   students".
 - No content was ingested, seeded, verified, or deleted by this audit.
 - No application code, UI, navigation, or schema was modified by this audit.
-- The bundled bank's 347 originals are the project's own authored content; their
-  correctness rests on the in-repo authorship declaration (see §3.6 item 7).
+- The bundled bank's 347 originals are DECLARED by the repository to be its own
+  authored content; the audit did not independently establish ownership, contributor
+  attribution, or third-party originality, and makes no ownership or
+  unrestricted-reuse claim (see §3.2 and §3.6 item 7).
 
 ## 9. What requires owner authorization next (STOP point)
 
