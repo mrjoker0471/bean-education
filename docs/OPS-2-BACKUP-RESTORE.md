@@ -141,9 +141,15 @@ with a nonzero exit code** — an incomplete or incoherent backup is never produ
 ### `ops:backup` inputs and flags
 
 - **Repository**: `--repo <dir|rest:…>` or `BEAN_BACKUP_REPOSITORY`. Local directory
-  today; `rest:`/`s3:`/`rclone:` backends work without redesign (restic handles them).
+  today, plus strictly-parsed **S3-compatible locations**
+  (`s3:https://<endpoint>/<bucket>/<prefix>` — §6.1). `rest:`/`rclone:` backends
+  work without redesign (restic handles them).
 - **Password**: `RESTIC_PASSWORD_FILE` (chmod 600, stored **outside the backup source
   tree**) or `RESTIC_PASSWORD_COMMAND`. **Bare `RESTIC_PASSWORD` is refused outright.**
+- **AWS credentials (S3 only)**: `--credentials-file <path>` or
+  `BEAN_BACKUP_AWS_CREDENTIALS_FILE` (chmod 600) — required for `s3:` locations,
+  refused for non-S3 locations; only `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  and optional `AWS_DEFAULT_REGION` are accepted and forwarded to restic (§6.1).
 - **Sources**: `DATABASE_URL` (Prisma relative-path semantics documented above);
   `BEAN_BACKUP_UPLOADS_DIR` / `BEAN_BACKUP_EVIDENCE_DIR` overrides when the tool's cwd
   differs from the app's.
@@ -163,7 +169,12 @@ with a nonzero exit code** — an incomplete or incoherent backup is never produ
   manifest; versions below the floor are refused.
 - Restic child processes receive a minimal environment (PATH/HOME/TMPDIR + restic
   variables only) — parent secrets never leak into restic; all invocations are
-  time-bounded; URLs with embedded credentials are redacted from output.
+  time-bounded; URLs with embedded credentials are redacted from output
+  (`rest://` and `https://` forms).
+- For S3-compatible repositories the child additionally receives exactly three
+  AWS variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, optional
+  `AWS_DEFAULT_REGION`) sourced from the explicit credentials file — never from
+  the parent environment (§6.1).
 
 ---
 
@@ -414,6 +425,10 @@ two normal-success paths).
 - Passwords never travel on command lines; only `RESTIC_PASSWORD_FILE` / `RESTIC_PASSWORD_COMMAND`.
   Bare `RESTIC_PASSWORD` is refused.
 - Password files must not be group/other-readable; the toolkit enforces this.
+- **AWS credentials** (S3-compatible repositories) live in a separate chmod-600
+  credentials file — never in `.env`, never in source code, never on a command
+  line, never in CI logs. Values never appear in errors, logs or test output;
+  the toolkit's own tests assert this explicitly.
 - Automated tests/drills use **temporary random passwords** in private temp dirs,
   deleted after the run. No real credentials were created; **no cloud account was
   created or connected.**
@@ -460,15 +475,115 @@ Implications the owner should weigh before approving:
 No cloud backup destination has been chosen. Therefore:
 
 - **Proven:** backup and restore against temporary **local** Restic repositories.
+- **Implemented, locally tested:** strictly-parsed **S3-compatible locations**
+  (`s3:https://<endpoint>/<bucket>/<prefix>`, §6.1) with an explicit,
+  narrowly-forwarded AWS credentials contract — not yet exercised against a real
+  provider.
 - **Designed for, not configured:** the repository location is a restic location
-  spec — pointing `BEAN_BACKUP_REPOSITORY` at `rest:`, `s3:`, `rclone:` or `b2:`
-  backends later requires no application redesign.
+  spec — pointing `BEAN_BACKUP_REPOSITORY` at `rest:` or `rclone:` backends later
+  requires no application redesign.
 - A future remote backend will additionally need: provider credentials (accessible
   to restic only), network egress from the host to the backend, and — recommended —
   server-side immutability/object-lock. These requirements are documented, not created.
 - No provider is hard-coded; no personal data is sent to GitHub Actions artifacts
   (backup testing does not run in CI at all — CI gates are unchanged by OPS-2);
   no cloud account or paid service was created.
+
+### 6.1 S3-compatible remote readiness (Backblaze B2 via restic's native S3 backend)
+
+**Status: implemented and locally tested; real Backblaze B2 connectivity is
+UNVERIFIED.** Everything in this subsection that touches a real provider is a
+design contract, not a measured result. No B2 account, bucket or application
+key exists; no remote repository was initialized; no cloud backup, restore or
+retention operation was executed.
+
+**Location format.** Restic 0.18's S3-compatible backend requires
+`s3:https://<actual-endpoint>/<bucket>/<prefix>` — the endpoint URL scheme is
+stated explicitly, and the endpoint and region are operator-supplied facts, not
+guesses. The toolkit parses this strictly and refuses: missing scheme, missing
+bucket, embedded `user:pass@` credentials, query strings/fragments, and
+`.`/`..`/whitespace/`@`/`:` characters in bucket or prefix. Provider-specific
+bucket-name rules are the operator's responsibility (not enforced here).
+B2's regional S3 endpoint is of the form
+`s3.<region>.backblazeb2.com`; **the actual region string must be read from the
+B2 account console — this document deliberately does not name one.**
+
+**AWS credentials contract.** An S3 location requires an explicit credentials
+file: `--credentials-file <path>` or `BEAN_BACKUP_AWS_CREDENTIALS_FILE`, chmod
+600, stored outside the source tree. The file format is strict `KEY=VALUE`
+lines (blank lines and `#` comments ignored). Only
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optional `AWS_DEFAULT_REGION`
+are accepted; unknown keys, duplicate keys, empty values, values containing
+whitespace/control characters and missing required keys are refused with the
+offending key NAME and line number — never a value. For B2, the application
+key's `keyID` maps to `AWS_ACCESS_KEY_ID` and the `applicationKey` maps to
+`AWS_SECRET_ACCESS_KEY` (this is how restic's S3 backend authenticates against
+B2's S3-compatible endpoints). A credentials file with a non-S3 location is
+refused; an S3 location without one is refused.
+
+**Child-process environment policy (fail closed).** The restic child receives a
+minimal environment: PATH/HOME/TMPDIR, `RESTIC_REPOSITORY`,
+`RESTIC_PASSWORD_FILE`/`RESTIC_PASSWORD_COMMAND`, and — only for S3 locations —
+the approved AWS variables above sourced from the credentials file. If any of
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`,
+`AWS_SECURITY_TOKEN`, `AWS_PROFILE`, `AWS_SHARED_CREDENTIALS_FILE` or
+`AWS_DEFAULT_REGION` is present in the parent environment, the toolkit refuses
+to run rather than silently guessing which credential applies — AWS variables
+are never inherited. Automated tests verify the exact variable set that reaches
+the restic child process (via an env-name-printing stub binary) and assert that
+unrelated parent secrets are not forwarded.
+
+**B2 application-key capability semantics (accurate, per B2's documented key
+capabilities).** A bucket-scoped, non-deleteFiles key with `readFiles`,
+`writeFiles` and listing capability is sufficient for restic's *backup*,
+*check* and *restore* traffic against B2's S3-compatible endpoint, because the
+S3 layer implements overwrites by writing a new object version that *hides*
+the previous one — it does not physically remove it. A key **without**
+`deleteFiles` is therefore NOT a key that "cannot delete anything": it can
+overwrite and hide object versions; what it cannot do is issue S3 DELETE
+calls against specific object versions. Restic's snapshot *removal*
+(`restic forget`) and data reclaim (`restic prune`) do issue such DELETE
+operations (including for snapshot metadata objects), so **forget/prune
+against B2 requires a key with `deleteFiles`**, and without it those commands
+fail at the provider layer — fail-closed, with nothing half-deleted by the S3
+backend (though `forget` without `prune` may still have removed snapshot
+listings before a later DELETE fails; treat retention against B2 as a
+deliberate, separately rehearsed operation). Bucket-scoped keys should also be
+restricted to the single backup bucket, and `listKeys`-style capabilities
+should not be granted beyond what listing object contents requires.
+
+**Versioning and lifecycle interaction.** B2 retains object versions; restic's
+S3 backend hides old versions on overwrite. A bucket lifecycle rule that
+expires "current" objects would destroy the repository (its config, snapshot
+and pack objects) — such a rule must never be configured. If lifecycle rules
+are used at all, they should target only *hidden/previous* versions of a given
+object key, and their interaction with the repository must be tested in a
+throwaway bucket first. Old-version cleanup is otherwise an owner-supervised
+operation (B2 console or API), independent of restic.
+
+**Object Lock (accurate status: documentation only — NOT configured).** B2
+Object Lock can be enabled on a *qualified existing bucket* as well as at
+bucket creation. Once enabled it CANNOT be disabled. In Compliance mode the
+retention duration cannot be shortened or removed after the fact. A default
+retention setting protects *newly uploaded* object versions from deletion or
+overwrite until their retention expires — including protection from lifecycle
+rules — and locked versions cannot be removed by `restic prune` or by any API
+call until expiry. Consequence for this toolkit: enabling Object Lock
+Compliance while snapshots must remain prunable requires a retention duration
+that is reconciled with the approved restic retention policy (§5), because
+locked pack objects make `prune` fail until they expire. **No Object Lock mode
+and no retention duration are chosen here** — that is an explicit owner
+decision with these inputs: (a) whether Object Lock is enabled at all,
+(b) Governance vs Compliance mode, (c) the duration, (d) whether it is applied
+at bucket creation or on a qualified existing bucket, and (e) how it interacts
+with §5 retention (prune-ability vs immutability).
+
+**What remains unverified until separately authorized.** Real B2 connectivity,
+real remote snapshot creation, real remote restore drill, real retention
+against B2 (including the `deleteFiles` behaviour above), Object Lock
+behaviour, and real-world performance/cost. The local mock-process tests prove
+the parsing/validation/environment contracts only — they do NOT prove a real
+Backblaze B2 connection.
 
 ## 7. Scheduling preparation (OPS-2F) — host-independent, for OPS-3
 
@@ -525,12 +640,17 @@ selected (OPS-3), these are the prepared operational recipes:
   a different backup mechanism.
 - **No production backups exist yet:** this milestone proves capability. The three
   states at the top of this document are the authoritative status.
+- **S3-compatible remote backend (§6.1):** implemented and covered by hermetic
+  unit tests, but real Backblaze B2 connectivity, real remote backup/restore and
+  real retention against a provider remain UNVERIFIED until the owner provisions
+  the account/bucket/keys and separately authorizes live testing.
 
 ## 9. Verification summary
 
 | Gate | Result |
 |---|---|
 | New unit tests (`bun test tests/unit/ops2-backup.test.ts tests/unit/ops2-restore.test.ts tests/unit/ops2-path-portability.test.ts`) | 35 pass (B1–B16, R1–R13) + 15 pass (P1–P8 path-portability matrix) |
+| S3 remote-readiness unit tests (`bun test tests/unit/ops2-s3-remote.test.ts`) | S/C/F/E/R/X sections — see PR description for the exact fresh-run counts |
 | Real restore drill (restic 0.18.0, `--read-data`, migrate-status gate) | PASS end-to-end |
 | Real fault scenarios ×5 | all detected |
 | Path-portability proofs (canonical + validated remap, real route-handler probes) | PASS on every clean drill; probe negatives (route 410 + contentHash mismatch) detected |

@@ -3,10 +3,14 @@
 //   bun scripts/ops/backup.ts init-repo [--repo <dir|rest:…>] [flags]
 //   bun scripts/ops/backup.ts backup    [--repo <dir|rest:…>] [flags]
 //
-// Repository:  --repo argument or BEAN_BACKUP_REPOSITORY (local dir today;
-//              rest:/s3:/rclone: backends later — no provider is hard-coded).
+// Repository:  --repo argument or BEAN_BACKUP_REPOSITORY (local dir or
+//              s3:https://<endpoint>/<bucket>/<prefix> — see docs §6.1).
 // Password:    RESTIC_PASSWORD_FILE (0600, outside the source tree) or
 //              RESTIC_PASSWORD_COMMAND. Bare RESTIC_PASSWORD is refused.
+// AWS creds:   --credentials-file / BEAN_BACKUP_AWS_CREDENTIALS_FILE (0600) —
+//              required for S3-compatible repositories; only
+//              AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_DEFAULT_REGION
+//              are accepted and forwarded to restic, never inherited.
 // Sources:     SQLite DB resolved from DATABASE_URL (Prisma's real
 //              relative-path semantics), db/uploads and db/evidence relative
 //              to the current working directory (overridable via
@@ -34,6 +38,7 @@ interface CliArgs {
   stageParent?: string
   passwordFile?: string
   passwordCommand?: string
+  credentialsFile?: string
   uploadsDir?: string
   evidenceDir?: string
 }
@@ -64,6 +69,7 @@ function parseArgs(argv: string[]): CliArgs | { usageError: string } {
       case '--stage-parent': args.stageParent = next(); break
       case '--password-file': args.passwordFile = next(); break
       case '--password-command': args.passwordCommand = next(); break
+      case '--credentials-file': args.credentialsFile = next(); break
       case '--uploads-dir': args.uploadsDir = next(); break
       case '--evidence-dir': args.evidenceDir = next(); break
       case '--help': case '-h': return { usageError: 'help requested' }
@@ -85,6 +91,7 @@ function usage(): string {
     '  DATABASE_URL                    sqlite file: URL (relative paths resolve against prisma/ — Prisma semantics)',
     '  repository                      --repo or BEAN_BACKUP_REPOSITORY',
     '  password                        RESTIC_PASSWORD_FILE (chmod 600, outside the source tree) or RESTIC_PASSWORD_COMMAND',
+    '  s3 repositories                 credentials file: --credentials-file (chmod 600) or BEAN_BACKUP_AWS_CREDENTIALS_FILE',
     '',
     'Flags:',
     '  --confirm-offline   assert the app + background workers are gracefully stopped (required for backup)',
@@ -93,6 +100,9 @@ function usage(): string {
     '  --allow-in-tree     allow repo/stage inside the project source tree (strongly discouraged)',
     '  --restic-bin <p>    restic binary override (default: RESTIC_BIN or PATH)',
     '  --stage-parent <d>  where to create the staging tree (default: system temp)',
+    '  --password-file <p>    repository password file (chmod 600, outside the source tree)',
+    '  --password-command <c> repository password command',
+    '  --credentials-file <p> AWS credentials file for S3-compatible repositories (chmod 600; env: BEAN_BACKUP_AWS_CREDENTIALS_FILE)',
     '  --uploads-dir <d> / --evidence-dir <d>   storage-root overrides (default: <cwd>/db/… ; env: BEAN_BACKUP_UPLOADS_DIR, BEAN_BACKUP_EVIDENCE_DIR)',
     '',
     'Exit codes: 0 success · 1 any failed or incomplete stage · 2 usage error.',
@@ -119,16 +129,20 @@ async function main(): Promise<number> {
   const evidenceDir = args.evidenceDir ?? process.env.BEAN_BACKUP_EVIDENCE_DIR
   const passwordFile = args.passwordFile ?? process.env.RESTIC_PASSWORD_FILE
   const passwordCommand = args.passwordCommand ?? process.env.RESTIC_PASSWORD_COMMAND
+  const credentialsFile = args.credentialsFile ?? process.env.BEAN_BACKUP_AWS_CREDENTIALS_FILE
 
   const projectRoot = process.cwd()
   const binary = await resolveResticBinary({ resticBin: args.resticBin })
   const adapter = createResticAdapter(
-    { repository, passwordFile, passwordCommand },
+    { repository, passwordFile, passwordCommand, credentialsFile },
     binary,
   )
 
   console.log(`[backup] restic ${binary.version} (${binary.bin})`)
   console.log(`[backup] repository: ${repository}`)
+  if (credentialsFile) {
+    console.log(`[backup] aws credentials file: ${credentialsFile} (only approved AWS variables are forwarded to restic)`)
+  }
 
   if (args.command === 'init-repo') {
     if (args.confirmOffline) console.log('[backup] note: --confirm-offline is not needed for init-repo')
