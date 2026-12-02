@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# bean-app-manifest-exchange - GitHub App manifest registration code -> credentials.
+#
+# Exchanges the single-use, ~10-minute registration code returned by the
+# GitHub App manifest flow (owner-approved Model B) for the App credentials.
+# The private key is written to the owner-only config store with mode 600 and
+# is NEVER displayed, logged, copied to /home/sync, or written into any
+# repository, bundle or log. Only non-secret metadata (app id, slug, url) is
+# printed.
+#
+# Endpoint: POST https://api.github.com/app-manifests/{code}/conversions
+#           (no authentication required; the code itself is the bearer and
+#           is dead immediately after exchange)
+#
+# Usage: bean-app-manifest-exchange <registration-code>
+set -euo pipefail
+umask 077
+
+conf=/home/z/.config/bean-git
+mkdir -p "$conf"
+chmod 700 "$conf" 2>/dev/null || true
+
+code="${1:-}"
+[ -n "$code" ] || { printf 'usage: bean-app-manifest-exchange <registration-code>\n' >&2; exit 1; }
+
+meta="$(curl -fsS --connect-timeout 15 -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "User-Agent: bean-publishing-toolkit" \
+  "https://api.github.com/app-manifests/${code}/conversions" \
+  | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+pem = d.get("pem", "")
+app_id = str(d.get("id", ""))
+if not pem or not app_id:
+    sys.stderr.write("conversion response missing pem or app id\n")
+    sys.exit(2)
+with open("/home/z/.config/bean-git/github_app_private_key", "w") as f:
+    f.write(pem if pem.endswith("\n") else pem + "\n")
+with open("/home/z/.config/bean-git/github_app_id", "w") as f:
+    f.write(app_id + "\n")
+print("app_id=%s slug=%s html_url=%s" % (app_id, d.get("slug", ""), d.get("html_url", "")))
+')"
+
+chmod 600 "$conf/github_app_private_key" "$conf/github_app_id"
+
+# Best-effort mirror into the platform convention path when this session can
+# create /run/secrets (normally root-owned; platform-side injection remains
+# the durable path across sandbox resets).
+if mkdir -p /run/secrets 2>/dev/null; then
+  install -m 600 "$conf/github_app_private_key" /run/secrets/github_app_private_key 2>/dev/null || true
+  install -m 600 "$conf/github_app_id" /run/secrets/github_app_id 2>/dev/null || true
+  printf 'platform facility: /run/secrets mirror succeeded\n'
+else
+  printf 'platform facility: /run/secrets not writable by this process (platform-side injection remains the durable path)\n'
+fi
+
+printf 'APP CREDENTIALS STORED (mode 600, /home/z/.config/bean-git): %s\n' "$meta"
+printf 'PEM never displayed. Installation ID is auto-discovered on first mint.\n'

@@ -80,6 +80,40 @@ probe) - this IS the automatic refresh mechanism; tokens are never stored.
 | gh-wrapper.sh | staged as `gh`; bridges facility (Model A file or Model B mint) into GH_TOKEN env for the gh process only |
 | STAGE.sh | one-command re-staging into a fresh session (~/.local/bin, PATH, credential helper, gh-real install) |
 
+## One-time authorization record (GitHub App manifest flow)
+
+Environment facts verified at authorization time (owner protocol step 1):
+
+- This workspace has **no public HTTPS callback endpoint** (gateway Caddyfile
+  binds `:81` with no public hostname; no origin configured in the
+  environment) - so the automated callback leg of the manifest flow is
+  unavailable from inside the sandbox.
+- `/run/secrets` is **not writable by the workspace process** (root-owned) -
+  the platform-side injection path stays platform-only.
+
+Therefore the executed flow is:
+
+1. A GitHub App **manifest registration link** is generated with the
+   owner-approved settings (name `bean-ops-automation`, private, webhooks
+   inactive, Contents RW / Pull requests RW / metadata+statuses+checks+actions
+   Read, `redirect_url` = `https://github.com/mrjoker0471/bean-education`,
+   `request_oauth_user_token: false`).
+2. The owner opens the link, reviews the permissions, and creates the App.
+3. GitHub redirects the owner's browser to the repository page with the
+   temporary registration code in the address bar (`?code=...`). The code is
+   single-use, expires in ~10 minutes, and is NOT a token or private key.
+4. The owner relays only that code to the workspace; `bean-app-manifest-exchange`
+   converts it immediately via
+   `POST https://api.github.com/app-manifests/{code}/conversions` (no auth;
+   the code is dead after exchange) and stores:
+   - `~/.config/bean-git/github_app_private_key` (mode 600, PEM, never
+     displayed)
+   - `~/.config/bean-git/github_app_id` (mode 600)
+   - `/run/secrets/...` best-effort mirror when the session can create it
+   - installation ID is auto-discovered at first mint (single installation)
+   - `client_secret` / `webhook_secret` are deliberately discarded: Model B
+     uses installation tokens only, and both are regenerable in App settings.
+
 ## One-time owner setup (GitHub App creation, ~10 minutes)
 
 1. https://github.com/settings/apps/new - GitHub App name `bean-ops-automation`

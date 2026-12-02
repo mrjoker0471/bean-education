@@ -43,7 +43,7 @@ for f in /run/secrets/github_token /run/secrets/gh_token "$HOME/.config/bean-git
 done
 
 if [ -n "$app_key_found" ]; then
-  appid_ok=0; { [ -e /run/secrets/github_app_id ] || [ -n "${BEAN_GITHUB_APP_ID:-}" ]; } && appid_ok=1
+  appid_ok=0; { [ -e /run/secrets/github_app_id ] || [ -n "${BEAN_GITHUB_APP_ID:-}" ] || [ -e /home/z/.config/bean-git/github_app_id ]; } && appid_ok=1
   inst_ok=0; { [ -e /run/secrets/github_app_installation_id ] || [ -n "${BEAN_GITHUB_APP_INSTALLATION_ID:-}" ]; } && inst_ok=1
   say "app    : private key present; app-id=$([ "$appid_ok" -eq 1 ] && echo present || echo MISSING); installation-id=$([ "$inst_ok" -eq 1 ] && echo present || echo auto-discovered)"
 fi

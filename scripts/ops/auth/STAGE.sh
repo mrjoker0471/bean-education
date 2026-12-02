@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p /home/z/.local/bin /home/z/.config/bean-git
 chmod 700 /home/z/.config/bean-git 2>/dev/null || true
-install -m 700 bean-git-credential bean-auth-status bean-auth-mint-token bean-session-start /home/z/.local/bin/
+install -m 700 bean-git-credential bean-auth-status bean-auth-mint-token bean-session-start bean-app-manifest-exchange /home/z/.local/bin/
 install -m 700 gh-wrapper.sh /home/z/.local/bin/gh
 if [ ! -x /home/z/.local/bin/gh-real ]; then
   curl -fsSL --connect-timeout 15 -o /tmp/gh.tgz https://github.com/cli/cli/releases/download/v2.63.2/gh_2.63.2_linux_amd64.tar.gz

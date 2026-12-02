@@ -37,7 +37,11 @@ function firstExisting(paths: Array<string | undefined>): string | null {
 }
 
 const apiBase = (process.env.BEAN_GITHUB_API_BASE ?? "https://api.github.com").replace(/\/+$/, "");
-const appIdFile = firstExisting([process.env.BEAN_GITHUB_APP_ID_FILE, "/run/secrets/github_app_id"]);
+const appIdFile = firstExisting([
+  process.env.BEAN_GITHUB_APP_ID_FILE,
+  "/run/secrets/github_app_id",
+  "/home/z/.config/bean-git/github_app_id",
+]);
 const appId = process.env.BEAN_GITHUB_APP_ID ?? (appIdFile ? readTrimmed(appIdFile) : null);
 const instIdFile = firstExisting([
   process.env.BEAN_GITHUB_APP_INSTALLATION_ID_FILE,

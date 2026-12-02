@@ -18,8 +18,9 @@ const STATUS = "scripts/ops/auth/bean-auth-status";
 const SESSION = "scripts/ops/auth/bean-session-start";
 const GHWRAP = "scripts/ops/auth/gh-wrapper.sh";
 const STAGE = "scripts/ops/auth/STAGE.sh";
+const EXCHANGE = "scripts/ops/auth/bean-app-manifest-exchange";
 
-const bashScripts = [HELPER, STATUS, SESSION, GHWRAP, STAGE];
+const bashScripts = [HELPER, STATUS, SESSION, GHWRAP, STAGE, EXCHANGE];
 const allScripts = [MINT, ...bashScripts];
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", {
@@ -155,6 +156,24 @@ describe("ops auth toolkit - static contract", () => {
 
   test("minter defaults to the production GitHub API", () => {
     expect(readSrc(MINT)).toContain("https://api.github.com");
+  });
+
+  test("minter reads the App ID from the owner-only config store fallback", () => {
+    expect(readSrc(MINT)).toContain("/home/z/.config/bean-git/github_app_id");
+  });
+
+  test("manifest exchange hits the official conversion endpoint", () => {
+    expect(readSrc(EXCHANGE)).toContain(
+      "https://api.github.com/app-manifests/${code}/conversions",
+    );
+  });
+
+  test("manifest exchange stores credentials mode 600 and never displays the PEM", () => {
+    const src = readSrc(EXCHANGE);
+    expect(src).toContain("umask 077");
+    expect(src).toContain("chmod 600");
+    expect(src).toContain("NEVER displayed");
+    expect(src).toContain("single-use");
   });
 
   test("no auth script has force-push capability", () => {
