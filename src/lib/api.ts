@@ -166,6 +166,7 @@ import type {
   CiAdminDisputesResponse,
   CiAdminReportDTO,
 } from './ci/dto'
+import { buildUploadForm, xhrUpload } from '@/lib/upload/client'
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -295,36 +296,27 @@ export const api = {
     file: File,
     meta: { title?: string; examLabel?: string; subjectLabel?: string; topicLabel?: string },
     onProgress?: (pct: number) => void,
-  ) =>
-    new Promise<{ documentId: string; duplicate?: boolean }>((resolve, reject) => {
-      const form = new FormData()
-      form.set('guestId', guestId)
-      form.set('file', file)
-      if (meta.title) form.set('title', meta.title)
-      if (meta.examLabel) form.set('examLabel', meta.examLabel)
-      if (meta.subjectLabel) form.set('subjectLabel', meta.subjectLabel)
-      if (meta.topicLabel) form.set('topicLabel', meta.topicLabel)
-      const xhr = new XMLHttpRequest()
-      xhr.open('POST', '/api/materials')
-      xhr.upload.onprogress = e => {
-        if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))
-      }
-      xhr.onload = () => {
-        try {
-          const body = JSON.parse(xhr.responseText) as { documentId?: string; duplicate?: boolean; error?: string }
-          if (xhr.status >= 200 && xhr.status < 300 && body.documentId) {
-            resolve({ documentId: body.documentId, duplicate: body.duplicate })
-          } else {
-            reject(new Error(body.error ?? `Upload failed (${xhr.status})`))
-          }
-        } catch {
-          reject(new Error(`Upload failed (${xhr.status})`))
-        }
-      }
-      xhr.onerror = () => reject(new Error('Network error during upload'))
-      xhr.onabort = () => reject(new Error('Upload cancelled'))
-      xhr.send(form)
-    }),
+  ) => {
+    // Shared upload foundation (UPLOAD-FOUNDATION-1): transport mechanics live
+    // in @/lib/upload/client; this flow keeps its own endpoint, field names,
+    // strict `documentId` success predicate and duplicate semantics.
+    const form = buildUploadForm(
+      {
+        guestId,
+        title: meta.title || undefined,
+        examLabel: meta.examLabel || undefined,
+        subjectLabel: meta.subjectLabel || undefined,
+        topicLabel: meta.topicLabel || undefined,
+      },
+      file,
+    )
+    return xhrUpload<{ documentId?: string; duplicate?: boolean; error?: string }>({
+      url: '/api/materials',
+      form,
+      onProgress,
+      isSuccess: body => Boolean(body.documentId),
+    }).then(body => ({ documentId: body.documentId as string, duplicate: body.duplicate }))
+  },
 
   renameMaterial: (id: string, guestId: string, patch: { title?: string; examLabel?: string | null; subjectLabel?: string | null; topicLabel?: string | null }) =>
     jsonFetch<{ ok: boolean }>(`/api/materials/${encodeURIComponent(id)}`, {

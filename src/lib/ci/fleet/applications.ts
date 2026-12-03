@@ -23,11 +23,12 @@
 //     PURGED) so the audit trail stays truthful.
 
 import { z } from 'zod'
-import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, unlink, writeFile, stat, chmod } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdir, unlink, stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { ReviewerProfileRow, ReviewerEventType } from './reviewers'
 import { REVIEWER_TRANSITIONS } from './reviewers'
+import { sha256Hex, sniffUploadMime, writeRestrictedFile } from '@/lib/upload/server'
 
 // ─── Vocabularies ──────────────────────────────────────────────────────────────
 
@@ -57,22 +58,12 @@ const OPEN_APPLICATION_STATUSES = ['APPLICATION_PENDING', 'QUALIFICATION_REVIEW'
 
 const DEFAULT_EVIDENCE_ROOT = path.join(process.cwd(), 'db', 'evidence')
 
-/** Sniff content type from magic bytes — client-supplied MIME is never trusted. */
+/** Sniff content type from magic bytes — client-supplied MIME is never trusted.
+ * UPLOAD-FOUNDATION-1: delegates to the shared foundation primitive; behavior
+ * (signatures, precedence, null-for-unrecognised) is byte-identical to the
+ * former in-module implementation. */
 export function sniffEvidenceMime(bytes: Uint8Array): 'application/pdf' | 'image/png' | 'image/jpeg' | null {
-  if (bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d) {
-    return 'application/pdf' // %PDF-
-  }
-  if (
-    bytes.length >= 8 &&
-    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
-    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
-  ) {
-    return 'image/png'
-  }
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
-    return 'image/jpeg'
-  }
-  return null
+  return sniffUploadMime(bytes)
 }
 
 const MIME_EXTENSION: Record<string, string> = {
@@ -288,7 +279,7 @@ export async function recordEvidenceUpload(
     return { ok: false, status: 403, error: 'evidence belongs to a different account' }
   }
 
-  const sha256 = createHash('sha256').update(input.bytes).digest('hex')
+  const sha256 = sha256Hex(input.bytes)
   const id = `ev_${randomUUID().replace(/-/g, '')}`
   const ext = MIME_EXTENSION[mime] ?? '.bin'
   // Relative to the restricted store root (db/evidence/) — never an absolute
@@ -297,8 +288,7 @@ export async function recordEvidenceUpload(
   const root = evidenceRoot(options.storeRoot)
   const absPath = evidenceFilePath(storagePath, options.storeRoot)
   await mkdir(root, { recursive: true })
-  await writeFile(absPath, input.bytes, { mode: 0o600 })
-  await chmod(absPath, 0o600)
+  await writeRestrictedFile(absPath, input.bytes)
 
   const created = await db.expertCredentialEvidence.create({
     data: {
