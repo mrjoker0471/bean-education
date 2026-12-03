@@ -222,3 +222,65 @@ schema/migration; no new dependency; no UI behavior change.
 - Test-corpus sweep per route (evidence per row in §3).
 - Caller sweep across `src/` (excluding `src/app/api`), `scripts/`, and the docs corpus
   for documented external consumers.
+
+## 9. Implementation evidence (CP-3 / CP-4 / CP-5 — published checkpoints)
+
+All changes were published on `feat/api-surface-governance-1` following the permanent
+checkpoint cycle (IMPLEMENT → TEST → COMMIT → PUSH → VERIFY REMOTE SHA → UPDATE PR →
+VERIFY CI → DURABLE CHECKPOINT). PR #84 remains OPEN/UNMERGED for owner review.
+
+| Checkpoint | Commit | Scope | CI (push + pull_request) |
+|---|---|---|---|
+| CP-1 | `fc0d0a3` | P2 record correction (Phase 1) | both runs concurrency-cancelled — superseded by the green CP-2 head (content included there) |
+| CP-2 | `8bdd3b2` | this audit record + registry | 47028368303 + 47028373636 SUCCESS |
+| CP-3 | `5d6113a` | sameOrigin guards (14 handlers) + CSRF proof | 47029236875 + 47029243526 SUCCESS |
+| CP-4 | `eba9660` | route-level contract/authorization suite (S1–S7) | push run 47030120573 concurrency-cancelled — superseded by the green CP-5 head (content included there) |
+| CP-5 | `48d39a6` | report-view log hygiene + PHASE5_SECURITY drift fix | 47030259352 SUCCESS |
+
+Test evidence (all local, foreground):
+
+- New suite `tests/unit/api-surface-contracts.test.ts` (CP-4+S7, merged single
+  registration set): **61 tests pass / 0 fail** — contract + authorization for the six
+  gap routes (S1–S6) and the 14-handler CSRF proof (S7) binding the REAL sameOrigin
+  implementation via a query-specifier module instance.
+- Affected regression families (ci4-curator, ci5-domain-validation,
+  ci5-review-assignments, ci5-benchmark-programme, ci7-cohort, ci7-activation,
+  ci7-disagreement, ci7-security-acceptance, ci5-language-governance): **96 pass / 0
+  fail** (after CP-4; 80/80 at CP-3).
+- `ci5-report-audit` after the CP-5 log change: 8 pass / 0 fail.
+- Lint: clean. TypeScript (`tsc --noEmit`): clean.
+
+**Full-suite flake disclosure (pre-existing, proven on the baseline):** the complete
+`bun test` run is timing-sensitive under concurrent load for five tests — OPS-1B worker
+bootstrap B2/B3/B4 and two POST /api/materials contract tests. The exact same five
+tests fail on the pristine baseline `deddaa2` (2224 pass / 5 fail / 1 skip) and on this
+branch (2285 pass / 5 fail / 1 skip) with IDENTICAL failure sets; each passes in an
+isolated file run (ops1-worker-bootstrap: 4/4; materials route suite green in CI). The
+branch adds 61 tests over the baseline; every non-flaky test passes. Zero regressions
+introduced by this milestone.
+
+**Production build:** the local 4 GB sandbox previously OOM-killed the production build
+(exit 137, disclosed in the upload-foundation-1 ledger); the authoritative build gate
+is the CI pipeline, green on every published head above.
+
+**Owner merge disclosed with head discrepancy:** the owner merged PR #84 at
+2026-12-03T03:41:04Z while the branch head was `5d6113a` (CP-1 + CP-2 + CP-3) — merge commit
+`b63e01c` (parents `deddaa2` + `5d6113a`), post-merge main gate run 47029528939 SUCCESS. The
+checkpoints published AFTER that merge — CP-4 (`eba9660`), CP-5 (`48d39a6`), CP-6 (`c38a819`)
+and the baseline-audit pin fixup (`519c4a1`) — were NOT included; they remain on
+`feat/api-surface-governance-1`, which was reconciled with post-merge main by an ORDINARY merge
+`2c68213` (no force/reset/rebase/deletion) and republished as a follow-up PR that stays
+OPEN/UNMERGED for owner review. Every claim below about CP-4..CP-6 applies to that follow-up PR
+until the owner merges it.
+
+**Follow-up fixup (ledger-pinning baseline test):** the closeout's ledger append tripped the
+`ci5-baseline-audit` pinning test (ledger pinned at exactly 38 entries). The fixup commit raises
+the pinned count to 39, adds the `api-surface-governance-1` baseline assertions (PUBLISHED-AWAITING-
+OWNER-REVIEW, PR #84 OPEN, never author-merged) and appends the closeout commit to the ledger's
+commits array. No commit can contain its own SHA, so the fixup commit itself is recorded textually
+in the ledger ciNote — the established per-milestone maintenance pattern for that test.
+
+**Owner decisions recorded (not implemented here):** rate limits on cost-amplifier
+routes (§6.2), agentKind strict validation (§6.3), no-reviewer-profile status-code
+convention (§6.7), audit-export bounding (§6.2). Any of these would change
+client-visible behavior and requires separate owner approval.

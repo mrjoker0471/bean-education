@@ -256,8 +256,7 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci5-review-assignments.test.ts (import only pre-CP4)",
-        "tests/unit/api-surface-governance.test.ts (CP-4)"
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S6)"
       ]
     },
     {
@@ -287,7 +286,8 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci5-reliability.test.ts (lib-level)"
+        "tests/unit/ci5-reliability.test.ts (lib-level)",
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S5)"
       ]
     },
     {
@@ -345,7 +345,8 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci4-language.test.ts (lib-level)"
+        "tests/unit/ci4-language.test.ts (lib-level)",
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S4)"
       ]
     },
     {
@@ -371,7 +372,8 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci5-language-governance.test.ts (lib-level)"
+        "tests/unit/ci5-language-governance.test.ts (lib-level)",
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S3)"
       ]
     },
     {
@@ -387,7 +389,8 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci5-reliability.test.ts (lib-level)"
+        "tests/unit/ci5-reliability.test.ts (lib-level)",
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S1)"
       ]
     },
     {
@@ -402,7 +405,8 @@
       "authentication": "session-cookie+requireAdmin(ADMIN)",
       "lifecycleStatus": "ACTIVE-PRESERVED",
       "tests": [
-        "tests/unit/ci5-reliability.test.ts (lib-level)"
+        "tests/unit/ci5-reliability.test.ts (lib-level)",
+        "tests/unit/api-surface-contracts.test.ts (CP-4 S2)"
       ]
     },
     {

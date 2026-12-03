@@ -1848,6 +1848,67 @@
    "evidence": "docs/UPLOAD-FOUNDATION-1-COMPATIBILITY-GATE.md (compatibility-gate inventory, design decision, non-consolidated list, verification table)",
    "updatedAt": "2026-12-03T02:48:15Z",
    "mergeCommitSha": "d4810863aa9a932bb737034226e9d108992694c9"
+  },
+  {
+   "id": "api-surface-governance-1",
+   "title": "API-SURFACE-GOVERNANCE-1 — full P1 API-route audit + safe governance improvements (audit §2.3 P1 follow-up). Phase 1: census re-derived with a reproducible counting rule (22 no-internal-caller routes at baseline 4ab95cd -> 21 at deddaa2; delta = /api/ci5/reviewer/report-view revived by the F2 client-path fix; the historical '24' counting-rule variance disclosed, not guessed) and the stale P2 record in docs/PRODUCT-CONSOLIDATION-AUDIT.md annotated with its UPLOAD-FOUNDATION-1 delivery evidence (PR #82, merge d481086) without rewriting the historical finding. Phase 2: docs/API-SURFACE-GOVERNANCE-1.md — per-route evidence tables for all 22 audited routes (contract, authentication, role/ownership authorization, CSRF, rate limits, validation, logging/sensitivity, internal consumers, potential external/admin/automation consumers, test coverage), 6-way classification with ZERO retirement candidates, gap register (§6.1-6.7) + central registry docs/API-SURFACE-REGISTRY.md + machine-readable docs/api-surface-registry.json (237 routes, caller evidence, lifecycle vocabulary ACTIVE/ACTIVE-PRESERVED/RETIREMENT-CANDIDATE — none assigned). Phase 3 audit-justified implementation ONLY: CP-3 added the existing sameOrigin() CSRF guard to all 14 mutating handlers of the audited ci5/ci7/knowledge surface (the guard every other BEAN route family already applies; Origin-less automation clients pass by design; no request/response contract change; webhook + OAuth callback deliberately untouched — they have their own cryptographic authentication); CP-4 added tests/unit/api-surface-contracts.test.ts (61 tests) — route-level contract + authorization regression for the six lib-level-only routes (renewals GET/POST + 409 duplicate + 400 short, resolve 404/400/200/409, revoke 400 TRANSCRIPTION + 404 + 200 golden REVOKED + 409 re-revoke, benchmark honest 200 ran:false, audit-export attachment + ten-ledger round-trip, cancel 400/404/200 CANCELLED + append-only ADMIN event + 409) plus the S7 CSRF proof over all 14 handlers binding the REAL sameOrigin via a query-specifier module instance; CP-5 tightened report-view 500-path logging to error name+message (no full error objects) and corrected the PHASE5_SECURITY.md webhook doc-code drift (unparseable bodies fold into the 401 signature branch). Explicitly NOT implemented as owner decisions recorded in audit §6: rate limits on cost-amplifier routes (§6.2), agentKind strict validation (§6.3), no-reviewer-profile status-code convention (§6.7), audit-export bounding (§6.2) — each would change client-visible behavior and requires separate owner approval. NO route deleted, NO contract change, NO authorization weakening, NO schema/migration, NO new dependency, NO UI behavior change.",
+   "branch": "feat/api-surface-governance-1",
+   "baseMainSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143",
+   "commits": [
+    "fc0d0a33d195c44db321413e58f8431e855d1d5a",
+    "8bdd3b2b4ad1bc505f2e80385d1d3094ffedc139",
+    "5d6113a3b6e64d2fdc6d1d3582b759721da846bc",
+    "eba96602206508fe2767edf3cf21a97981157c8a",
+    "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
+    "c38a819f3d69295721acfac243af8838cac35ad1",
+    "519c4a1dbaf47f7bdb296b6ea25aff96812b203d"
+   ],
+   "remoteFeatureSha": "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
+   "pushVerifiedAt": "2026-12-03T03:48:30Z",
+   "pr": {
+    "number": 84,
+    "state": "MERGED",
+    "url": "https://github.com/mrjoker0471/bean-education/pull/84"
+   },
+   "ci": [
+    {
+     "runId": "47028368303",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on CP-2 head 8bdd3b2 — audit record + registry"
+    },
+    {
+     "runId": "47028373636",
+     "conclusion": "SUCCESS",
+     "subject": "run (event pull_request) on CP-2 head 8bdd3b2"
+    },
+    {
+     "runId": "47029236875",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on CP-3 head 5d6113a — sameOrigin guards"
+    },
+    {
+     "runId": "47029243526",
+     "conclusion": "SUCCESS",
+     "subject": "run (event pull_request) on CP-3 head 5d6113a"
+    },
+    {
+     "runId": "47030259352",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on CP-5 head 48d39a6 (current branch tip, includes CP-4 content)"
+    },
+    {
+     "runId": "47029528939",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge main gate run (event push) on b63e01c — covers all merged CP-1..CP-3 content"
+    }
+   ],
+   "ciNote": "OWNER MERGE DISCLOSED WITH HEAD DISCREPANCY: the owner merged PR #84 at 2026-12-03T03:41:04Z while the branch head was 5d6113a (CP-1 P2 correction + CP-2 audit record/registry + CP-3 sameOrigin CSRF guards) — merge commit b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d (parents deddaa2 + 5d6113a), post-merge main gate 47029528939 SUCCESS. The checkpoints published AFTER that merge — CP-4 eba9660 (contract/authorization suite), CP-5 48d39a6 (log/doc hygiene), CP-6 c38a819 (closeout records), baseline-audit pin fixup 519c4a1 — were NOT included and remain on this branch; the branch was reconciled with post-merge main by an ORDINARY merge 2c68213 (no force/reset/rebase/deletion) and republished as a follow-up PR that stays OPEN/UNMERGED for owner review (the author session never merges). Every checkpoint SHA (fc0d0a3, 8bdd3b2, 5d6113a, eba9660, 48d39a6, c38a819, 519c4a1) was ls-remote-verified on origin at its publish time; the two concurrency-cancelled runs (CP-1 pair 47027851585/47027885328, CP-4 push 47030120573) and the c38a819 ledger-pin failure (run 47031774317 — fixed by the 519c4a1 pin update, green 47032614586) are disclosed, not hidden. Full-suite timing flakes (OPS-1B B2/B3/B4 + two materials contract tests) proven identical on the pristine baseline deddaa2 (2224 pass/5 fail/1 skip) and the branch (2285 pass/5 fail/1 skip) — pre-existing, zero regressions. Status: CP-1..CP-3 COMPLETE in main via b63e01c; CP-4..CP-6 + fixup PUBLISHED-AWAITING-OWNER-REVIEW in the follow-up PR.",
+   "finalMainSha": "b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d",
+   "syncStatus": "PARTIALLY-MERGED-BRANCH-CARRIES-CP4-CP6",
+   "status": "PUBLISHED-AWAITING-OWNER-REVIEW",
+   "evidence": "docs/API-SURFACE-GOVERNANCE-1.md (audit record + §9 implementation evidence), docs/API-SURFACE-REGISTRY.md + docs/api-surface-registry.json (central inventory), tests/unit/api-surface-contracts.test.ts (61-test contract/authorization/CSRF suite)",
+   "updatedAt": "2026-12-03T03:52:00Z",
+   "mergeCommitSha": "b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d"
   }
  ],
  "branchReconciliation": {
