@@ -41,7 +41,12 @@ export async function POST(req: NextRequest) {
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
     return NextResponse.json({ maskedView: result.view })
   } catch (err) {
-    console.error('[api/ci5/reviewer/report-view POST]', err)
+    // Log only the error kind + message — never the full error object. This
+    // route's failures can embed server-side report payloads in error values;
+    // the conservative pattern (matching the OAuth callback) keeps any such
+    // content out of the logs. API-SURFACE-GOVERNANCE-1 §6.4.
+    const e = err as Error
+    console.error('[api/ci5/reviewer/report-view POST]', e?.name, e?.message)
     return NextResponse.json({ error: 'Could not load the masked view — please try again.' }, { status: 500 })
   }
 }
