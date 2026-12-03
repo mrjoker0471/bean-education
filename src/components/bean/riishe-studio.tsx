@@ -89,6 +89,7 @@ import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Toggle } from '@/components/ui/toggle'
 import { PageRefChips } from '@/components/bean/riishe-bits'
+import { SearchInput } from '@/components/bean/search-input'
 import { cn } from '@/lib/utils'
 import {
   BookOpen,
@@ -107,7 +108,6 @@ import {
   Plus,
   Minus,
   RotateCcw,
-  Search,
   Shuffle,
   Sigma,
   SlidersHorizontal,
@@ -2172,17 +2172,16 @@ function RiisheStudioDialog({
                   <>
                     {/* Search + filters (server-side; the browser never loads the whole history). */}
                     <div className="flex flex-col gap-1.5 sm:flex-row">
-                      <div className="relative flex-1">
-                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                        <Input
-                          value={searchInput}
-                          onChange={e => setSearchInput(e.target.value)}
-                          placeholder="Search topic or material"
-                          aria-label="Search your Studio history"
-                          maxLength={120}
-                          className="h-9 pl-8 text-xs"
-                        />
-                      </div>
+                      <SearchInput
+                        wrapperClassName="relative flex-1"
+                        iconClassName="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                        value={searchInput}
+                        onChange={e => setSearchInput(e.target.value)}
+                        placeholder="Search topic or material"
+                        aria-label="Search your Studio history"
+                        maxLength={120}
+                        className="h-9 pl-8 text-xs"
+                      />
                       <div className="grid grid-cols-2 gap-1.5 sm:flex">
                         <Select value={filters.kind} onValueChange={v => changeFilters({ kind: v as HistoryKindFilter })}>
                           <SelectTrigger aria-label="Filter by activity type" className="h-9 w-full text-xs text-muted-foreground sm:w-36">

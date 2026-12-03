@@ -10,7 +10,7 @@
 // history stays private.
 
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, ClipboardCheck, Search, CheckCircle2, XCircle, ShieldCheck, FileClock } from 'lucide-react'
+import { Loader2, ClipboardCheck, CheckCircle2, XCircle, ShieldCheck, FileClock } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/lib/store'
 import type { AdminTeachApplicationDTO } from '@/lib/types'
@@ -90,10 +91,7 @@ function ReviewPanel() {
       </Button>
 
       <div className="mt-6 rounded-xl border border-border bg-card p-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={e => { setQ(e.target.value); setPage(1) }} placeholder="Search by applicant email, name or teaching name" className="pl-9" aria-label="Search applications" />
-        </div>
+        <SearchInput value={q} onChange={e => { setQ(e.target.value); setPage(1) }} placeholder="Search by applicant email, name or teaching name" className="pl-9" aria-label="Search applications" />
       </div>
 
       <Tabs value={status} onValueChange={v => { setStatus(v as typeof status); setPage(1) }} className="mt-4">

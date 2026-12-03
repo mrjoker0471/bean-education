@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/lib/store'
 import {
@@ -61,7 +62,7 @@ import type {
   PublicOpportunityClientDTO,
 } from '@/lib/types'
 import { toast } from '@/hooks/use-toast'
-import { ArrowLeft, Briefcase, Building2, ChevronLeft, ChevronRight, Loader2, MapPin, Search, ShieldAlert, X } from 'lucide-react'
+import { ArrowLeft, Briefcase, Building2, ChevronLeft, ChevronRight, Loader2, MapPin, ShieldAlert, X } from 'lucide-react'
 
 const TYPE_OPTIONS = [
   { value: 'ALL', label: 'All types' },
@@ -156,10 +157,7 @@ export function OpportunityBrowseView() {
       {/* Filter bar — applies on submit (button or Enter), never per keystroke */}
       <form className="mt-6" onSubmit={e => { e.preventDefault(); applyFilters() }}>
         <div className="grid gap-2 sm:grid-cols-[1fr_180px]">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input aria-label="Search opportunities" className="pl-9" placeholder="Search roles, companies, skills…" value={qDraft} onChange={e => setQDraft(e.target.value)} maxLength={100} />
-          </div>
+          <SearchInput aria-label="Search opportunities" className="pl-9" placeholder="Search roles, companies, skills…" value={qDraft} onChange={e => setQDraft(e.target.value)} maxLength={100} />
           <Select value={typeDraft} onValueChange={setTypeDraft}>
             <SelectTrigger aria-label="Opportunity type"><SelectValue placeholder="All types" /></SelectTrigger>
             <SelectContent className="border-border bg-popover">

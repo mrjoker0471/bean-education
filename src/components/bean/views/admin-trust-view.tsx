@@ -11,7 +11,7 @@
 // affected list. Filing a complaint never applies restrictions automatically.
 
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, FileClock, Flag, GraduationCap, Loader2, Scale, Search, ShieldAlert, Star } from 'lucide-react'
+import { ArrowLeft, FileClock, Flag, GraduationCap, Loader2, Scale, ShieldAlert, Star } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
 import { AdminCiReviewPanel } from '@/components/bean/admin/ci-review-panel'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/lib/store'
@@ -503,16 +504,14 @@ function ComplaintsPanel() {
     <div className="flex flex-col gap-4">
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              value={filters.q}
-              onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
-              placeholder="Search subject, description or complainant"
-              className="pl-9"
-              aria-label="Search complaints"
-            />
-          </div>
+          <SearchInput
+            wrapperClassName="relative flex-1"
+            value={filters.q}
+            onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
+            placeholder="Search subject, description or complainant"
+            className="pl-9"
+            aria-label="Search complaints"
+          />
           <div className="flex flex-wrap items-center gap-2">
             <Select value={filters.status} onValueChange={v => setFilters(f => ({ ...f, status: v }))}>
               <SelectTrigger className="w-[170px]" aria-label="Filter by status"><SelectValue /></SelectTrigger>
@@ -694,10 +693,7 @@ function TeachersPanel() {
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-xl border border-border bg-card p-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by teaching name" className="pl-9" aria-label="Search teachers" />
-        </div>
+        <SearchInput value={q} onChange={e => setQ(e.target.value)} placeholder="Search by teaching name" className="pl-9" aria-label="Search teachers" />
       </div>
 
       {teachers === null && !failed ? (

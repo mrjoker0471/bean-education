@@ -26,6 +26,8 @@ import { Input } from '@/components/ui/input'
  * `absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground`,
  * input padding `pl-9`.
  *
+ * `className` is the INPUT's class (React-idiomatic); the wrapper and icon use
+ * their own explicit props.
  * When `onClear` is provided, the clear button renders the byte-identical
  * in-input ghost-X pattern measured on the catalogue and topics surfaces
  * (variant="ghost", size="icon", absolute right-2, aria-label — default
@@ -40,13 +42,13 @@ const DEFAULT_INPUT_CLASS = 'pl-9'
 const DEFAULT_CLEAR_CLASS = 'absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground'
 const DEFAULT_CLEAR_LABEL = 'Clear search'
 
-export interface SearchInputProps extends React.ComponentProps<'input'> {
+export interface SearchInputProps extends Omit<React.ComponentProps<'input'>, 'className'> {
   /** Replaces the wrapper class entirely (default 'relative'). */
   wrapperClassName?: string
   /** Replaces the icon class entirely (default: standard left-3 muted Search icon). */
   iconClassName?: string
-  /** Replaces the input class entirely (default 'pl-9'). */
-  inputClassName?: string
+  /** The input's class — replaces the default 'pl-9' (React-idiomatic `className`). */
+  className?: string
   /** When provided, renders the shared in-input clear button (ghost X, right-2). */
   onClear?: () => void
   /** Accessible name for the clear button (default 'Clear search'). */
@@ -58,7 +60,7 @@ export interface SearchInputProps extends React.ComponentProps<'input'> {
 export function SearchInput({
   wrapperClassName,
   iconClassName,
-  inputClassName,
+  className,
   onClear,
   clearLabel,
   clearClassName,
@@ -67,7 +69,7 @@ export function SearchInput({
   return (
     <div className={wrapperClassName ?? DEFAULT_WRAPPER_CLASS}>
       <Search className={iconClassName ?? DEFAULT_ICON_CLASS} aria-hidden />
-      <Input className={inputClassName ?? DEFAULT_INPUT_CLASS} {...inputProps} />
+      <Input className={className ?? DEFAULT_INPUT_CLASS} {...inputProps} />
       {onClear ? (
         <Button
           variant="ghost"
