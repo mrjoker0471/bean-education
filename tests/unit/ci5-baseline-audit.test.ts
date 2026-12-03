@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 36 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1)', () => {
-    expect(ledger.milestones.length).toBe(36)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(36)
+  test('ledger has 37 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1)', () => {
+    expect(ledger.milestones.length).toBe(37)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(37)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
@@ -54,6 +54,20 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(sync!.branch).toBe('chore/bean-education-branch-sync-1')
     expect(sync!.baseMainSha).toBe('514c2a07fce5e31703e9f6315be132762d7d5566')
     expect(['IN_PROGRESS', 'PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(sync!.status)
+  })
+
+  test('ops-publication-closeout-1 record exists with the verified post-closeout main and reconciliation evidence', () => {
+    const closeout = ledger.milestones.find((m) => m.id === 'ops-publication-closeout-1')
+    expect(closeout).toBeDefined()
+    expect(closeout!.branch).toBe('docs/ops-publication-closeout-1')
+    expect(closeout!.baseMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
+    expect(closeout!.finalMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
+    expect(['PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(closeout!.status)
+    expect(closeout!.syncStatus).toBe('SYNCHRONIZED')
+    const recon = ledger.branchReconciliation as { targetMainSha?: string; fastForwardSyncedCount?: number; finalGate?: string }
+    expect(recon.targetMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
+    expect(recon.fastForwardSyncedCount).toBe(52)
+    expect(recon.finalGate.toLowerCase()).toContain('hygiene condition met')
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
