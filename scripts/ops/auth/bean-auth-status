@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# bean-auth-status - read-only bean-education auth facility status probe.
+# NEVER prints secret values. Safe to run at the start of every session.
+# Exit codes: 0 facility active (probe verified), 2 facility NOT PRESENT,
+#             3 facility present but broken, 4 network/identity probe failed.
+# Detects both credential models:
+#   Model B (preferred, owner-approved 2026-12-02): GitHub App installation
+#           tokens, minted on demand, 1-hour expiry, bot attribution accepted.
+#   Model A: user token (/run/secrets/github_token or GH_TOKEN env).
+set -u
+say() { printf '%s\n' "$*"; }
+GH_REAL=/home/z/.local/bin/gh-real
+
+app_key_found=""
+for f in \
+  "${BEAN_GITHUB_APP_KEY_FILE:-}" \
+  /run/secrets/github_app_private_key \
+  /home/z/.config/bean-git/github_app_private_key
+do
+  [ -n "$f" ] || continue
+  [ -e "$f" ] && { app_key_found="$f"; break; }
+done
+
+present=0
+model="(none)"
+
+if [ -n "$app_key_found" ]; then
+  say "source : PRESENT $app_key_found [$(stat -c 'mode=%a owner=%U:%G size=%s' "$app_key_found")]"
+  present=1
+  model="B (GitHub App installation - bot attribution accepted by owner, 1h auto-minted tokens)"
+else
+  say "source : absent  /run/secrets/github_app_private_key"
+fi
+
+for f in /run/secrets/github_token /run/secrets/gh_token "$HOME/.config/bean-git/gh-token"; do
+  if [ -e "$f" ]; then
+    say "source : PRESENT $f [$(stat -c 'mode=%a owner=%U:%G size=%s' "$f")]"
+    present=1
+    [ "$model" = "(none)" ] && model="A (user token - attribution mrjoker0471)"
+  else
+    say "source : absent  $f"
+  fi
+done
+
+if [ -n "$app_key_found" ]; then
+  appid_ok=0; { [ -e /run/secrets/github_app_id ] || [ -n "${BEAN_GITHUB_APP_ID:-}" ] || [ -e /home/z/.config/bean-git/github_app_id ]; } && appid_ok=1
+  inst_ok=0; { [ -e /run/secrets/github_app_installation_id ] || [ -n "${BEAN_GITHUB_APP_INSTALLATION_ID:-}" ]; } && inst_ok=1
+  say "app    : private key present; app-id=$([ "$appid_ok" -eq 1 ] && echo present || echo MISSING); installation-id=$([ "$inst_ok" -eq 1 ] && echo present || echo auto-discovered)"
+fi
+if [ -n "${BEAN_GITHUB_TOKEN_FILE:-}" ] && [ -e "${BEAN_GITHUB_TOKEN_FILE}" ]; then
+  say "source : BEAN_GITHUB_TOKEN_FILE=${BEAN_GITHUB_TOKEN_FILE}"
+  present=1
+  [ "$model" = "(none)" ] && model="A (user token - attribution mrjoker0471)"
+elif [ -n "${BEAN_GITHUB_TOKEN_FILE:-}" ]; then
+  say "source : BEAN_GITHUB_TOKEN_FILE=${BEAN_GITHUB_TOKEN_FILE} (NOT readable - ignored)"
+fi
+if [ -n "${GH_TOKEN:-}" ]; then
+  say "env    : GH_TOKEN SET (len ${#GH_TOKEN})"
+  present=1
+  [ "$model" = "(none)" ] && model="A (user token env)"
+else
+  say "env    : GH_TOKEN unset"
+fi
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  say "env    : GITHUB_TOKEN SET (len ${#GITHUB_TOKEN})"
+  present=1
+else
+  say "env    : GITHUB_TOKEN unset"
+fi
+
+if [ "$present" -eq 0 ]; then
+  say "facility: NOT PRESENT - git helper is fail-closed armed; NO GitHub write will be attempted"
+  exit 2
+fi
+
+if [ ! -x "$GH_REAL" ]; then say "ERROR: gh-real binary missing (run: bash /home/sync/bean-toolkit/STAGE.sh)"; exit 3; fi
+
+# ---- Probe identity + repo write permission, token held in memory only ----
+mint_bin=""
+for c in "${BEAN_AUTH_MINT_BIN:-}" /home/z/.local/bin/bean-auth-mint-token; do
+  [ -n "$c" ] || continue
+  command -v "$c" >/dev/null 2>&1 && { mint_bin="$c"; break; }
+done
+[ -n "$mint_bin" ] || mint_bin="$(command -v bean-auth-mint-token 2>/dev/null || true)"
+
+if [ -n "$app_key_found" ]; then
+  if [ -z "$mint_bin" ]; then
+    say "auth probe FAILED: bean-auth-mint-token not staged (run: bash /home/sync/bean-toolkit/STAGE.sh)"
+    exit 3
+  fi
+  verify="$("$mint_bin" --verify 2>&1)"; vrc=$?
+  if [ "$vrc" -ne 0 ]; then
+    say "auth probe FAILED (mint --verify): $verify"
+    say "intervention: App facility present but unusable - fix App ID / private key / installation, or reinstall the BEAN App"
+    exit 3
+  fi
+  say "app    : $verify"
+  token="$("$mint_bin" 2>/dev/null || true)"
+else
+  # Model A: resolve the token in-memory from the facility chain.
+  token=""
+  for f in "${BEAN_GITHUB_TOKEN_FILE:-}" /run/secrets/github_token /run/secrets/gh_token "$HOME/.config/bean-git/gh-token"; do
+    [ -n "$f" ] || continue
+    [ -f "$f" ] && [ -r "$f" ] || continue
+    token="$(tr -d '\r\n' < "$f")"
+    [ -n "$token" ] && break
+    token=""
+  done
+  [ -n "$token" ] || token="${GH_TOKEN:-}"
+  [ -n "$token" ] || token="${GITHUB_TOKEN:-}"
+fi
+
+if [ -z "${token:-}" ]; then
+  say "auth probe FAILED: no token could be resolved for identity probe"
+  exit 3
+fi
+
+login="$(GH_TOKEN="$token" "$GH_REAL" api user --jq .login 2>&1)"; lrc=$?
+if [ "$lrc" -ne 0 ]; then
+  say "auth probe FAILED: $login"
+  exit 4
+fi
+say "identity model: $model"
+say "authenticated as: $login"
+if [ "$model" = "B"* ]; then
+  say "note: bot identity is expected under Model B (owner-approved); commit authorship remains mrjoker0471"
+elif [ "$login" != "mrjoker0471" ]; then
+  say "WARNING: identity is not mrjoker0471 (App installation tokens authenticate as the App/bot; commit authorship can still be mrjoker0471)"
+fi
+push="$(GH_TOKEN="$token" "$GH_REAL" api repos/mrjoker0471/bean-education --jq '.permissions.push' 2>&1)"; prc=$?
+if [ "$prc" -eq 0 ]; then
+  say "repo write (push) permission: $push"
+else
+  say "repo permission probe FAILED: $push"
+fi
+say "facility: ACTIVE - authentication verified; publication chain may proceed from commit b110e14"
+exit 0

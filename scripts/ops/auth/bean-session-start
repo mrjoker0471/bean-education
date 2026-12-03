@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# bean-session-start - standing session startup check (BEAN permanent workflow).
+# 1. Auth availability + identity (fail-closed)   2. Repo resume-point scan
+# 3. Next action. Never prints secret values. Never performs GitHub writes.
+set -u
+echo "=== BEAN session start ==="
+/home/z/.local/bin/bean-auth-status
+rc=$?
+echo "=== resume point ==="
+if [ -d /home/z/bean-work/repo ]; then
+  head="$(git -C /home/z/bean-work/repo rev-parse HEAD 2>/dev/null || echo unknown)"
+  branch="$(git -C /home/z/bean-work/repo branch --show-current 2>/dev/null || echo unknown)"
+  dirty="$(git -C /home/z/bean-work/repo status --porcelain 2>/dev/null | wc -l)"
+  remote_main="$(git -C /home/z/bean-work/repo ls-remote origin refs/heads/main 2>/dev/null | awk '{print $1}')"
+  echo "local:  $branch @ $head (dirty entries: $dirty)"
+  echo "remote: main @ ${remote_main:-unreachable}"
+  echo "publication stack (dependency order):"
+  echo "  b110e14 feat/ops2-b2-s3-remote-readiness   (S3 remote readiness, 7 files)   [CP-1]"
+  echo "  77d3816 feat/ops-publishing-toolkit        (publishing toolkit, 6 files)    [CP-2]"
+  echo "  bc015b3 feat/ops-auth-github-app           (Model B auth + manifest tooling)[CP-3,CP-5]"
+  echo "  ace9f67 docs/ci7-transport-verification-recovery (CI7 doc recovery)         [CP-4]"
+  echo "checkpoints: /home/sync/bean-education-checkpoints (CP-1..CP-5, append-only manifest)"
+else
+  echo "clone missing - restore from durable checkpoints (dependency order):"
+  echo "  git clone /home/sync/bean-education-checkpoints/ops2-s3-impl-b110e14.bundle -b feat/ops2-b2-s3-remote-readiness /home/z/bean-work/repo"
+  echo "  full auth stack alternative: ops-auth-manifest-exchange-bc015b3.bundle (b110e14+77d3816+fb2d317+bc015b3)"
+  echo "  ci7 recovery branch: ci7-transport-verification-ace9f67.bundle (ace9f67, parent 77d3816)"
+fi
+echo "=== next action ==="
+if [ "$rc" -eq 0 ]; then
+  echo "auth ACTIVE: publish pending work in stack order (b110e14 first, then 77d3816, then dependent branches), then continue active milestone."
+elif [ "$rc" -eq 2 ]; then
+  echo "auth ABSENT: no GitHub writes. Platform must inject the Model B secret facility:"
+  echo "  /run/secrets/github_app_private_key + /run/secrets/github_app_id (+ optional github_app_installation_id), owner z:z, mode 0400, every session."
+else
+  echo "auth BROKEN (exit $rc): run bean-auth-status for the intervention message; no GitHub writes until fixed."
+fi
