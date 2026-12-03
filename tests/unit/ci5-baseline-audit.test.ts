@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 37 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1)', () => {
-    expect(ledger.milestones.length).toBe(37)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(37)
+  test('ledger has 38 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1)', () => {
+    expect(ledger.milestones.length).toBe(38)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(38)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
@@ -61,13 +61,27 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(closeout).toBeDefined()
     expect(closeout!.branch).toBe('docs/ops-publication-closeout-1')
     expect(closeout!.baseMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
-    expect(closeout!.finalMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
-    expect(['PUSHED', 'PR_OPEN', 'MERGED', 'COMPLETE']).toContain(closeout!.status)
+    expect(closeout!.finalMainSha).toBe('364dbd88fdb652751c60a05acaa5d4d81ddd4da1')
+    expect(closeout!.mergeCommitSha).toBe('364dbd88fdb652751c60a05acaa5d4d81ddd4da1')
+    expect(closeout!.pr?.state).toBe('MERGED')
+    expect(closeout!.status).toBe('COMPLETE')
     expect(closeout!.syncStatus).toBe('SYNCHRONIZED')
     const recon = ledger.branchReconciliation as { targetMainSha?: string; fastForwardSyncedCount?: number; finalGate?: string }
     expect(recon.targetMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
     expect(recon.fastForwardSyncedCount).toBe(52)
     expect(recon.finalGate.toLowerCase()).toContain('hygiene condition met')
+  })
+
+  test('upload-foundation-1 (PR #82) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit d481086', () => {
+    const uf = ledger.milestones.find((m) => m.id === 'upload-foundation-1')
+    expect(uf).toBeDefined()
+    expect(uf!.branch).toBe('feat/upload-foundation-1')
+    expect(uf!.baseMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
+    expect(uf!.mergeCommitSha).toBe('d4810863aa9a932bb737034226e9d108992694c9')
+    expect(uf!.pr?.state).toBe('MERGED')
+    expect(uf!.status).toBe('COMPLETE')
+    expect(uf!.commits).toContain('7733cac7f2ac1e6462652cdbc3b11be72463226c')
+    expect(uf!.commits).toContain('df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca')
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
