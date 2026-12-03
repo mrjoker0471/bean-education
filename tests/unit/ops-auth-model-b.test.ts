@@ -440,6 +440,11 @@ describe("ops auth status + session probes", () => {
     const r = await spawnAsync("bash", [SESSION], {});
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("BEAN session start");
+    // Hermetic assertions: the script has two environment branches
+    // (local clone present vs. clone-missing/restore guidance) and every
+    // checkpoint reference below is emitted by BOTH branches, so this test
+    // is green in workspaces and in CI runners alike.
+    expect(r.stdout).toContain("=== resume point ===");
     expect(r.stdout).toContain("b110e14");
     expect(r.stdout).toContain("77d3816");
   });
