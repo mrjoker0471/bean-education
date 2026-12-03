@@ -1788,7 +1788,7 @@
    "pushVerifiedAt": "2026-12-03T02:38:01Z",
    "pr": {
     "number": 81,
-    "state": "OPEN",
+    "state": "MERGED",
     "url": "https://github.com/mrjoker0471/bean-education/pull/81"
    },
    "ci": [
@@ -1796,15 +1796,58 @@
      "runId": "47020646294",
      "conclusion": "SUCCESS",
      "subject": "run (event pull_request) for PR #81 on head 6812bb516403d8a7ebd09c77916d97bcba49ed8b — quality job green; verified via the authenticated API while polling to completion"
+    },
+    {
+     "runId": "47022019727",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on main at the PR #81 merge commit 364dbd8 — the post-merge main gate, created 2026-12-03T02:43:40Z; SUCCESS verified to completion; also covers the merged UPLOAD-FOUNDATION-1 content (d481086 is an ancestor of 364dbd8)"
     }
    ],
-   "ciNote": "Closeout evidence record opened as PR #81 (left OPEN and UNMERGED for owner review). Commit b617e64 carried the full evidence (publication history PRs #74-#79, reconciliation, gates); commit 6812bb5 recorded PR #81 and remote SHA verification (ls-remote = local HEAD at push time). CI run 47020646294 (pull_request, head 6812bb5) SUCCESS — verified to completion 2026-12-03. This finalization commit records that run and the final branch tip; by construction it cannot contain its own run id — the branch-final run is disclosed here as the successor run on this commit's head. The PUBLICATION HISTORY recorded by this entry (PRs #74-#79, merges 80ffaf0/5893ce9/82f8ee7/1db64b2/4da3296/1a0a1ae, main-gate runs 47010094108/47012561949/47015357187) is owner-verified — see docs/OPS-PUBLICATION-CLOSEOUT-1.md §1-§2. Failed pre-fix runs (47009684039 on bc015b3, 47010171112 on 82f8ee7) are disclosed there, not hidden: both are the known session-start probe issue fixed by PR #78's hermetic probe; every publication merge commit on main is green.",
-   "finalMainSha": "1a0a1ae89716ab306587b101d124b01c6700525a",
+   "ciNote": "Closeout evidence record opened as PR #81 (left OPEN and UNMERGED for owner review). Commit b617e64 carried the full evidence (publication history PRs #74-#79, reconciliation, gates); commit 6812bb5 recorded PR #81 and remote SHA verification (ls-remote = local HEAD at push time). CI run 47020646294 (pull_request, head 6812bb5) SUCCESS — verified to completion 2026-12-03. This finalization commit records that run and the final branch tip; by construction it cannot contain its own run id — the branch-final run is disclosed here as the successor run on this commit's head. The PUBLICATION HISTORY recorded by this entry (PRs #74-#79, merges 80ffaf0/5893ce9/82f8ee7/1db64b2/4da3296/1a0a1ae, main-gate runs 47010094108/47012561949/47015357187) is owner-verified — see docs/OPS-PUBLICATION-CLOSEOUT-1.md §1-§2. Failed pre-fix runs (47009684039 on bc015b3, 47010171112 on 82f8ee7) are disclosed there, not hidden: both are the known session-start probe issue fixed by PR #78's hermetic probe; every publication merge commit on main is green. | 2026-12-03T02:43Z: the owner MERGED PR #81 (merge commit 364dbd88fdb652751c60a05acaa5d4d81ddd4da1 = live origin/main). Post-merge main gate run 47022019727 SUCCESS. Finalization recorded per the standing pattern. The closeout branch and the merged feature branches were fast-forward-synchronized to 364dbd8 (ordinary non-force FF pushes, ls-remote verified).",
+   "finalMainSha": "364dbd88fdb652751c60a05acaa5d4d81ddd4da1",
    "syncStatus": "SYNCHRONIZED",
    "status": "COMPLETE",
    "evidence": "docs/OPS-PUBLICATION-CLOSEOUT-1.md (publication history table, exact CI run identifiers incl. disclosed failures, census + ancestry proofs + sync counts, B2 reconciliation, four-gate results)",
-   "updatedAt": "2026-12-03T02:38:01Z",
-   "mergeCommitSha": null
+   "updatedAt": "2026-12-03T02:48:15Z",
+   "mergeCommitSha": "364dbd88fdb652751c60a05acaa5d4d81ddd4da1"
+  },
+  {
+   "id": "upload-foundation-1",
+   "title": "UPLOAD-FOUNDATION-1 — shared low-level upload foundation (audit §2.3 P2 follow-up): contract-preserving consolidation of the three upload flows. Compatibility gate completed BEFORE implementation (docs/UPLOAD-FOUNDATION-1-COMPATIBILITY-GATE.md: full contract inventory for materials multipart/XHR-progress, PYQ client-parsed JSON, expert evidence FormData; verdict: primitives-only consolidation — auth wiring, response envelopes/status codes, quota vs rate-limit models, storage naming and the PYQ no-bytes design deliberately NOT merged). Client src/lib/upload/client.ts (buildUploadForm, uploadProgressPercent integer-0-100 lengthComputable-guarded, uploadErrorMessage verbatim error envelope, parseResponseJson, xhrUpload adapter with historical messages verbatim + flow-level success predicate, fetchFormUpload adapter, formatBytes) and pure server src/lib/upload/server.ts (sniffUploadMime magic bytes, contentLengthExceeded pre-buffer guard, sha256Hex, writeRestrictedFile 0600+chmod) with NO db/auth imports (bun mock.module stability). Behavior-identical migrations: api.uploadMaterial (endpoint/field names/strict documentId predicate/progress unchanged), POST /api/materials (historical >=8-byte %PDF- minimum kept verbatim, all status codes/messages byte-identical), applications.ts evidence sniff/hash/write (error copy/statuses/storagePath untouched), expert-apply-view (toasts/verbatim errors unchanged), materials-view (shared formatBytes). 39 new tests (28 foundation incl. verbatim message locks + 11 route-level contract tests for POST /api/materials closing the gate-identified coverage gap: 200/duplicate/400x3/413x2 incl header guard/415x2 incl >=8-byte minimum/429 verbatim quota/metadata persistence). Full regression 2227 pass / 0 fail; lint + tsc clean; local build attempt honestly disclosed as sandbox-OOM (exit 137, 4 GB) with the authoritative CI build gate green on the PR head. NO API contract change, NO schema/migration, NO validation weakening, NO auth change, NO UI redesign, NO new dependencies.",
+   "branch": "feat/upload-foundation-1",
+   "baseMainSha": "1a0a1ae89716ab306587b101d124b01c6700525a",
+   "commits": [
+    "7733cac7f2ac1e6462652cdbc3b11be72463226c",
+    "24dbffa3d4dea5bfd689a2d68ac340edfe17dbd9",
+    "7c330fe2501f70e7daff55cc080c38e579071e07",
+    "df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca"
+   ],
+   "remoteFeatureSha": "df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca",
+   "pushVerifiedAt": "2026-12-03T02:35:00Z",
+   "pr": {
+    "number": 82,
+    "state": "MERGED",
+    "url": "https://github.com/mrjoker0471/bean-education/pull/82"
+   },
+   "ci": [
+    {
+     "runId": "47021555528",
+     "conclusion": "SUCCESS",
+     "subject": "run (event pull_request) for PR #82 on head df1882cf — quality job green INCLUDING the Production build step (proves the build that the local 4 GB sandbox could not run); verified via the authenticated API while polling to completion"
+    },
+    {
+     "runId": "47022019727",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on main at 364dbd8 (descendant of the PR #82 merge commit d481086) — post-merge main gate SUCCESS"
+    }
+   ],
+   "ciNote": "Publication lifecycle verified end-to-end. Push 2026-12-03: ordinary (non-force) push created the remote branch from post-closeout main 1a0a1ae (cherry-picked checkpoints from the locally-developed base 4da3296 — trees byte-identical apart from the CI7 doc added by the new base; cherry-pick of UNPUBLISHED local commits only); git ls-remote independently verified tip df1882c == local HEAD. PR #82 opened targeting main. CI run 47021555528 (pull_request, head df1882cf) SUCCESS incl. Production build. The owner MERGED PR #82 at 2026-12-03T02:43:25Z (merge commit d4810863aa9a932bb737034226e9d108992694c9) — the author session did not merge. The push-run triggered by the merge (47021993094) was CANCELLED by the workflow concurrency group 12 seconds later when PR #81 merged; it is disclosed here rather than hidden — the authoritative post-merge verification is run 47022019727 on 364dbd8, a descendant of d481086 covering all merged content, SUCCESS. Commits 7733cac/24dbffa/7c330fe/df1882c proven ancestors of live main. Status COMPLETE.",
+   "finalMainSha": "364dbd88fdb652751c60a05acaa5d4d81ddd4da1",
+   "syncStatus": "SYNCHRONIZED",
+   "status": "COMPLETE",
+   "evidence": "docs/UPLOAD-FOUNDATION-1-COMPATIBILITY-GATE.md (compatibility-gate inventory, design decision, non-consolidated list, verification table)",
+   "updatedAt": "2026-12-03T02:48:15Z",
+   "mergeCommitSha": "d4810863aa9a932bb737034226e9d108992694c9"
   }
  ],
  "branchReconciliation": {
