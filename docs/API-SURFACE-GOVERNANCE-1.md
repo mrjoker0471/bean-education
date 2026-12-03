@@ -1,8 +1,9 @@
 # API-SURFACE-GOVERNANCE-1 — Full P1 API Route Audit and Governance Record
 
-Status: AUDIT COMPLETE (evidence gathered before any code change; implementation is
-restricted to the safe scope in §7).
-Branch: `feat/api-surface-governance-1` (PR #84 — OPEN/UNMERGED for owner review).
+Status: COMPLETE (audit evidence gathered before any code change; safe implementation shipped
+as CP-1..CP-6; both PRs merged; milestone gate PASS — final closeout in §10).
+Branch: `feat/api-surface-governance-1` (PR #84 MERGED at `b63e01c` 2026-12-03T03:41:04Z;
+follow-up PR #85 MERGED at `54b8aa5` = live main, 2026-12-03T04:20:12Z).
 Baseline: `main` @ `deddaa237c7a4dc0a2547d49bf6faba00ebb3143` (post #83 ledger finalization).
 Source mandate: `docs/PRODUCT-CONSOLIDATION-AUDIT.md` §2.3 row P1.
 
@@ -227,7 +228,8 @@ schema/migration; no new dependency; no UI behavior change.
 
 All changes were published on `feat/api-surface-governance-1` following the permanent
 checkpoint cycle (IMPLEMENT → TEST → COMMIT → PUSH → VERIFY REMOTE SHA → UPDATE PR →
-VERIFY CI → DURABLE CHECKPOINT). PR #84 remains OPEN/UNMERGED for owner review.
+VERIFY CI → DURABLE CHECKPOINT). (Historical publication-time statement: PR #84 was OPEN/UNMERGED
+for owner review at publication time; the completed merge sequence is recorded in §10.)
 
 | Checkpoint | Commit | Scope | CI (push + pull_request) |
 |---|---|---|---|
@@ -269,9 +271,9 @@ is the CI pipeline, green on every published head above.
 checkpoints published AFTER that merge — CP-4 (`eba9660`), CP-5 (`48d39a6`), CP-6 (`c38a819`)
 and the baseline-audit pin fixup (`519c4a1`) — were NOT included; they remain on
 `feat/api-surface-governance-1`, which was reconciled with post-merge main by an ORDINARY merge
-`2c68213` (no force/reset/rebase/deletion) and republished as a follow-up PR that stays
-OPEN/UNMERGED for owner review. Every claim below about CP-4..CP-6 applies to that follow-up PR
-until the owner merges it.
+`2c68213` (no force/reset/rebase/deletion) and republished as a follow-up PR that was OPEN/UNMERGED
+for owner review at publication time. Every claim above about CP-4..CP-6 applies to that follow-up
+PR; the owner subsequently merged it (PR #85, 2026-12-03T04:20:12Z — final closeout in §10).
 
 **Follow-up fixup (ledger-pinning baseline test):** the closeout's ledger append tripped the
 `ci5-baseline-audit` pinning test (ledger pinned at exactly 38 entries). The fixup commit raises
@@ -284,3 +286,54 @@ in the ledger ciNote — the established per-milestone maintenance pattern for t
 routes (§6.2), agentKind strict validation (§6.3), no-reviewer-profile status-code
 convention (§6.7), audit-export bounding (§6.2). Any of these would change
 client-visible behavior and requires separate owner approval.
+
+## 10. Final closeout (2026-12-03) — status COMPLETE
+
+**Merge sequence (both merges by the owner, verified via the authenticated GitHub API):**
+
+| PR | Merged at | Head | Merge commit | Scope |
+|---|---|---|---|---|
+| #84 | 2026-12-03T03:41:04Z | `5d6113a` | `b63e01c` (parents `deddaa2` + `5d6113a`) | CP-1 (P2 record correction) + CP-2 (audit record + registry) + CP-3 (sameOrigin CSRF guards) |
+| #85 | 2026-12-03T04:20:12Z | `23782d0` | `54b8aa5` (parents `b63e01c` + `23782d0`) = live main | CP-4 (61-test contract/authorization suite) + CP-5 (log/doc hygiene) + CP-6 (closeout records) + ledger-pin fixup `519c4a1` + reconciliation merge `2c68213` + reconciliation records `23782d0` |
+
+Historical fact preserved (not erased): **PR #84 did not contain CP-4..CP-6** — the owner merged
+it while those checkpoints were still unpublished; that content entered main exclusively via
+PR #85. The pre-closeout `finalMainSha` `b63e01c` remains the immutable historical record of the
+#84 integration and stays an ancestor of live main.
+
+**CI evidence (each verified via the authenticated API: `status=completed`, `conclusion=success`,
+exact `head_sha` match):**
+
+- PR-head CI #804: run `47033589662` SUCCESS on final PR #85 head `23782d0` (event `pull_request`).
+- Post-merge main CI #805: run `47034483496` SUCCESS on final main `54b8aa5` (event `push`).
+
+**Ancestry proofs:** every recorded commit — `fc0d0a3`, `8bdd3b2`, `5d6113a`, `eba9660`,
+`48d39a6`, `c38a819`, `519c4a1`, `2c68213`, `23782d0` — AND both merge commits (`b63e01c`,
+`54b8aa5`) were proven ancestors of live main `54b8aa5` via `git merge-base --is-ancestor`
+(11-commit span `deddaa2..54b8aa5` fully accounted).
+
+**Fresh branch reconciliation (owner directive: regenerate the census from fresh refs):** the
+former 56/56 synchronization result targeted the previous main `deddaa2`. Fresh census
+2026-12-03 ~04:30Z: 58 remote heads = `main` + 57 feature branches; 56 branches stale at
+`deddaa2` (0 ahead / 11 behind) + this milestone's branch at `23782d0` (0 ahead / 1 behind).
+Every branch tip was proven an ancestor of main BEFORE any push (57/57, zero unique work —
+nothing overwritten). All 57 branches were fast-forward-synchronized to `54b8aa5` by ordinary
+non-force pushes, and every changed remote SHA was independently re-verified by a fresh
+`git ls-remote` (57/57 at `54b8aa5`, zero mismatches). Branch-health gate: "57 feature branches:
+57 in sync, 0 ahead-only, 0 fast-forward candidates, 0 divergent, 0 unprovable — no branch
+behind origin/main. Hygiene condition met."
+
+**Gates:** the API-SURFACE-GOVERNANCE-1 milestone gate and the four existing repository gates
+(`branch-sync-1`, `academic-catalog-1`, `product-consolidation-1`, `db-foundation-1-g0-phase1`)
+were re-run on the closeout records — PASS (exact outputs in the ledger ciNote and the
+closeout checkpoint record; no gate result was invented).
+
+**Ledger state:** `docs/milestone-ledger.json` entry `api-surface-governance-1` — status
+`COMPLETE`, `syncStatus` `SYNCHRONIZED`, `pr` → #85 MERGED with a `prHistory` array preserving
+BOTH merges (#84 `b63e01c` CP-1..CP-3, #85 `54b8aa5` CP-4..CP-6), `mergeCommitSha`/`finalMainSha`
+= `54b8aa5`, commits array = 8 feature commits (the two merge commits live in `prHistory` per the
+schema), CI array = 8 runs (6 historical + #804 + #805). This finalization records commit is
+published on `docs/api-surface-governance-1-closeout` (recorded textually — a commit cannot
+contain its own SHA; established maintenance pattern).
+
+Milestone `api-surface-governance-1` is COMPLETE.
