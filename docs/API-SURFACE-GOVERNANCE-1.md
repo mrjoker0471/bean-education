@@ -263,6 +263,13 @@ introduced by this milestone.
 (exit 137, disclosed in the upload-foundation-1 ledger); the authoritative build gate
 is the CI pipeline, green on every published head above.
 
+**Follow-up fixup (ledger-pinning baseline test):** the closeout's ledger append tripped the
+`ci5-baseline-audit` pinning test (ledger pinned at exactly 38 entries). The fixup commit raises
+the pinned count to 39, adds the `api-surface-governance-1` baseline assertions (PUBLISHED-AWAITING-
+OWNER-REVIEW, PR #84 OPEN, never author-merged) and appends the closeout commit to the ledger's
+commits array. No commit can contain its own SHA, so the fixup commit itself is recorded textually
+in the ledger ciNote — the established per-milestone maintenance pattern for that test.
+
 **Owner decisions recorded (not implemented here):** rate limits on cost-amplifier
 routes (§6.2), agentKind strict validation (§6.3), no-reviewer-profile status-code
 convention (§6.7), audit-export bounding (§6.2). Any of these would change

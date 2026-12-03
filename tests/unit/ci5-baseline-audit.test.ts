@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 38 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1)', () => {
-    expect(ledger.milestones.length).toBe(38)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(38)
+  test('ledger has 39 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1)', () => {
+    expect(ledger.milestones.length).toBe(39)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(39)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
@@ -82,6 +82,19 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(uf!.status).toBe('COMPLETE')
     expect(uf!.commits).toContain('7733cac7f2ac1e6462652cdbc3b11be72463226c')
     expect(uf!.commits).toContain('df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca')
+  })
+
+  test('api-surface-governance-1 record exists as PUBLISHED-AWAITING-OWNER-REVIEW (PR #84 open, never author-merged)', () => {
+    const gov = ledger.milestones.find((m) => m.id === 'api-surface-governance-1')
+    expect(gov).toBeDefined()
+    expect(gov!.branch).toBe('feat/api-surface-governance-1')
+    expect(gov!.baseMainSha).toBe('deddaa237c7a4dc0a2547d49bf6faba00ebb3143')
+    expect(gov!.pr?.number).toBe(84)
+    expect(gov!.pr?.state).toBe('OPEN')
+    expect(gov!.status).toBe('PUBLISHED-AWAITING-OWNER-REVIEW')
+    expect(gov!.mergeCommitSha).toBe('')
+    expect(gov!.commits).toContain('fc0d0a33d195c44db321413e58f8431e855d1d5a')
+    expect(gov!.commits).toContain('c38a819f3d69295721acfac243af8838cac35ad1')
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {

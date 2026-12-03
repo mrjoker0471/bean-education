@@ -1859,7 +1859,8 @@
     "8bdd3b2b4ad1bc505f2e80385d1d3094ffedc139",
     "5d6113a3b6e64d2fdc6d1d3582b759721da846bc",
     "eba96602206508fe2767edf3cf21a97981157c8a",
-    "48d39a60e2dc7e9dffe0637347f2aca605c29c73"
+    "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
+    "c38a819f3d69295721acfac243af8838cac35ad1"
    ],
    "remoteFeatureSha": "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
    "pushVerifiedAt": "2026-12-03T03:48:30Z",
@@ -1895,7 +1896,7 @@
      "subject": "run (event push) on CP-5 head 48d39a6 (current branch tip, includes CP-4 content)"
     }
    ],
-   "ciNote": "Publication lifecycle verified per checkpoint. Every completed checkpoint was pushed as an ordinary (non-force) push and its remote tip verified with git ls-remote (fc0d0a3, 8bdd3b2, 5d6113a, eba9660, 48d39a6 all independently verified on origin). CI concurrency cancellations disclosed, not hidden: the CP-1 head runs (47027851585 push + 47027885328 pull_request) were cancelled when CP-2 landed seconds later — the CP-1 content is included in the green CP-2 head; the CP-4 push run (47030120573) was cancelled when CP-5 landed — the CP-4 content is included in the green CP-5 head. The PR #84 head-run on the final tip verifies the complete stack. PR #84 is OPEN/UNMERGED for owner review — the author session did not and will not merge it; merge, any route retirement, or any owner-decision item (rate limits, agentKind validation, status-code conventions, audit-export bounding) requires separate owner approval. Full-suite timing flakes (OPS-1B worker bootstrap B2/B3/B4 + two POST /api/materials contract tests) fail under concurrent load on BOTH the pristine baseline deddaa2 (2224 pass / 5 fail / 1 skip) and this branch (2285 pass / 5 fail / 1 skip) with IDENTICAL failure sets; each passes in isolated file runs (ops1-worker-bootstrap 4/4) — pre-existing, zero regressions introduced. Status PUBLISHED-AWAITING-OWNER-REVIEW.",
+   "ciNote": "Publication lifecycle verified per checkpoint. Every completed checkpoint was pushed as an ordinary (non-force) push and its remote tip verified with git ls-remote (fc0d0a3, 8bdd3b2, 5d6113a, eba9660, 48d39a6 all independently verified on origin). CI concurrency cancellations disclosed, not hidden: the CP-1 head runs (47027851585 push + 47027885328 pull_request) were cancelled when CP-2 landed seconds later — the CP-1 content is included in the green CP-2 head; the CP-4 push run (47030120573) was cancelled when CP-5 landed — the CP-4 content is included in the green CP-5 head. The PR #84 head-run on the final tip verifies the complete stack. PR #84 is OPEN/UNMERGED for owner review — the author session did not and will not merge it; merge, any route retirement, or any owner-decision item (rate limits, agentKind validation, status-code conventions, audit-export bounding) requires separate owner approval. Full-suite timing flakes (OPS-1B worker bootstrap B2/B3/B4 + two POST /api/materials contract tests) fail under concurrent load on BOTH the pristine baseline deddaa2 (2224 pass / 5 fail / 1 skip) and this branch (2285 pass / 5 fail / 1 skip) with IDENTICAL failure sets; each passes in isolated file runs (ops1-worker-bootstrap 4/4) — pre-existing, zero regressions introduced. The ledger-count pinning test (ci5-baseline-audit) was updated in the immediately-following fixup commit — no commit can contain its own SHA, so that fixup commit is recorded here textually: it raises the pinned ledger count 38->39, adds the api-surface-governance-1 baseline assertions, and appends c38a819 to this commits array. Status PUBLISHED-AWAITING-OWNER-REVIEW.",
    "finalMainSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143",
    "syncStatus": "PR-OPEN-STRICTLY-AHEAD-OF-BASE",
    "status": "PUBLISHED-AWAITING-OWNER-REVIEW",
