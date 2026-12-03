@@ -14,13 +14,17 @@ if [ -d /home/z/bean-work/repo ]; then
   remote_main="$(git -C /home/z/bean-work/repo ls-remote origin refs/heads/main 2>/dev/null | awk '{print $1}')"
   echo "local:  $branch @ $head (dirty entries: $dirty)"
   echo "remote: main @ ${remote_main:-unreachable}"
-  echo "publication stack (all unpublished, all preserved):"
-  echo "  b110e14 feat/ops2-b2-s3-remote-readiness   (S3 remote readiness, 7 files)  [CP-1]"
-  echo "  77d3816 feat/ops-publishing-toolkit        (publishing toolkit, 6 files)   [CP-2]"
-  echo "checkpoints: /home/sync/bean-education-checkpoints (CP-1..CP-4, append-only manifest)"
+  echo "publication stack (dependency order):"
+  echo "  b110e14 feat/ops2-b2-s3-remote-readiness   (S3 remote readiness, 7 files)   [CP-1]"
+  echo "  77d3816 feat/ops-publishing-toolkit        (publishing toolkit, 6 files)    [CP-2]"
+  echo "  bc015b3 feat/ops-auth-github-app           (Model B auth + manifest tooling)[CP-3,CP-5]"
+  echo "  ace9f67 docs/ci7-transport-verification-recovery (CI7 doc recovery)         [CP-4]"
+  echo "checkpoints: /home/sync/bean-education-checkpoints (CP-1..CP-5, append-only manifest)"
 else
-  echo "clone missing - restore from checkpoints:"
-  echo "  git clone /home/sync/bean-education-checkpoints/ops-publishing-toolkit-committed-77d3816.bundle -b feat/ops-publishing-toolkit /home/z/bean-work/repo"
+  echo "clone missing - restore from durable checkpoints (dependency order):"
+  echo "  git clone /home/sync/bean-education-checkpoints/ops2-s3-impl-b110e14.bundle -b feat/ops2-b2-s3-remote-readiness /home/z/bean-work/repo"
+  echo "  full auth stack alternative: ops-auth-manifest-exchange-bc015b3.bundle (b110e14+77d3816+fb2d317+bc015b3)"
+  echo "  ci7 recovery branch: ci7-transport-verification-ace9f67.bundle (ace9f67, parent 77d3816)"
 fi
 echo "=== next action ==="
 if [ "$rc" -eq 0 ]; then
