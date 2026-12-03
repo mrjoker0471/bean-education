@@ -84,17 +84,19 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(uf!.commits).toContain('df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca')
   })
 
-  test('api-surface-governance-1 record exists as PUBLISHED-AWAITING-OWNER-REVIEW (PR #84 open, never author-merged)', () => {
+  test('api-surface-governance-1: owner merged PR #84 at head 5d6113a (CP-1..CP-3 in main via b63e01c); CP-4..CP-6 + fixup remain PUBLISHED-AWAITING-OWNER-REVIEW', () => {
     const gov = ledger.milestones.find((m) => m.id === 'api-surface-governance-1')
     expect(gov).toBeDefined()
     expect(gov!.branch).toBe('feat/api-surface-governance-1')
     expect(gov!.baseMainSha).toBe('deddaa237c7a4dc0a2547d49bf6faba00ebb3143')
     expect(gov!.pr?.number).toBe(84)
-    expect(gov!.pr?.state).toBe('OPEN')
+    expect(gov!.pr?.state).toBe('MERGED')
+    expect(gov!.mergeCommitSha).toBe('b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d')
     expect(gov!.status).toBe('PUBLISHED-AWAITING-OWNER-REVIEW')
-    expect(gov!.mergeCommitSha).toBe('')
     expect(gov!.commits).toContain('fc0d0a33d195c44db321413e58f8431e855d1d5a')
+    expect(gov!.commits).toContain('5d6113a3b6e64d2fdc6d1d3582b759721da846bc')
     expect(gov!.commits).toContain('c38a819f3d69295721acfac243af8838cac35ad1')
+    expect(gov!.commits).toContain('519c4a1dbaf47f7bdb296b6ea25aff96812b203d')
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {

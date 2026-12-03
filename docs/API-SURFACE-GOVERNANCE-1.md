@@ -263,6 +263,16 @@ introduced by this milestone.
 (exit 137, disclosed in the upload-foundation-1 ledger); the authoritative build gate
 is the CI pipeline, green on every published head above.
 
+**Owner merge disclosed with head discrepancy:** the owner merged PR #84 at
+2026-12-03T03:41:04Z while the branch head was `5d6113a` (CP-1 + CP-2 + CP-3) — merge commit
+`b63e01c` (parents `deddaa2` + `5d6113a`), post-merge main gate run 47029528939 SUCCESS. The
+checkpoints published AFTER that merge — CP-4 (`eba9660`), CP-5 (`48d39a6`), CP-6 (`c38a819`)
+and the baseline-audit pin fixup (`519c4a1`) — were NOT included; they remain on
+`feat/api-surface-governance-1`, which was reconciled with post-merge main by an ORDINARY merge
+`2c68213` (no force/reset/rebase/deletion) and republished as a follow-up PR that stays
+OPEN/UNMERGED for owner review. Every claim below about CP-4..CP-6 applies to that follow-up PR
+until the owner merges it.
+
 **Follow-up fixup (ledger-pinning baseline test):** the closeout's ledger append tripped the
 `ci5-baseline-audit` pinning test (ledger pinned at exactly 38 entries). The fixup commit raises
 the pinned count to 39, adds the `api-surface-governance-1` baseline assertions (PUBLISHED-AWAITING-

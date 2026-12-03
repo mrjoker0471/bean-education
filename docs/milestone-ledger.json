@@ -1860,13 +1860,14 @@
     "5d6113a3b6e64d2fdc6d1d3582b759721da846bc",
     "eba96602206508fe2767edf3cf21a97981157c8a",
     "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
-    "c38a819f3d69295721acfac243af8838cac35ad1"
+    "c38a819f3d69295721acfac243af8838cac35ad1",
+    "519c4a1dbaf47f7bdb296b6ea25aff96812b203d"
    ],
    "remoteFeatureSha": "48d39a60e2dc7e9dffe0637347f2aca605c29c73",
    "pushVerifiedAt": "2026-12-03T03:48:30Z",
    "pr": {
     "number": 84,
-    "state": "OPEN",
+    "state": "MERGED",
     "url": "https://github.com/mrjoker0471/bean-education/pull/84"
    },
    "ci": [
@@ -1894,15 +1895,20 @@
      "runId": "47030259352",
      "conclusion": "SUCCESS",
      "subject": "run (event push) on CP-5 head 48d39a6 (current branch tip, includes CP-4 content)"
+    },
+    {
+     "runId": "47029528939",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge main gate run (event push) on b63e01c — covers all merged CP-1..CP-3 content"
     }
    ],
-   "ciNote": "Publication lifecycle verified per checkpoint. Every completed checkpoint was pushed as an ordinary (non-force) push and its remote tip verified with git ls-remote (fc0d0a3, 8bdd3b2, 5d6113a, eba9660, 48d39a6 all independently verified on origin). CI concurrency cancellations disclosed, not hidden: the CP-1 head runs (47027851585 push + 47027885328 pull_request) were cancelled when CP-2 landed seconds later — the CP-1 content is included in the green CP-2 head; the CP-4 push run (47030120573) was cancelled when CP-5 landed — the CP-4 content is included in the green CP-5 head. The PR #84 head-run on the final tip verifies the complete stack. PR #84 is OPEN/UNMERGED for owner review — the author session did not and will not merge it; merge, any route retirement, or any owner-decision item (rate limits, agentKind validation, status-code conventions, audit-export bounding) requires separate owner approval. Full-suite timing flakes (OPS-1B worker bootstrap B2/B3/B4 + two POST /api/materials contract tests) fail under concurrent load on BOTH the pristine baseline deddaa2 (2224 pass / 5 fail / 1 skip) and this branch (2285 pass / 5 fail / 1 skip) with IDENTICAL failure sets; each passes in isolated file runs (ops1-worker-bootstrap 4/4) — pre-existing, zero regressions introduced. The ledger-count pinning test (ci5-baseline-audit) was updated in the immediately-following fixup commit — no commit can contain its own SHA, so that fixup commit is recorded here textually: it raises the pinned ledger count 38->39, adds the api-surface-governance-1 baseline assertions, and appends c38a819 to this commits array. Status PUBLISHED-AWAITING-OWNER-REVIEW.",
-   "finalMainSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143",
-   "syncStatus": "PR-OPEN-STRICTLY-AHEAD-OF-BASE",
+   "ciNote": "OWNER MERGE DISCLOSED WITH HEAD DISCREPANCY: the owner merged PR #84 at 2026-12-03T03:41:04Z while the branch head was 5d6113a (CP-1 P2 correction + CP-2 audit record/registry + CP-3 sameOrigin CSRF guards) — merge commit b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d (parents deddaa2 + 5d6113a), post-merge main gate 47029528939 SUCCESS. The checkpoints published AFTER that merge — CP-4 eba9660 (contract/authorization suite), CP-5 48d39a6 (log/doc hygiene), CP-6 c38a819 (closeout records), baseline-audit pin fixup 519c4a1 — were NOT included and remain on this branch; the branch was reconciled with post-merge main by an ORDINARY merge 2c68213 (no force/reset/rebase/deletion) and republished as a follow-up PR that stays OPEN/UNMERGED for owner review (the author session never merges). Every checkpoint SHA (fc0d0a3, 8bdd3b2, 5d6113a, eba9660, 48d39a6, c38a819, 519c4a1) was ls-remote-verified on origin at its publish time; the two concurrency-cancelled runs (CP-1 pair 47027851585/47027885328, CP-4 push 47030120573) and the c38a819 ledger-pin failure (run 47031774317 — fixed by the 519c4a1 pin update, green 47032614586) are disclosed, not hidden. Full-suite timing flakes (OPS-1B B2/B3/B4 + two materials contract tests) proven identical on the pristine baseline deddaa2 (2224 pass/5 fail/1 skip) and the branch (2285 pass/5 fail/1 skip) — pre-existing, zero regressions. Status: CP-1..CP-3 COMPLETE in main via b63e01c; CP-4..CP-6 + fixup PUBLISHED-AWAITING-OWNER-REVIEW in the follow-up PR.",
+   "finalMainSha": "b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d",
+   "syncStatus": "PARTIALLY-MERGED-BRANCH-CARRIES-CP4-CP6",
    "status": "PUBLISHED-AWAITING-OWNER-REVIEW",
    "evidence": "docs/API-SURFACE-GOVERNANCE-1.md (audit record + §9 implementation evidence), docs/API-SURFACE-REGISTRY.md + docs/api-surface-registry.json (central inventory), tests/unit/api-surface-contracts.test.ts (61-test contract/authorization/CSRF suite)",
    "updatedAt": "2026-12-03T03:52:00Z",
-   "mergeCommitSha": ""
+   "mergeCommitSha": "b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d"
   }
  ],
  "branchReconciliation": {
