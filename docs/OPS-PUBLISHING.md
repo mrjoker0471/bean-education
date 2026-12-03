@@ -34,11 +34,13 @@ immediately — no backlog accumulation, no batch dumps at milestone end.
   writable mounts, repositories, bundles, or logs.
 - Durable checkpoints: git bundle + `git bundle verify` + SHA-256 + append-only
   manifest entry (`checkpoint.sh`). Previous checkpoints are never deleted.
-- Attribution: commits are authored as `mrjoker0471`. The PR-action identity
-  model (A user token / B GitHub App installation / C user-authorized OAuth App)
-  requires the owner's one-time approval — see
-  `/home/sync/bean-toolkit/AUTH-ARCHITECTURE.md` for the decision matrix and
-  expiry/revocation trade-offs.
+- Attribution (owner-approved 2026-12-02, Model B): commits remain authored as
+  `mrjoker0471`; PR creation and automated GitHub actions display the BEAN
+  GitHub App identity (bot) — accepted by the owner in exchange for one-time
+  App setup and automatic 1-hour installation-token refresh. Routine GitHub
+  logins are never requested; intervention is asked only when authorization is
+  revoked, the App is uninstalled, permissions change, or the secret facility
+  is lost. See `scripts/ops/auth/AUTH-ARCHITECTURE.md`.
 - Repository gates (`branch-sync-1`, `academic-catalog-1`,
   `product-consolidation-1`, `db-foundation-1-g0-phase1`) run after
   synchronization and their actual command results are recorded as evidence.
