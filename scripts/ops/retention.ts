@@ -14,6 +14,9 @@
 //      never invokes this command; restore is fully independent.
 //   4. `restic check` runs after retention; a failed check fails the command.
 //
+// S3-compatible --repo locations additionally require --credentials-file
+// (strict AWS credentials file; only approved variables reach restic).
+//
 // Exit codes: 0 success · 1 refused or failed · 2 usage error.
 
 import { readFile } from 'node:fs/promises'
@@ -41,6 +44,7 @@ interface RetentionArgs {
   repo?: string
   passwordFile?: string
   passwordCommand?: string
+  credentialsFile?: string
 }
 
 function parseArgs(argv: string[]): RetentionArgs | { usageError: string } {
@@ -56,6 +60,7 @@ function parseArgs(argv: string[]): RetentionArgs | { usageError: string } {
       case '--repo': args.repo = next(); break
       case '--password-file': args.passwordFile = next(); break
       case '--password-command': args.passwordCommand = next(); break
+      case '--credentials-file': args.credentialsFile = next(); break
       case '--help': case '-h': return { usageError: 'help requested' }
       default: return { usageError: `unknown flag "${a}"` }
     }
@@ -78,6 +83,7 @@ function usage(): string {
     'Without BEAN_BACKUP_RETENTION_APPROVED=true this command refuses to run.',
     '',
     'Exit codes: 0 success · 1 refused or failed · 2 usage error.',
+    'S3-compatible repositories: pass --credentials-file (chmod 600) or set BEAN_BACKUP_AWS_CREDENTIALS_FILE.',
   ].join('\n')
 }
 
@@ -125,6 +131,7 @@ async function main(): Promise<number> {
     repository,
     passwordFile: args.passwordFile ?? process.env.RESTIC_PASSWORD_FILE,
     passwordCommand: args.passwordCommand ?? process.env.RESTIC_PASSWORD_COMMAND,
+    credentialsFile: args.credentialsFile ?? process.env.BEAN_BACKUP_AWS_CREDENTIALS_FILE,
   }
 
   const binary = await resolveResticBinary({ resticBin: args.resticBin })

@@ -13,6 +13,8 @@
 //
 // No real user data, no live database, no cloud credentials. The only restic
 // repository touched is the drill's own throwaway (or the --repo one you name).
+// S3-compatible --repo locations additionally require --credentials-file
+// (strict AWS credentials file; only approved variables reach restic).
 
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -30,6 +32,7 @@ interface DrillArgs {
   skipMigrateStatus: boolean
   passwordFile?: string
   passwordCommand?: string
+  credentialsFile?: string
 }
 
 function parseArgs(argv: string[]): DrillArgs | { usageError: string } {
@@ -54,6 +57,7 @@ function parseArgs(argv: string[]): DrillArgs | { usageError: string } {
       case '--skip-migrate-status': args.skipMigrateStatus = true; break
       case '--password-file': args.passwordFile = next(); break
       case '--password-command': args.passwordCommand = next(); break
+      case '--credentials-file': args.credentialsFile = next(); break
       case '--help': case '-h': return { usageError: 'help requested' }
       default: return { usageError: `unknown flag "${a}"` }
     }
@@ -80,6 +84,7 @@ function usage(): string {
     '  --restic-bin <p>        restic binary override (default: RESTIC_BIN or PATH)',
     '  --skip-migrate-status   skip the prisma migrate status CLI gate (unit tests use this)',
     '  --password-file / --password-command   password source (default: drill generates its own temp password)',
+    '  --credentials-file <p>  AWS credentials file for S3-compatible repositories (chmod 600; env: BEAN_BACKUP_AWS_CREDENTIALS_FILE)',
     '',
     'Exit codes: 0 drill passed (or fault correctly detected) · 1 failure or UNDETECTED fault · 2 usage error.',
     'Documentation: docs/OPS-2-BACKUP-RESTORE.md',
@@ -122,6 +127,7 @@ async function main(): Promise<number> {
       repository: repository ?? path.join(drillTempRoot ?? '', 'restic-repo'),
       passwordFile,
       passwordCommand,
+      credentialsFile: args.credentialsFile ?? process.env.BEAN_BACKUP_AWS_CREDENTIALS_FILE,
     },
     binary,
   )

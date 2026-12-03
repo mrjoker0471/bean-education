@@ -246,6 +246,7 @@ Rationale, each point measured:
 | Repository init | `ops:backup:init-repo` | Explicit one-time init; repository from `--repo` or `BEAN_BACKUP_REPOSITORY`; bare `RESTIC_PASSWORD` refused (must be `RESTIC_PASSWORD_FILE` 0600 outside source tree, or `RESTIC_PASSWORD_COMMAND`). |
 | Restore verification | `scripts/ops/restore-drill.ts` (`ops:restore-drill`) | Restores, verifies DB integrity **and references**, runs a portability probe of real application logic against the restored copy. |
 | Retention | `scripts/ops/retention.ts` (`ops:retention`) | **Explicitly owner-approval gated.** |
+| S3-compatible remote backend readiness | `scripts/ops/lib/restic.ts` (strict `s3:https://<endpoint>/<bucket>/<prefix>` parsing, AWS credentials-file contract, minimal child-process env with approved AWS-variable forwarding) + `--credentials-file` / `BEAN_BACKUP_AWS_CREDENTIALS_FILE` across `ops:backup`, `ops:restore-drill`, `ops:retention` | Prepared and hermetically unit-tested (`tests/unit/ops2-s3-remote.test.ts`); **real Backblaze B2 connectivity UNVERIFIED** — no account/bucket/key exists; details and provider-capability caveats in `docs/OPS-2-BACKUP-RESTORE.md` §6.1. |
 
 ### 5.2 What the actual environment has [MEASURED]
 
@@ -255,6 +256,7 @@ Rationale, each point measured:
 | Restic binary | **Not installed.** |
 | Recoverable backup password | **None.** No `RESTIC_PASSWORD_FILE` / `RESTIC_PASSWORD_COMMAND`; the runtime env file contains only `DATABASE_URL`. |
 | Persistent backup storage outside the application host | **None.** |
+| S3-compatible remote destination | **None.** No S3 endpoint, bucket or application key exists in this environment; no `BEAN_BACKUP_AWS_CREDENTIALS_FILE`; the toolkit's S3 readiness is code- and test-level only (real B2 connectivity unverified). |
 | Verified restore procedure | The tooling and its documented evidence (`docs/OPS-2-BACKUP-RESTORE.md` §4, recorded restic 0.18.0 runs) exist in the repo, **but no restore has ever been verified in this environment** (nothing to restore from). |
 | Complete backup scope (DB + uploads + evidence) | Scope would be **DB-only today**: `db/uploads/` and `db/evidence/` are absent (nothing to include). The toolkit handles their absence correctly as zero-file groups. |
 

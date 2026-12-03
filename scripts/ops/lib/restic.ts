@@ -18,13 +18,29 @@
 //   • Any error text that could contain a repository URL with embedded
 //     credentials is redacted before it is surfaced.
 //
+// S3-compatible remote locations (OPS-2 amendment):
+//   • Locations are parsed strictly: s3:https://<endpoint>/<bucket>/<prefix>.
+//     The endpoint and region are operator-supplied — they are NEVER guessed.
+//   • Embedded credentials in the location URL are refused outright; AWS
+//     credentials come exclusively from an explicit, securely permissioned
+//     (0600) credentials file (--credentials-file /
+//     BEAN_BACKUP_AWS_CREDENTIALS_FILE). Only AWS_ACCESS_KEY_ID,
+//     AWS_SECRET_ACCESS_KEY and optional AWS_DEFAULT_REGION are accepted and
+//     forwarded; the file may carry nothing else.
+//   • AWS credentials are never inherited from the parent environment — if any
+//     credential-bearing AWS variable is present there, the toolkit refuses to
+//     run (fail closed) rather than silently guessing which credential applies.
+//   • An S3 location WITHOUT an explicit credentials file is refused; a
+//     credentials file with a non-S3 location is refused too.
+//   • Secret values never appear in errors, logs or test output.
+//
 // Tested with restic 0.18.0 (official release, SHA256-verified against the
 // published SHA256SUMS). Minimum supported floor: 0.17.0 (documented in
 // docs/OPS-2-BACKUP-RESTORE.md). The exact version is recorded in every
 // backup manifest so a restore always knows what created it.
 
 import { execFile } from 'node:child_process'
-import { stat } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 
 /** Minimum restic version the toolkit is documented to support. */
 export const RESTIC_MIN_VERSION = '0.17.0'
@@ -54,16 +70,263 @@ export function parseResticVersion(versionOutput: string): string | null {
 
 /** Redact credentials embedded in repository URLs before any text is printed. */
 export function redactRepositoryUrl(text: string): string {
-  return text.replace(/(rest?:\/\/)[^/\s@]+:[^/\s@]+@/g, '$1***:***@')
+  return text
+    .replace(/(rest?:\/\/)[^/\s@]+:[^/\s@]+@/g, '$1***:***@')
+    .replace(/(https?:\/\/)[^\s@/]+:[^\s@/]+@/g, '$1***:***@')
 }
 
 export interface ResticConnectionSpec {
-  /** Restic location spec: a local directory path, or a future rest:/s3:/… backend. */
+  /** Restic location spec: a local directory path, rest:/s3:/rclone:… backend. */
   repository: string
   /** Absolute path to a securely permissioned password file (0600). */
   passwordFile?: string
   /** Password command whose stdout is the password (restic-native contract). */
   passwordCommand?: string
+  /**
+   * Path to a securely permissioned (0600) AWS credentials file. REQUIRED for
+   * S3-compatible locations (s3:…), REFUSED for non-S3 locations. Parsed
+   * strictly: only AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and optional
+   * AWS_DEFAULT_REGION are accepted; approved variables are forwarded to the
+   * restic child process and nothing else.
+   */
+  credentialsFile?: string
+}
+
+// ─── S3-compatible location parsing (restic 0.18 native backend) ─────────────
+
+export interface S3LocationParts {
+  /** Endpoint host[:port] as written by the operator (scheme stripped). */
+  endpoint: string
+  /** First path segment — the bucket name. */
+  bucket: string
+  /** Remaining path segments joined by "/" ("" when absent). */
+  prefix: string
+}
+
+export type S3LocationResolution =
+  | { ok: true; parts: S3LocationParts }
+  | { ok: false; error: string }
+
+/**
+ * Parse an S3-compatible restic location: s3:https://<endpoint>/<bucket>/<prefix>.
+ * Fail-closed rules:
+ *   • the endpoint URL scheme must be stated explicitly (https:// or http://);
+ *   • embedded credentials (user:pass@) are REFUSED — AWS credentials come
+ *     exclusively from the explicit credentials file;
+ *   • query strings and fragments are refused;
+ *   • "."/".." path segments, whitespace and "@"/":" characters in
+ *     bucket/prefix are refused (dot-segments are checked on the RAW string
+ *     before URL parsing, because the URL constructor silently normalizes
+ *     "/a/../b" into "/b");
+ *   • URL semantics normalize default ports away (https ":443" → dropped) —
+ *     the endpoint is exactly what the URL parser preserves.
+ * Provider-specific bucket-name rules are NOT enforced here — the operator
+ * owns provider compliance. The endpoint and region are never guessed.
+ */
+export function parseS3Location(repository: string): S3LocationResolution {
+  const m = /^s3:(https?:\/\/.+)$/i.exec(repository.trim())
+  if (!m) {
+    if (/^s3:/i.test(repository.trim())) {
+      return {
+        ok: false,
+        error:
+          'invalid S3-compatible location — restic requires the form ' +
+          's3:https://<endpoint>/<bucket>/<prefix>; the endpoint URL scheme must be ' +
+          'stated explicitly (the endpoint itself is operator-supplied and never guessed)',
+      }
+    }
+    return { ok: false, error: 'not an S3-compatible location (s3:…)' }
+  }
+  // Refuse dot-segments in the RAW location BEFORE URL parsing: the URL
+  // constructor silently normalizes "/bucket/../escape" into "/escape", which
+  // would let traversal slip through validation unnoticed.
+  {
+    const raw = m[1]
+    const schemeEnd = raw.indexOf('://') + 3
+    const firstSlash = raw.indexOf('/', schemeEnd)
+    const rawPath = firstSlash === -1 ? '' : raw.slice(firstSlash).split(/[?#]/)[0]
+    const rawSegments = rawPath.split('/').filter((s) => s.length > 0)
+    if (rawSegments.some((s) => s === '.' || s === '..')) {
+      return { ok: false, error: 'invalid S3-compatible location — "." or ".." path segments are refused' }
+    }
+  }
+  let url: URL
+  try {
+    url = new URL(m[1])
+  } catch {
+    return { ok: false, error: 'invalid S3-compatible location — the endpoint URL does not parse' }
+  }
+  if (url.username !== '' || url.password !== '') {
+    return {
+      ok: false,
+      error:
+        'invalid S3-compatible location — embedded credentials in the endpoint URL are ' +
+        'refused; AWS credentials come exclusively from the explicit credentials file',
+    }
+  }
+  if (url.search !== '' || url.hash !== '') {
+    return {
+      ok: false,
+      error: 'invalid S3-compatible location — query strings and fragments are not part of the location format',
+    }
+  }
+  const endpoint = url.host
+  if (!endpoint) return { ok: false, error: 'invalid S3-compatible location — the endpoint is missing' }
+  let rawPath: string
+  try {
+    rawPath = decodeURIComponent(url.pathname)
+  } catch {
+    return { ok: false, error: 'invalid S3-compatible location — the bucket/prefix path contains malformed escapes' }
+  }
+  const segments = rawPath.split('/').filter((s) => s.length > 0)
+  if (segments.length === 0) {
+    return { ok: false, error: 'invalid S3-compatible location — the bucket path segment is missing' }
+  }
+  const bucket = segments[0]
+  const prefixSegments = segments.slice(1)
+  if (bucket === '.' || bucket === '..' || prefixSegments.some((s) => s === '.' || s === '..')) {
+    return { ok: false, error: 'invalid S3-compatible location — "." or ".." path segments are refused' }
+  }
+  if (/[\s@:]/.test(bucket) || /[\s@:]/.test(prefixSegments.join('/'))) {
+    return {
+      ok: false,
+      error: 'invalid S3-compatible location — whitespace and "@" or ":" characters are refused in bucket/prefix',
+    }
+  }
+  return { ok: true, parts: { endpoint, bucket, prefix: prefixSegments.join('/') } }
+}
+
+// ─── AWS credentials-file contract (S3-compatible repositories) ──────────────
+
+export interface AwsCredentials {
+  accessKeyId: string
+  secretAccessKey: string
+  region?: string
+}
+
+export type AwsCredentialsResolution =
+  | { ok: true; credentials: AwsCredentials }
+  | { ok: false; error: string }
+
+/**
+ * The exact variables that may appear in the credentials file AND be forwarded
+ * to the restic child process. Nothing else is accepted; nothing else travels.
+ */
+export const AWS_CREDENTIALS_ALLOWED_KEYS = [
+  'AWS_ACCESS_KEY_ID',
+  'AWS_SECRET_ACCESS_KEY',
+  'AWS_DEFAULT_REGION',
+] as const
+
+/**
+ * Credential-bearing AWS variables that must NOT be present in the parent
+ * environment when an S3 repository is used. The toolkit refuses to run
+ * (fail closed) instead of silently guessing which credential applies —
+ * AWS credentials are never inherited.
+ */
+export const AWS_INHERIT_FORBIDDEN_VARS = [
+  'AWS_ACCESS_KEY_ID',
+  'AWS_SECRET_ACCESS_KEY',
+  'AWS_SESSION_TOKEN',
+  'AWS_SECURITY_TOKEN',
+  'AWS_PROFILE',
+  'AWS_SHARED_CREDENTIALS_FILE',
+  'AWS_DEFAULT_REGION',
+] as const
+
+/** First credential-bearing AWS variable present in the parent env (name only). */
+export function firstInheritedAwsVariable(env: Record<string, string | undefined> = process.env): string | null {
+  for (const name of AWS_INHERIT_FORBIDDEN_VARS) {
+    if (env[name] !== undefined) return name
+  }
+  return null
+}
+
+/**
+ * Strict parser for the AWS credentials file. Format: KEY=VALUE lines, one per
+ * line; blank lines and # comments ignored. Refusals (all fail-closed):
+ * unknown keys, duplicate keys, empty values, values containing whitespace or
+ * control characters, missing required keys, malformed lines.
+ * Error messages mention key NAMES and line numbers only — never values.
+ */
+export function parseAwsCredentialsText(text: string): AwsCredentialsResolution {
+  const seen = new Map<string, string>()
+  const lines = text.split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim()
+    if (line.length === 0 || line.startsWith('#')) continue
+    const eq = line.indexOf('=')
+    if (eq <= 0) {
+      return { ok: false, error: `credentials file line ${i + 1}: expected KEY=VALUE` }
+    }
+    const key = line.slice(0, eq).trim()
+    const value = line.slice(eq + 1).trim()
+    if (!(AWS_CREDENTIALS_ALLOWED_KEYS as readonly string[]).includes(key)) {
+      return {
+        ok: false,
+        error:
+          `credentials file line ${i + 1}: unknown key "${key}" — allowed keys are ` +
+          'AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and optional AWS_DEFAULT_REGION',
+      }
+    }
+    if (seen.has(key)) {
+      return { ok: false, error: `credentials file line ${i + 1}: duplicate key "${key}"` }
+    }
+    if (value.length === 0) {
+      return { ok: false, error: `credentials file line ${i + 1}: key "${key}" has an empty value` }
+    }
+    if (/[\s\u0000-\u001f]/.test(value)) {
+      return {
+        ok: false,
+        error: `credentials file line ${i + 1}: key "${key}" contains whitespace or control characters — refusing`,
+      }
+    }
+    seen.set(key, value)
+  }
+  const accessKeyId = seen.get('AWS_ACCESS_KEY_ID')
+  const secretAccessKey = seen.get('AWS_SECRET_ACCESS_KEY')
+  if (!accessKeyId) {
+    return { ok: false, error: 'credentials file is missing the required key AWS_ACCESS_KEY_ID' }
+  }
+  if (!secretAccessKey) {
+    return { ok: false, error: 'credentials file is missing the required key AWS_SECRET_ACCESS_KEY' }
+  }
+  const region = seen.get('AWS_DEFAULT_REGION')
+  return {
+    ok: true,
+    credentials: region ? { accessKeyId, secretAccessKey, region } : { accessKeyId, secretAccessKey },
+  }
+}
+
+/**
+ * Load and validate the AWS credentials file from disk: it must exist, be a
+ * regular non-empty file with 0600 permissions (no group/other bits), and
+ * pass the strict text parser. Secret values never appear in errors.
+ */
+export async function resolveAwsCredentialsFile(filePath: string): Promise<AwsCredentialsResolution> {
+  let st
+  try {
+    st = await stat(filePath)
+  } catch {
+    return { ok: false, error: `AWS credentials file does not exist: ${filePath}` }
+  }
+  if (!st.isFile()) return { ok: false, error: 'AWS credentials file must be a regular file' }
+  if (st.size === 0) return { ok: false, error: 'AWS credentials file is empty' }
+  if ((st.mode & 0o077) !== 0) {
+    return {
+      ok: false,
+      error:
+        'AWS credentials file is too permissive — it must not be readable by group or ' +
+        `others. Fix with: chmod 600 ${filePath}`,
+    }
+  }
+  let text: string
+  try {
+    text = await readFile(filePath, 'utf8')
+  } catch {
+    return { ok: false, error: 'AWS credentials file could not be read' }
+  }
+  return parseAwsCredentialsText(text)
 }
 
 export type ResticEnvResolution =
@@ -86,6 +349,28 @@ export async function resolveResticEnv(spec: ResticConnectionSpec): Promise<Rest
     }
   }
   if (!spec.repository) return { ok: false, error: 'repository location is required' }
+
+  const s3 = parseS3Location(spec.repository)
+  if (s3.ok && !spec.credentialsFile) {
+    return {
+      ok: false,
+      error:
+        'S3-compatible repository locations require an explicit AWS credentials file ' +
+        '(--credentials-file / BEAN_BACKUP_AWS_CREDENTIALS_FILE, chmod 600). AWS ' +
+        'credentials are never inherited from the parent environment and never ' +
+        'embedded in the repository URL.',
+    }
+  }
+  if (!s3.ok && spec.credentialsFile) {
+    return {
+      ok: false,
+      error:
+        'an AWS credentials file was supplied but the repository location is not an ' +
+        'S3-compatible restic location (s3:https://<endpoint>/<bucket>/<prefix>) — ' +
+        'the credentials file only applies to S3-compatible repositories',
+    }
+  }
+
   if (!spec.passwordFile && !spec.passwordCommand) {
     return {
       ok: false,
@@ -104,6 +389,24 @@ export async function resolveResticEnv(spec: ResticConnectionSpec): Promise<Rest
     HOME: process.env.HOME ?? '/tmp',
     TMPDIR: process.env.TMPDIR ?? '/tmp',
     RESTIC_REPOSITORY: spec.repository,
+  }
+
+  if (s3.ok && spec.credentialsFile) {
+    const inherited = firstInheritedAwsVariable()
+    if (inherited) {
+      return {
+        ok: false,
+        error:
+          `refusing to run: ${inherited} is set in the parent environment — AWS variables ` +
+          'are never inherited from the parent. Unset it and provide the explicit ' +
+          'credentials file instead (--credentials-file, chmod 600).',
+      }
+    }
+    const creds = await resolveAwsCredentialsFile(spec.credentialsFile)
+    if (!creds.ok) return creds
+    env.AWS_ACCESS_KEY_ID = creds.credentials.accessKeyId
+    env.AWS_SECRET_ACCESS_KEY = creds.credentials.secretAccessKey
+    if (creds.credentials.region) env.AWS_DEFAULT_REGION = creds.credentials.region
   }
   if (spec.passwordFile) {
     let st
