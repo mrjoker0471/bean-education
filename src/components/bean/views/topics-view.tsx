@@ -9,6 +9,8 @@ import { api } from '@/lib/api'
 import { useAppStore } from '@/lib/store'
 import type { RiisheTopicsResponseDTO } from '@/lib/types'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
+import { filterTopicDocuments } from '@/lib/topics-filter'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,7 +27,6 @@ import {
   RotateCcw,
   Search,
   Sparkles,
-  X,
 } from 'lucide-react'
 
 export function TopicsView() {
@@ -64,20 +65,7 @@ export function TopicsView() {
   const q = query.trim().toLowerCase()
 
   // Aggregate + filter topics across documents (topic name or subtopic match)
-  const filtered = useMemo(() => {
-    if (!data) return []
-    return data.documents
-      .map(doc => ({
-        ...doc,
-        topics: doc.topics.filter(t => {
-          if (!q) return true
-          if (t.name.toLowerCase().includes(q)) return true
-          return t.subtopics.some(s => s.toLowerCase().includes(q))
-        }),
-      }))
-      .filter(doc => doc.topics.length > 0 || (!q && true))
-      .filter(doc => q ? doc.topics.length > 0 : true)
-  }, [data, q])
+  const filtered = useMemo(() => (data ? filterTopicDocuments({ documents: data.documents }, q) : []), [data, q])
 
   const totalShown = filtered.reduce((s, d) => s + d.topics.length, 0)
 
@@ -125,28 +113,18 @@ export function TopicsView() {
       {!loading && !error && data && (
         <>
           {/* Search */}
-          <div className="relative mt-8">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Search discovered topics and subtopics…"
-              aria-label="Search discovered topics"
-              type="search"
-              className="h-12 border-border bg-elevated pl-10 pr-10 text-base"
-            />
-            {query && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
-                onClick={() => setQuery('')}
-                aria-label="Clear topic search"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          <SearchInput
+            wrapperClassName="relative mt-8"
+            iconClassName="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search discovered topics and subtopics…"
+            aria-label="Search discovered topics"
+            type="search"
+            className="h-12 border-border bg-elevated pl-10 pr-10 text-base"
+            onClear={query ? () => setQuery('') : undefined}
+            clearLabel="Clear topic search"
+          />
 
           {data.documents.length === 0 ? (
             <div className="mt-10">

@@ -11,7 +11,7 @@
 // no new design system.
 
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, GraduationCap, Search, ChevronLeft, ChevronRight, CalendarDays, Clock, Users, Globe, BookMarked, Signal, X } from 'lucide-react'
+import { Loader2, GraduationCap, ChevronLeft, ChevronRight, CalendarDays, Clock, Users, Globe, BookMarked, Signal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +21,7 @@ import { ShieldQuestion } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
 import { StudentClassSummaries } from '@/components/bean/classroom-intelligence/student-summaries'
 import { BookingLiveBadge } from '@/components/bean/classroom/classroom-entry'
 import { api } from '@/lib/api'
@@ -185,16 +186,14 @@ function BrowsePanel({ signedIn, navigate }: { signedIn: boolean; navigate: (rou
       {/* Search + filter bar (existing input/select styling) */}
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              value={filters.q}
-              onChange={e => { setFilters(f => ({ ...f, q: e.target.value })); setPage(1) }}
-              placeholder="Search classes, subjects or teachers"
-              className="pl-9"
-              aria-label="Search classes"
-            />
-          </div>
+          <SearchInput
+            wrapperClassName="relative flex-1"
+            value={filters.q}
+            onChange={e => { setFilters(f => ({ ...f, q: e.target.value })); setPage(1) }}
+            placeholder="Search classes, subjects or teachers"
+            className="pl-9"
+            aria-label="Search classes"
+          />
           {activeFilters > 0 && (
             <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" onClick={() => { setFilters({ q: '', subject: '', level: '', language: '', duration: '', teacher: '', date: '' }); setPage(1) }}>
               <X className="mr-1 h-3.5 w-3.5" /> Clear

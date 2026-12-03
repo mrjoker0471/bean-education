@@ -11,11 +11,12 @@ import { useAppStore } from '@/lib/store'
 import { SectionHeading } from '@/components/bean/section-heading'
 import { ExamCard } from '@/components/bean/exam-card'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { RotateCcw, Search, X } from 'lucide-react'
+import { RotateCcw, Search } from 'lucide-react'
 
 interface CategoryInfo {
   slug: string
@@ -134,28 +135,17 @@ export function CatalogView() {
       />
 
       {/* Search */}
-      <div className="relative mt-8 max-w-2xl">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder="Try “TNPSC”, “SSC CGL”, “banking”, “NEET”, “defence”…"
-          className="h-12 border-border bg-elevated pl-10 pr-12 text-base"
-          aria-label="Search examinations"
-          type="search"
-        />
-        {query && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
-            onClick={() => setQuery('')}
-            aria-label="Clear search"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
+      <SearchInput
+        wrapperClassName="relative mt-8 max-w-2xl"
+        iconClassName="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+        placeholder="Try “TNPSC”, “SSC CGL”, “banking”, “NEET”, “defence”…"
+        className="h-12 border-border bg-elevated pl-10 pr-12 text-base"
+        aria-label="Search examinations"
+        type="search"
+        onClear={query ? () => setQuery('') : undefined}
+      />
 
       {/* Category filter chips */}
       <div className="mt-5">

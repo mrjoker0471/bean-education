@@ -15,6 +15,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { EmptyState } from '@/components/bean/empty-state'
+import { SearchInput } from '@/components/bean/search-input'
+import { applyWorkspaceFilters, workspaceSubjectKey } from '@/lib/workspace-material-filter'
 import { MaterialEditDialog } from '@/components/bean/material-edit-dialog'
 import { useAppStore } from '@/lib/store'
 import { api } from '@/lib/api'
@@ -73,27 +75,16 @@ export function WorkspaceView() {
   const subjects = useMemo(() => {
     const map = new Map<string, number>()
     for (const m of materials ?? []) {
-      const key = m.subjectLabel?.trim() || 'Unsorted'
+      const key = workspaceSubjectKey(m)
       map.set(key, (map.get(key) ?? 0) + 1)
     }
     return [...map.entries()].sort((a, b) => b[1] - a[1])
   }, [materials])
 
-  const filtered = useMemo(() => {
-    let list = materials ?? []
-    if (subjectFilter) {
-      list = list.filter(m => (m.subjectLabel?.trim() || 'Unsorted') === subjectFilter)
-    }
-    const q = search.trim().toLowerCase()
-    if (q) {
-      list = list.filter(m =>
-        [m.title, m.originalName, m.subjectLabel, m.topicLabel, m.examLabel, ...m.topics]
-          .filter((v): v is string => typeof v === 'string')
-          .some(v => v.toLowerCase().includes(q)),
-      )
-    }
-    return list
-  }, [materials, search, subjectFilter])
+  const filtered = useMemo(
+    () => applyWorkspaceFilters(materials, { search, subjectFilter }),
+    [materials, search, subjectFilter],
+  )
 
   const retry = async (id: string) => {
     try {
@@ -202,16 +193,14 @@ export function WorkspaceView() {
 
           {/* Search */}
           <section aria-label="Search your materials" className="mt-6">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search your documents, subjects and topics…"
-                aria-label="Search your materials"
-                className="border-border bg-card pl-9"
-              />
-            </div>
+            <SearchInput
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search your documents, subjects and topics…"
+              aria-label="Search your materials"
+              className="border-border bg-card pl-9"
+              iconClassName="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            />
           </section>
 
           {/* Library */}

@@ -38,7 +38,7 @@ describe('SearchInput — standard variant (default classes)', () => {
         placeholder="Search topic or material"
         maxLength={120}
         name="studio-search"
-        inputClassName="h-9 pl-8 text-xs"
+        className="h-9 pl-8 text-xs"
         iconClassName="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
         wrapperClassName="relative flex-1"
       />,
@@ -70,7 +70,7 @@ describe('SearchInput — catalogue/topics large search variant + clear interact
         onChange={() => {}}
         wrapperClassName="relative mt-8 max-w-2xl"
         iconClassName="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-        inputClassName="h-12 border-border bg-elevated pl-10 pr-12 text-base"
+        className="h-12 border-border bg-elevated pl-10 pr-12 text-base"
         onClear={() => {
           cleared += 1
         }}
@@ -107,7 +107,7 @@ describe('SearchInput — workspace variant (pointer-events-none icon, own input
         aria-label="Search your materials"
         placeholder="Search your documents, subjects and topics…"
         iconClassName="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-        inputClassName="border-border bg-card pl-9"
+        className="border-border bg-card pl-9"
       />,
     )
     expect(html).toContain('<div class="relative">')
