@@ -1940,6 +1940,52 @@
      "scope": "CP-4 (route-level contract/authorization suite, 61 tests) + CP-5 (log/doc hygiene) + CP-6 (closeout records) + ledger-pin fixup 519c4a1 + ordinary reconciliation merge 2c68213 + reconciliation records 23782d0."
     }
    ]
+  },
+  {
+   "id": "list-filter-experience-1",
+   "title": "LIST-FILTER-EXPERIENCE-1 — consistent, accessible search/filter experience across the audited list surfaces (audit §2.3 P3 follow-up): audit-first execution (docs/LIST-FILTER-EXPERIENCE-1-AUDIT.md) measuring 22 filter surfaces across 18 files (the historical '~10' estimate corrected with evidence), a ten-dimension matrix per surface, and a consolidation-hazard register (different predicates and normalization semantics — SQLite contains vs Unicode-aware client matching; 11 distinct search field sets; debounce discipline 0-350ms + submit-only; draft-vs-applied unique to career; chip semantics divergence; reset presence 4/22; persistence 1/22; fixed-only sorting; three pagination models — all deliberately NOT consolidated). Implementation is presentation-level ONLY: CP-1 shared accessible SearchInput shell (src/components/bean/search-input.tsx — zero domain logic: no state, no debounce, no predicate, no persistence; replacement class semantics so every surface reproduces its current markup byte-for-byte; optional onClear renders the byte-identical in-input ghost-X clear pattern) + 7 focused component tests via react-dom/server renderToStaticMarkup (no new dependencies) incl. a domain-neutrality guard; CP-2 migrated nine search shells (career-opportunities, classes BrowsePanel, workspace, teacher-review, admin-trust complaints+teachers, catalog, topics, riishe-studio history) with byte-identical markup and extracted the two client-side predicates verbatim into domain-owned modules (src/lib/workspace-material-filter.ts, src/lib/topics-filter.ts) with reference-implementation equivalence proofs over representative fixtures (55 workspace query x subject-filter cases + null-materials + Unicode case folding + 8 topics queries + title-must-not-resurrect + subtopic-only match + empty-query paths — identical result sets required, order included); CP-3 a11y consistency corrections (academic-studio status filter role=tab/aria-selected misuse corrected to group+aria-pressed matching the four other chip implementations — the file's genuine navigation tablist untouched; pyq-coverage chip row named group; pyq review-queue live count line; workspace sr-only live region) pinned by 5 source-level regression pins; CP-4 genuine browser evidence (12 screenshots in docs/screenshots/list-filter-experience-1/ captured on the real app with an isolated throwaway DB + the repository's clearly-labelled qa-demo-exam seed — catalogue search/clear/empty-state/focus, classes toolbar, topics, career browse, workspace, riishe, PYQ curator gate, mobile 390px x2). Domain-specific behavior preserved everywhere: predicates, normalization, debounce, submit semantics, taxonomy options, sorting, pagination, persistence, counts and empty-state copy unchanged. NO API contract change, NO schema/migration, NO authorization change, NO new dependency, NO UI redesign, NO generic filter engine. Reported for owner decisions (untouched): dormant /api/pyq/candidates?text= param, dormant pyq-coverage stage/subject params, unconsumed GET /api/teach/teachers filter backend. Full regression (bun test --isolate) 2353 pass / 2 fail — both pre-existing ops-auth facility probes proven identical on the pristine baseline a794861 via worktree (environment artifact of the authenticated sandbox, zero regressions); lint + tsc clean.",
+   "branch": "feat/list-filter-experience-1",
+   "baseMainSha": "a7948615bf88741250e134dc4941654746f34f8a",
+   "commits": [
+    "16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5",
+    "2a9ffc7248b981dc995be40b9a919e5a918a7e80",
+    "03e0583f3bfefa096bad05daca77737b71195aca",
+    "57319bc0827d5b16ee03c7ba189d1380b19931e7"
+   ],
+   "remoteFeatureSha": "57319bc0827d5b16ee03c7ba189d1380b19931e7",
+   "pushVerifiedAt": "2026-12-03T05:55:00Z",
+   "pr": {
+    "number": 87,
+    "state": "OPEN",
+    "url": "https://github.com/mrjoker0471/bean-education/pull/87"
+   },
+   "ci": [
+    {
+     "runId": "47039960685",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on CP-1 head 16e8c8f — audit record + SearchInput + component tests"
+    },
+    {
+     "runId": "47039919787",
+     "conclusion": "SUCCESS",
+     "subject": "run (event pull_request) on CP-1 head 16e8c8f"
+    },
+    {
+     "runId": "47040895209",
+     "conclusion": "CANCELLED",
+     "subject": "run (event push) on CP-2 head 2a9ffc7 — concurrency-cancelled by the next head's run, superseded by the green CP-3 run (content included there); disclosed, not hidden"
+    },
+    {
+     "runId": "47041229368",
+     "conclusion": "SUCCESS",
+     "subject": "run (event push) on CP-3 head 03e0583 — includes CP-2 content (shells + equivalence) + CP-3 a11y corrections"
+    }
+   ],
+   "finalMainSha": null,
+   "syncStatus": "PENDING",
+   "status": "PR_OPEN",
+   "evidence": "docs/LIST-FILTER-EXPERIENCE-1-AUDIT.md (22-surface matrix + hazards + scope), src/components/bean/search-input.tsx (shared shell), src/lib/workspace-material-filter.ts + src/lib/topics-filter.ts (domain-owned predicates), tests/unit/list-filter-search-input.test.tsx (7 component tests), tests/unit/list-filter-equivalence.test.ts (result-set equivalence proofs), tests/unit/list-filter-a11y-consistency.test.ts (5 source-level pins), docs/screenshots/list-filter-experience-1/ (12 browser screenshots)",
+   "updatedAt": "2026-12-03T05:55:00Z"
   }
  ],
  "branchReconciliation": {

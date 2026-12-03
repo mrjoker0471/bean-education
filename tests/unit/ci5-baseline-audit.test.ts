@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 39 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1)', () => {
-    expect(ledger.milestones.length).toBe(39)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(39)
+  test('ledger has 40 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1 + list-filter-experience-1)', () => {
+    expect(ledger.milestones.length).toBe(40)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(40)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
@@ -114,6 +114,17 @@ describe('CI5 baseline: milestone ledger', () => {
     const ciRunIds = (gov as unknown as { ci?: { runId: string; conclusion: string }[] }).ci?.map((c) => c.runId)
     expect(ciRunIds).toContain('47033589662') // PR-head CI #804 on final head 23782d0
     expect(ciRunIds).toContain('47034483496') // post-merge main CI #805 on 54b8aa5
+  })
+
+  test('list-filter-experience-1 (PR #87) is published on its verified branch, audit-first, presentation-level only', () => {
+    const lf = ledger.milestones.find((m) => m.id === 'list-filter-experience-1')
+    expect(lf).toBeDefined()
+    expect(lf!.branch).toBe('feat/list-filter-experience-1')
+    expect(lf!.baseMainSha).toBe('a7948615bf88741250e134dc4941654746f34f8a')
+    expect(lf!.pr?.state).toBe('OPEN')
+    expect(lf!.remoteFeatureSha).toBe('57319bc0827d5b16ee03c7ba189d1380b19931e7')
+    expect(lf!.commits).toContain('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
+    expect(lf!.commits).toContain('57319bc0827d5b16ee03c7ba189d1380b19931e7')
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
