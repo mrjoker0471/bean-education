@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/bean/empty-state'
 import { api } from '@/lib/api'
+import { buildUploadForm, fetchFormUpload } from '@/lib/upload/client'
 import { toast } from '@/hooks/use-toast'
 import { useAppStore } from '@/lib/store'
 
@@ -199,12 +200,13 @@ export function ExpertApplyView() {
     }
     setUploading(true)
     try {
-      const form = new FormData()
-      form.append('kind', evidenceKind)
-      form.append('file', evidenceFile)
-      const res = await fetch('/api/ci5/reviewers/me/evidence', { method: 'POST', body: form })
-      const data = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) throw new Error(data.error ?? `upload failed (${res.status})`)
+      // Shared upload foundation (UPLOAD-FOUNDATION-1): transport mechanics in
+      // @/lib/upload/client; this flow keeps its endpoint, field names and
+      // verbatim error surfacing. Error fallback preserved exactly.
+      await fetchFormUpload(
+        '/api/ci5/reviewers/me/evidence',
+        buildUploadForm({ kind: evidenceKind }, evidenceFile),
+      )
       toast({ title: 'Evidence stored', description: 'Stored in the restricted evidence store; the administrator verification workbench can review it.' })
       setEvidenceFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ''

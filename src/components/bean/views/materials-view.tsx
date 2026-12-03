@@ -30,6 +30,7 @@ import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
+import { formatBytes } from '@/lib/upload/client'
 import {
   AlertTriangle,
   BookOpenCheck,
@@ -54,12 +55,8 @@ function isProcessing(status: MaterialStatus): boolean {
 
 // ─── Formatting helpers ───
 
-function formatBytes(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return '0 B'
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`
-  return `${(n / (1024 * 1024)).toFixed(1)} MB`
-}
+// formatBytes moved to the shared upload foundation (UPLOAD-FOUNDATION-1):
+// identical B/KB/MB semantics, asserted by tests/unit/upload-foundation.test.ts.
 
 function formatDate(iso: string): string {
   const d = new Date(iso)

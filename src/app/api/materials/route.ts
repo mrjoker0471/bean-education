@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { z } from 'zod'
-import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, writeFile, unlink, readdir, stat } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdir, unlink, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/lib/riishe/types'
 import { enqueueJob, recoverStaleDocuments, recoverStaleTests, reserveQuota, releaseQuota } from '@/lib/riishe/jobs'
 import { processDocument } from '@/lib/riishe/pipeline'
+import { contentLengthExceeded, sha256Hex, sniffUploadMime, writeRestrictedFile } from '@/lib/upload/server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -84,8 +85,7 @@ const uploadSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     // Early size guard from the header (before buffering the body)
-    const declared = Number(req.headers.get('content-length') ?? '0')
-    if (declared > MAX_UPLOAD_BYTES + 1024 * 512) {
+    if (contentLengthExceeded(req, MAX_UPLOAD_BYTES, 1024 * 512)) {
       return NextResponse.json({ error: `File too large — the limit is ${MAX_UPLOAD_MB} MB.` }, { status: 413 })
     }
 
@@ -113,12 +113,13 @@ export async function POST(req: NextRequest) {
     if (buffer.length > MAX_UPLOAD_BYTES) {
       return NextResponse.json({ error: `File too large — the limit is ${MAX_UPLOAD_MB} MB.` }, { status: 413 })
     }
-    // Real PDF magic check: %PDF-
-    if (buffer.length < 8 || buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    // Real PDF magic check: %PDF- (shared sniffer; the historical >=8-byte
+    // minimum is kept verbatim — a short %PDF- prefix is still refused 415)
+    if (buffer.length < 8 || sniffUploadMime(buffer) !== 'application/pdf') {
       return NextResponse.json({ error: 'This is not a valid PDF file. Riishe currently supports PDF uploads.' }, { status: 415 })
     }
 
-    const contentHash = createHash('sha256').update(buffer).digest('hex')
+    const contentHash = sha256Hex(buffer)
 
     // Idempotent duplicate upload for the same guest
     const existing = await db.studyDocument.findFirst({
@@ -151,7 +152,7 @@ export async function POST(req: NextRequest) {
     await mkdir(UPLOAD_DIR, { recursive: true })
     const storedPath = path.join(UPLOAD_DIR, `${id}.pdf`)
     try {
-      await writeFile(storedPath, buffer, { mode: 0o600 }) // never web-served directly; owner rw only
+      await writeRestrictedFile(storedPath, buffer) // never web-served directly; owner rw only
     } catch {
       await releaseQuota(meta.guestId, 'analyse').catch(() => undefined)
       return NextResponse.json({ error: 'The upload failed while storing the file. Please try again.' }, { status: 500 })
