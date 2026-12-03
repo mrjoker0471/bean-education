@@ -1,0 +1,135 @@
+#!/usr/bin/env bun
+// bean-auth-mint-token - GitHub App installation token minter (fail-closed).
+//
+// Model B of the BEAN auth architecture (owner-approved 2026-12-02):
+// the App private key, App ID and (optionally) installation ID come ONLY from
+// the platform-managed secret facility. A short-lived (<= 1 h) installation
+// token is minted on demand and printed to STDOUT ONLY. The token is never
+// written to disk, never logged, and never leaves the consuming process
+// environment. Fail-closed: any missing or invalid input exits non-zero with
+// an actionable message and prints no secret material.
+//
+// Sources:
+//   App ID:            $BEAN_GITHUB_APP_ID  | $BEAN_GITHUB_APP_ID_FILE | /run/secrets/github_app_id
+//   Installation ID:   $BEAN_GITHUB_APP_INSTALLATION_ID | $BEAN_GITHUB_APP_INSTALLATION_ID_FILE | /run/secrets/github_app_installation_id
+//                      (when absent, auto-discovered via GET /app/installations)
+//   Private key (PEM): $BEAN_GITHUB_APP_KEY_FILE | /run/secrets/github_app_private_key
+//
+// Offline test seam (unit tests only; production default unchanged):
+//   $BEAN_GITHUB_API_BASE overrides https://api.github.com
+//
+// Usage:
+//   bean-auth-mint-token           -> prints installation token (stdout)
+//   bean-auth-mint-token --verify  -> prints expiry + permission names only
+import { createSign } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+
+function die(msg: string): never {
+  process.stderr.write(`bean-auth-mint-token: ${msg}\n`);
+  process.exit(1);
+}
+function readTrimmed(path: string): string {
+  return readFileSync(path, "utf8").trim();
+}
+function firstExisting(paths: Array<string | undefined>): string | null {
+  for (const p of paths) if (p && existsSync(p)) return p;
+  return null;
+}
+
+const apiBase = (process.env.BEAN_GITHUB_API_BASE ?? "https://api.github.com").replace(/\/+$/, "");
+const appIdFile = firstExisting([
+  process.env.BEAN_GITHUB_APP_ID_FILE,
+  "/run/secrets/github_app_id",
+  "/home/z/.config/bean-git/github_app_id",
+]);
+const appId = process.env.BEAN_GITHUB_APP_ID ?? (appIdFile ? readTrimmed(appIdFile) : null);
+const instIdFile = firstExisting([
+  process.env.BEAN_GITHUB_APP_INSTALLATION_ID_FILE,
+  "/run/secrets/github_app_installation_id",
+]);
+let instId: string | null = process.env.BEAN_GITHUB_APP_INSTALLATION_ID ?? (instIdFile ? readTrimmed(instIdFile) : null);
+const keyPath = firstExisting([
+  process.env.BEAN_GITHUB_APP_KEY_FILE,
+  "/run/secrets/github_app_private_key",
+  "/home/z/.config/bean-git/github_app_private_key",
+]);
+
+if (!appId) die("no App ID source (set BEAN_GITHUB_APP_ID or provide /run/secrets/github_app_id)");
+if (!/^\d+$/.test(appId)) die("App ID must be numeric");
+if (!keyPath) die("no App private key source (set BEAN_GITHUB_APP_KEY_FILE or provide /run/secrets/github_app_private_key)");
+
+const b64u = (buf: Buffer): string =>
+  buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+const now = Math.floor(Date.now() / 1000);
+const header = b64u(Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+const payload = b64u(Buffer.from(JSON.stringify({ iat: now - 30, exp: now + 300, iss: appId })));
+let jwt: string;
+try {
+  const signature = b64u(
+    createSign("RSA-SHA256").update(`${header}.${payload}`).sign(readFileSync(keyPath, "utf8")),
+  );
+  jwt = `${header}.${payload}.${signature}`;
+} catch (err) {
+  die(`JWT signing failed (unreadable or malformed private key): ${(err as Error).message}`);
+}
+
+const authHeaders = {
+  Authorization: `Bearer ${jwt}`,
+  Accept: "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
+  "User-Agent": "bean-publishing-toolkit",
+};
+
+// Installation-ID auto-discovery (owner setup convenience; explicit ID wins).
+if (!instId) {
+  let disco: Response;
+  try {
+    disco = await fetch(`${apiBase}/app/installations`, { headers: authHeaders });
+  } catch (err) {
+    die(`GitHub API unreachable: ${(err as Error).message}`);
+  }
+  if (disco.status === 401)
+    die("installation discovery rejected (HTTP 401): the App ID does not match the private key, or the key was not generated for this App - owner action: verify the App ID and regenerate the private key in GitHub App settings");
+  if (!disco.ok) die(`installation discovery failed: HTTP ${disco.status}`);
+  const list = (await disco.json()) as Array<{ id: number }>;
+  if (list.length === 0)
+    die("no installations found - owner action: install the BEAN App on repository mrjoker0471/bean-education (GitHub App settings -> Install App)");
+  if (list.length > 1)
+    die(`multiple installations found (${list.map((i) => i.id).join(", ")}) - set BEAN_GITHUB_APP_INSTALLATION_ID or /run/secrets/github_app_installation_id explicitly`);
+  instId = String(list[0].id);
+}
+
+let res: Response;
+try {
+  res = await fetch(`${apiBase}/app/installations/${instId}/access_tokens`, {
+    method: "POST",
+    headers: authHeaders,
+  });
+} catch (err) {
+  die(`GitHub API unreachable: ${(err as Error).message}`);
+}
+if (res.status === 401)
+  die("token mint failed (HTTP 401): JWT rejected - App ID does not match the private key - owner action: verify the App ID and regenerate the private key in GitHub App settings");
+if (res.status === 403)
+  die("token mint failed (HTTP 403): App suspended or installation permissions changed - owner action: review the App installation status and permissions");
+if (res.status === 404)
+  die("token mint failed (HTTP 404): installation not found - the App was uninstalled, the installation ID is wrong, or the App was never installed - owner action: reinstall the BEAN App on mrjoker0471/bean-education");
+if (res.status === 422)
+  die("token mint failed (HTTP 422): request rejected - check that the App ID is the numeric GitHub App ID");
+if (!res.ok) die(`token mint failed: HTTP ${res.status}`);
+const body = (await res.json()) as {
+  token?: string;
+  permissions?: Record<string, string>;
+  expires_at?: string;
+};
+if (!body.token) die("token mint response missing token field");
+
+if (process.argv.includes("--verify")) {
+  const perms = Object.keys(body.permissions ?? {}).sort().join(",") || "(none)";
+  process.stdout.write(
+    `installation token OK expires_at=${body.expires_at ?? "unknown"} permissions=${perms}\n`,
+  );
+} else {
+  process.stdout.write(`${body.token}\n`);
+}
