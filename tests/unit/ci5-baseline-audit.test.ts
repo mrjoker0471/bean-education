@@ -116,16 +116,32 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(ciRunIds).toContain('47034483496') // post-merge main CI #805 on 54b8aa5
   })
 
-  test('list-filter-experience-1 (PR #87) is published on its verified branch, audit-first, presentation-level only', () => {
+  test('list-filter-experience-1 is COMPLETE — both owner merges recorded (PR #87 1d83ffb carried CP-1, PR #88 efd3c9c carried CP-2..CP-6), prHistory preserves the #87 head discrepancy', () => {
     const lf = ledger.milestones.find((m) => m.id === 'list-filter-experience-1')
     expect(lf).toBeDefined()
     expect(lf!.branch).toBe('feat/list-filter-experience-1')
     expect(lf!.baseMainSha).toBe('a7948615bf88741250e134dc4941654746f34f8a')
-    expect(lf!.pr?.state).toBe('OPEN')
-    expect(lf!.remoteFeatureSha).toBe('564b7d595fb503e348e320b29768b3c7a9c9f37a')
+    // final integration: PR #87 merged by owner 05:07:01Z (CP-1 head); PR #88 merged by owner 05:45:29Z (CP-2..CP-6)
+    expect(lf!.pr?.number).toBe(89) // finalization records PR (OPEN/UNMERGED for owner review)
+    expect(lf!.mergeCommitSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
+    expect(lf!.finalMainSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
+    expect(lf!.status).toBe('COMPLETE')
+    expect(lf!.syncStatus).toBe('SYNCHRONIZED')
+    const hist = (lf as unknown as { prHistory?: { number: number; state: string; mergeCommitSha?: string; headSha?: string }[] }).prHistory
+    const p87 = hist?.find((p) => p.number === 87)
+    expect(p87?.state).toBe('MERGED')
+    expect(p87?.mergeCommitSha).toBe('1d83ffbd1a033811a8f19f3f81fcb4802769bbfc')
+    expect(p87?.headSha).toBe('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
+    const p88 = hist?.find((p) => p.number === 88)
+    expect(p88?.state).toBe('MERGED')
+    expect(p88?.mergeCommitSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
     expect(lf!.commits).toContain('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
-    expect(lf!.commits).toContain('564b7d595fb503e348e320b29768b3c7a9c9f37a')
     expect(lf!.commits).toContain('57319bc0827d5b16ee03c7ba189d1380b19931e7')
+    expect(lf!.commits).toContain('564b7d595fb503e348e320b29768b3c7a9c9f37a')
+    expect(lf!.commits).toContain('3df18591176d1eba1488402929157ebdc6d1561c')
+    const ciRunIds = (lf as unknown as { ci?: { runId: string; conclusion: string }[] }).ci?.map((c) => c.runId)
+    expect(ciRunIds).toContain('47040206288') // post-merge main gate on 1d83ffb
+    expect(ciRunIds).toContain('47044913844') // post-merge main gate on efd3c9c
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
