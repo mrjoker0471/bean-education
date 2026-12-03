@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/teach'
+import { sameOrigin } from '@/lib/auth'
 import { resolveRenewalDemand, renewalDbFromPrisma } from '@/lib/ci/fleet/re-review'
 import { db } from '@/lib/db'
 
@@ -15,6 +16,7 @@ export async function POST(
   { params }: { params: Promise<{ demandId: string }> },
 ) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const guard = await requireAdmin()
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status })
     const { demandId } = await params

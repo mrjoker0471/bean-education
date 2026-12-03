@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/teach'
+import { sameOrigin } from '@/lib/auth'
 import {
   buildFindingsSummary,
   ci7DisagreementDbFromPrisma,
@@ -62,6 +63,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const guard = await requireAdmin()
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status })
     let body: Record<string, unknown>

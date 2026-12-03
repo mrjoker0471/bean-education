@@ -8,6 +8,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/teach'
+import { sameOrigin } from '@/lib/auth'
 import { resolveCuratedStatus, curatorDbFromPrisma } from '@/lib/ci/fleet/curator'
 import { computePackChecksum } from '@/lib/ci/fleet/domain-packs'
 import {
@@ -22,6 +23,7 @@ export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const guard = await requireAdmin()
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status })
     let body: Record<string, unknown>

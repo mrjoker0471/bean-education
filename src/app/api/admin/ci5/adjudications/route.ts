@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/teach'
+import { sameOrigin } from '@/lib/auth'
 import { getAssignment, listAssignments, detectReviewDisagreement, assignmentDbFromPrisma } from '@/lib/ci/fleet/assignments'
 import { resolveReviewerProfileById, reviewerDbFromPrisma, reviewerCanReviewDomain } from '@/lib/ci/fleet/reviewers'
 import { listPackReviews, curatorDbFromPrisma } from '@/lib/ci/fleet/curator'
@@ -27,6 +28,7 @@ const RESOLUTIONS = ['UPHELD_APPROVAL', 'UPHELD_OBJECTION', 'NEW_VERSION_REQUIRE
 
 export async function POST(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const guard = await requireAdmin()
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status })
 
