@@ -1950,14 +1950,15 @@
     "16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5",
     "2a9ffc7248b981dc995be40b9a919e5a918a7e80",
     "03e0583f3bfefa096bad05daca77737b71195aca",
-    "57319bc0827d5b16ee03c7ba189d1380b19931e7"
+    "57319bc0827d5b16ee03c7ba189d1380b19931e7",
+    "564b7d595fb503e348e320b29768b3c7a9c9f37a"
    ],
-   "remoteFeatureSha": "57319bc0827d5b16ee03c7ba189d1380b19931e7",
+   "remoteFeatureSha": "564b7d595fb503e348e320b29768b3c7a9c9f37a",
    "pushVerifiedAt": "2026-12-03T05:55:00Z",
    "pr": {
-    "number": 87,
+    "number": 88,
     "state": "OPEN",
-    "url": "https://github.com/mrjoker0471/bean-education/pull/87"
+    "url": "https://github.com/mrjoker0471/bean-education/pull/88"
    },
    "ci": [
     {
@@ -1979,13 +1980,30 @@
      "runId": "47041229368",
      "conclusion": "SUCCESS",
      "subject": "run (event push) on CP-3 head 03e0583 — includes CP-2 content (shells + equivalence) + CP-3 a11y corrections"
+    },
+    {
+     "runId": "47040206288",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge main gate run (event push) on 1d83ffb — covers the merged CP-1 content"
     }
    ],
    "finalMainSha": null,
    "syncStatus": "PENDING",
    "status": "PR_OPEN",
    "evidence": "docs/LIST-FILTER-EXPERIENCE-1-AUDIT.md (22-surface matrix + hazards + scope), src/components/bean/search-input.tsx (shared shell), src/lib/workspace-material-filter.ts + src/lib/topics-filter.ts (domain-owned predicates), tests/unit/list-filter-search-input.test.tsx (7 component tests), tests/unit/list-filter-equivalence.test.ts (result-set equivalence proofs), tests/unit/list-filter-a11y-consistency.test.ts (5 source-level pins), docs/screenshots/list-filter-experience-1/ (12 browser screenshots)",
-   "updatedAt": "2026-12-03T05:55:00Z"
+   "updatedAt": "2026-12-03T06:10:00Z",
+   "prHistory": [
+    {
+     "number": 87,
+     "state": "MERGED",
+     "headSha": "16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5",
+     "mergeCommitSha": "1d83ffbd1a033811a8f19f3f81fcb4802769bbfc",
+     "mergedAt": "2026-12-03T05:07:01Z",
+     "mergedBy": "mrjoker0471",
+     "scope": "CP-1 (22-surface audit record + shared SearchInput shell + 7 component tests). Historical note: this merge did NOT contain CP-2 (shell migrations + equivalence proofs), CP-3 (a11y corrections + pins), CP-4 (browser evidence) or CP-5 (publication records) — they were published after the merge."
+    }
+   ],
+   "ciNote": "OWNER MERGE DISCLOSED WITH HEAD DISCREPANCY: the owner merged PR #87 at 2026-12-03T05:07:01Z while the branch head was 16e8c8f (CP-1: audit record + SearchInput + component tests) — merge commit 1d83ffbd1a033811a8f19f3f81fcb4802769bbfc (parents a794861 + 16e8c8f) = live main; post-merge main gate run 47040206288 SUCCESS. The checkpoints published AFTER that merge — CP-2 2a9ffc7 (nine shell migrations + equivalence proofs), CP-3 03e0583 (a11y corrections + pins; its push run 47041229368 SUCCESS also carries the CP-2 content), CP-4 57319bc (browser evidence), CP-5 564b7d5 (publication records) — were NOT included and remain on this branch; the branch was reconciled with post-merge main by an ORDINARY merge 270bd3c (no force/reset/rebase/deletion; content-identical trees — the merge brought only CP-1 lineage) and republished as a follow-up PR that stays OPEN/UNMERGED for owner review (the author session never merges). Every checkpoint SHA (16e8c8f, 2a9ffc7, 03e0583, 57319bc, 564b7d5) was ls-remote-verified on origin at its publish time; the CP-2 push run 47040895209 (cancelled) and the CP-4 push run 47042768268 (cancelled by the concurrency group when the records commit superseded it) are disclosed, not hidden — the final records head's run (see ci array, appended after publication) is the green descendant covering all content. This reconciliation-records commit itself cannot contain its own SHA (established maintenance pattern)."
   }
  ],
  "branchReconciliation": {

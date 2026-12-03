@@ -122,8 +122,9 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(lf!.branch).toBe('feat/list-filter-experience-1')
     expect(lf!.baseMainSha).toBe('a7948615bf88741250e134dc4941654746f34f8a')
     expect(lf!.pr?.state).toBe('OPEN')
-    expect(lf!.remoteFeatureSha).toBe('57319bc0827d5b16ee03c7ba189d1380b19931e7')
+    expect(lf!.remoteFeatureSha).toBe('564b7d595fb503e348e320b29768b3c7a9c9f37a')
     expect(lf!.commits).toContain('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
+    expect(lf!.commits).toContain('564b7d595fb503e348e320b29768b3c7a9c9f37a')
     expect(lf!.commits).toContain('57319bc0827d5b16ee03c7ba189d1380b19931e7')
   })
 
