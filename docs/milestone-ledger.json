@@ -1785,19 +1785,25 @@
    "baseMainSha": "1a0a1ae89716ab306587b101d124b01c6700525a",
    "commits": [],
    "remoteFeatureSha": null,
-   "pushVerifiedAt": null,
+   "pushVerifiedAt": "2026-12-03T02:38:01Z",
    "pr": {
     "number": 81,
     "state": "OPEN",
     "url": "https://github.com/mrjoker0471/bean-education/pull/81"
    },
-   "ci": [],
-   "ciNote": "Closeout evidence record opened as a PR left OPEN and UNMERGED for owner review; PR number, remote feature SHA, push verification timestamp and CI run identifiers are filled in the follow-up commit on the same branch immediately after the PR is opened and the final head is verified. The PUBLICATION HISTORY recorded by this entry (PRs #74-#79, merges 80ffaf0/5893ce9/82f8ee7/1db64b2/4da3296/1a0a1ae, main-gate runs 47010094108/47012561949/47015357187) is already fully owner-verified — see docs/OPS-PUBLICATION-CLOSEOUT-1.md §1-§2. Failed pre-fix runs (47009684039 on bc015b3, 47010171112 on 82f8ee7) are disclosed in the evidence doc, not hidden: both are the known session-start probe issue fixed by PR #78's hermetic probe; every publication merge commit on main is green.",
+   "ci": [
+    {
+     "runId": "47020646294",
+     "conclusion": "SUCCESS",
+     "subject": "run (event pull_request) for PR #81 on head 6812bb516403d8a7ebd09c77916d97bcba49ed8b — quality job green; verified via the authenticated API while polling to completion"
+    }
+   ],
+   "ciNote": "Closeout evidence record opened as PR #81 (left OPEN and UNMERGED for owner review). Commit b617e64 carried the full evidence (publication history PRs #74-#79, reconciliation, gates); commit 6812bb5 recorded PR #81 and remote SHA verification (ls-remote = local HEAD at push time). CI run 47020646294 (pull_request, head 6812bb5) SUCCESS — verified to completion 2026-12-03. This finalization commit records that run and the final branch tip; by construction it cannot contain its own run id — the branch-final run is disclosed here as the successor run on this commit's head. The PUBLICATION HISTORY recorded by this entry (PRs #74-#79, merges 80ffaf0/5893ce9/82f8ee7/1db64b2/4da3296/1a0a1ae, main-gate runs 47010094108/47012561949/47015357187) is owner-verified — see docs/OPS-PUBLICATION-CLOSEOUT-1.md §1-§2. Failed pre-fix runs (47009684039 on bc015b3, 47010171112 on 82f8ee7) are disclosed there, not hidden: both are the known session-start probe issue fixed by PR #78's hermetic probe; every publication merge commit on main is green.",
    "finalMainSha": "1a0a1ae89716ab306587b101d124b01c6700525a",
    "syncStatus": "SYNCHRONIZED",
    "status": "COMPLETE",
    "evidence": "docs/OPS-PUBLICATION-CLOSEOUT-1.md (publication history table, exact CI run identifiers incl. disclosed failures, census + ancestry proofs + sync counts, B2 reconciliation, four-gate results)",
-   "updatedAt": "2026-12-03T02:33:09Z",
+   "updatedAt": "2026-12-03T02:38:01Z",
    "mergeCommitSha": null
   }
  ],
