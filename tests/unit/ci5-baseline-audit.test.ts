@@ -66,10 +66,12 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(closeout!.pr?.state).toBe('MERGED')
     expect(closeout!.status).toBe('COMPLETE')
     expect(closeout!.syncStatus).toBe('SYNCHRONIZED')
-    const recon = ledger.branchReconciliation as { targetMainSha?: string; fastForwardSyncedCount?: number; finalGate?: string }
-    expect(recon.targetMainSha).toBe('1a0a1ae89716ab306587b101d124b01c6700525a')
-    expect(recon.fastForwardSyncedCount).toBe(52)
+    const recon = ledger.branchReconciliation as { targetMainSha?: string; fastForwardSyncedCount?: number; finalGate?: string; priorRoundNote?: string }
+    expect(recon.targetMainSha).toBe('54b8aa548aae8238040c28bb0bf559496775fdd0')
+    expect(recon.fastForwardSyncedCount).toBe(57)
     expect(recon.finalGate.toLowerCase()).toContain('hygiene condition met')
+    // the prior reconciliation round (target 1a0a1ae, 52 FF + 1 ordinary merge) is preserved, not erased
+    expect(recon.priorRoundNote).toContain('1a0a1ae89716ab306587b101d124b01c6700525a')
   })
 
   test('upload-foundation-1 (PR #82) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit d481086', () => {
@@ -84,19 +86,34 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(uf!.commits).toContain('df1882cfa4e63be1b3b112c0e55e6588d8d5f9ca')
   })
 
-  test('api-surface-governance-1: owner merged PR #84 at head 5d6113a (CP-1..CP-3 in main via b63e01c); CP-4..CP-6 + fixup remain PUBLISHED-AWAITING-OWNER-REVIEW', () => {
+  test('api-surface-governance-1: COMPLETE — both owner merges recorded (PR #84 b63e01c carried CP-1..CP-3, PR #85 54b8aa5 carried CP-4..CP-6), prHistory preserves the #84 head discrepancy', () => {
     const gov = ledger.milestones.find((m) => m.id === 'api-surface-governance-1')
     expect(gov).toBeDefined()
     expect(gov!.branch).toBe('feat/api-surface-governance-1')
     expect(gov!.baseMainSha).toBe('deddaa237c7a4dc0a2547d49bf6faba00ebb3143')
-    expect(gov!.pr?.number).toBe(84)
+    // final integration: follow-up PR #85 merged by the owner 2026-12-03T04:20:12Z
+    expect(gov!.pr?.number).toBe(85)
     expect(gov!.pr?.state).toBe('MERGED')
-    expect(gov!.mergeCommitSha).toBe('b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d')
-    expect(gov!.status).toBe('PUBLISHED-AWAITING-OWNER-REVIEW')
+    expect(gov!.mergeCommitSha).toBe('54b8aa548aae8238040c28bb0bf559496775fdd0')
+    expect(gov!.finalMainSha).toBe('54b8aa548aae8238040c28bb0bf559496775fdd0')
+    expect(gov!.status).toBe('COMPLETE')
+    expect(gov!.syncStatus).toBe('SYNCHRONIZED')
+    // historical merge of PR #84 (b63e01c, CP-1..CP-3 only) preserved verbatim in prHistory
+    const pr84 = (gov as unknown as { prHistory?: { number: number; state: string; mergeCommitSha?: string }[] }).prHistory?.find((p) => p.number === 84)
+    expect(pr84?.state).toBe('MERGED')
+    expect(pr84?.mergeCommitSha).toBe('b63e01ccfedc5d44f85ee1075ee4dbbe6ff9b49d')
+    const pr85 = (gov as unknown as { prHistory?: { number: number; state: string; mergeCommitSha?: string; headSha?: string }[] }).prHistory?.find((p) => p.number === 85)
+    expect(pr85?.state).toBe('MERGED')
+    expect(pr85?.mergeCommitSha).toBe('54b8aa548aae8238040c28bb0bf559496775fdd0')
+    expect(pr85?.headSha).toBe('23782d0b3b28a7b5effaae0ced6404a755f64c71')
     expect(gov!.commits).toContain('fc0d0a33d195c44db321413e58f8431e855d1d5a')
     expect(gov!.commits).toContain('5d6113a3b6e64d2fdc6d1d3582b759721da846bc')
     expect(gov!.commits).toContain('c38a819f3d69295721acfac243af8838cac35ad1')
     expect(gov!.commits).toContain('519c4a1dbaf47f7bdb296b6ea25aff96812b203d')
+    expect(gov!.commits).toContain('23782d0b3b28a7b5effaae0ced6404a755f64c71')
+    const ciRunIds = (gov as unknown as { ci?: { runId: string; conclusion: string }[] }).ci?.map((c) => c.runId)
+    expect(ciRunIds).toContain('47033589662') // PR-head CI #804 on final head 23782d0
+    expect(ciRunIds).toContain('47034483496') // post-merge main CI #805 on 54b8aa5
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
