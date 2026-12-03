@@ -226,13 +226,12 @@ function AcademicReviewSection({ onChanged }: { onChanged: () => void }) {
               </>
             )}
           </div>
-          <div role="tablist" aria-label="Status filter" className="flex gap-2">
+          <div role="group" aria-label="Status filter" className="flex gap-2">
             {(['UNVERIFIED', 'VERIFIED', 'REJECTED', ''] as const).map(s => (
               <button
                 key={s || 'ALL'}
                 type="button"
-                role="tab"
-                aria-selected={statusFilter === s}
+                aria-pressed={statusFilter === s}
                 onClick={() => setStatusFilter(s)}
                 className={cn('rounded-full px-3 py-1 text-xs font-medium transition', statusFilter === s ? 'bg-gold/15 text-gold' : 'text-muted-foreground hover:text-foreground')}
               >

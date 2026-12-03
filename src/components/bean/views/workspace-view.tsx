@@ -208,6 +208,14 @@ export function WorkspaceView() {
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
               <FolderOpen className="h-4 w-4 text-gold" aria-hidden /> My library
             </h2>
+            {/* Screen-reader-only live result count — matches the visible live
+                counts on the catalogue/topics/studio surfaces without adding a
+                visible line (the visible layout is unchanged). */}
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              {filtered.length === 0
+                ? 'No materials match the current search and subject filter.'
+                : `${filtered.length} ${filtered.length === 1 ? 'material' : 'materials'} shown`}
+            </p>
             {filtered.length === 0 ? (
               <div className="mt-4">
                 <EmptyState

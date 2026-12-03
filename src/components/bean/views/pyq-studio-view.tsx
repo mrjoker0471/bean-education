@@ -646,7 +646,7 @@ function ReviewTab({ onChanged }: { onChanged: () => void }) {
           <Input aria-label="Filter by year" type="number" placeholder="Year" value={year} onChange={e => setYear(e.target.value)} className="border-border bg-card" />
           <Input aria-label="Search question text" placeholder="Search text…" value={q} onChange={e => setQ(e.target.value)} className="border-border bg-card" />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground" aria-live="polite" aria-atomic="true">
           {loading ? 'Loading…' : `${data?.length ?? 0} shown · ${total} match the filters`}
           {status === '' && ' · rejection of an already-verified row is not possible here (deliberate downgrades are a separate curation action)'}
         </p>

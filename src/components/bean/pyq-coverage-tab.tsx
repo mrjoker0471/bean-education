@@ -226,7 +226,7 @@ export function CoverageTab({ onNavigateTab }: { onNavigateTab: (tab: StudioTab)
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
         <ListFilter className="h-3.5 w-3.5" aria-hidden /> Question filters (scope the counts; topic eligibility always reflects what students can practice now)
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Question source and verification filters" className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">Source:</span>
         <Chip active={sourceFilter === ''} label="All" onClick={() => clearScopeOnFilterChange(() => setSourceFilter(''))} />
         {(Object.keys(SOURCE_LABELS) as Exclude<SourceFilter, ''>[]).map(s => (
