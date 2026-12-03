@@ -13,7 +13,7 @@
 //      recorded decisions are retained per the retention rules).
 
 import { NextResponse, type NextRequest } from 'next/server'
-import { requireStudent } from '@/lib/auth'
+import { requireStudent, sameOrigin } from '@/lib/auth'
 import { resolveReviewerProfile, reviewerDbFromPrisma } from '@/lib/ci/fleet/reviewers'
 import {
   CI7_PILOT_CONSENT_POINTS,
@@ -61,6 +61,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const student = await requireStudent()
     if (!student) return NextResponse.json({ error: 'Sign in required' }, { status: 401 })
     let body: Record<string, unknown>
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const student = await requireStudent()
     if (!student) return NextResponse.json({ error: 'Sign in required' }, { status: 401 })
     let body: Record<string, unknown>

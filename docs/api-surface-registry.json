@@ -1,0 +1,2796 @@
+{
+  "generatedBy": "API-SURFACE-GOVERNANCE-1 (docs/API-SURFACE-GOVERNANCE-1.md)",
+  "baseMain": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143",
+  "census": {
+    "totalRoutes": 237,
+    "withInternalCaller": 215,
+    "governanceSurfaceAudited": 22
+  },
+  "countingRule": "internalCaller = at least one non-comment code-line reference to the route path pattern (dynamic segments matched as [^/]+) in src/ excluding src/app/api. Comment-only mentions do not count. See docs/API-SURFACE-GOVERNANCE-1.md §1 for the reconciliation with the historical P1 count of 24.",
+  "classificationsLegend": {
+    "1-active-internal-consumer": "route has a live internal client caller",
+    "2-external-automation-consumer": "consumed by external/browser/automation actors outside the SPA",
+    "3-administrator-curator-workflow": "admin/curator console surface (wired or documented planned)",
+    "4-server-to-server-consumer": "external provider callback (signature-authenticated)",
+    "5-no-known-consumer-contract-preserved": "no known caller; contract deliberately preserved",
+    "6-candidate-for-retirement": "candidate for retirement pending owner approval (none assigned)"
+  },
+  "routes": [
+    {
+      "route": "/api/academic/batches",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/courses",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/courses/[slug]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/coverage",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/import",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/papers",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/questions",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/semesters",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/structure",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/academic/tests/start",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/account",
+      "methods": [
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/eligibility",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/eligibility/[reviewId]/decision",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/opportunities",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/opportunities/[opportunityId]/moderation",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/reports",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/career/reports/[reportId]/action",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/adjudications",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)+independence-gates",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-domain-validation.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/assignments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/assignments/[assignmentId]/cancel",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-review-assignments.test.ts (import only pre-CP4)",
+        "tests/unit/api-surface-governance.test.ts (CP-4)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/assignments/[assignmentId]/reassign",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-review-assignments.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/audit-export",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-reliability.test.ts (lib-level)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/benchmarks/datasets",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/benchmarks/runs",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-benchmark-programme.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/benchmarks/runs/compare",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-benchmark-programme.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/language/benchmark",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci4-language.test.ts (lib-level)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/language/capabilities",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/language/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-language-governance.test.ts (lib-level)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/renewals",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-reliability.test.ts (lib-level)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/renewals/[demandId]/resolve",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-reliability.test.ts (lib-level)"
+      ]
+    },
+    {
+      "route": "/api/admin/ci5/report-audits",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/reviewers",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci5/reviewers/[profileId]/action",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/applications",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/applications/[profileId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/applications/[profileId]/info-request",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/applications/[profileId]/verification",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/evidence/[evidenceId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/invitations",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/invitations/[invitationId]/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci6/reporting",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci7/disagreements",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci7-disagreement.test.ts",
+        "tests/unit/ci7-security-acceptance.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci7/evaluation-readiness",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/ci/fleet/pilot.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/ci7/pilot/activate",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)+VERIFIED-pack-gate",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci7-activation.test.ts",
+        "tests/unit/ci7-security-acceptance.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci7/pilot/deactivate",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)ungated-by-design",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci7-activation.test.ts",
+        "tests/unit/ci7-security-acceptance.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci7/pilot/status",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci7-activation.test.ts",
+        "tests/unit/ci7-security-acceptance.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/ci7/reporting",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci6-verification-workbench.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/classroom-intelligence/disputes",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/classroom-intelligence/disputes/[id]/action",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/classroom-intelligence/reports/[reportId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/knowledge/packs",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci4-curator.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/knowledge/packs/[packId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci4-curator.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/knowledge/packs/[packId]/review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "3-administrator-curator-workflow",
+      "authentication": "session-cookie+requireAdmin(ADMIN)+CI5D-qualification",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci4-curator.test.ts",
+        "tests/unit/ci5-domain-validation.test.ts"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/organizations/[orgId]/audit",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/organizations/[orgId]/verification",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/teach/applications",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/teach/applications/[id]/review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/appeals",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/appeals/[appealId]/action",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/complaints",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/complaints/[id]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/complaints/[id]/action",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/overview",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/reviews",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/reviews/[reviewId]/moderate",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/teachers",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/admin/trust/teachers/[teacherProfileId]/actions",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/attempts/[id]",
+      "methods": [
+        "GET",
+        "PATCH",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/attempts/[id]/result",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/account/delete",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/account/export",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/claim-guest",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/google/callback",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "oauth-state+nonce+pkce",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/oauth-routes.test.ts",
+        "tests/unit/oauth-google.test.ts"
+      ]
+    },
+    {
+      "route": "/api/auth/google/complete",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/auth-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/google/link",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/auth-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/google/start",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/auth-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/google/status",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/login",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/logout",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/me",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/auth/register",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/bean/chat",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/applications/[applicationId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/applications/[applicationId]/withdraw",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/credentials",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/credentials/[credentialId]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/credentials/[credentialId]/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/credentials/issue",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/eligibility",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/employer/applications/[employerApplicationId]/status",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/employer/candidates",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/employer/opportunities",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/employer/opportunities/[employerOpportunityId]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/employer/opportunities/[employerOpportunityId]/applications",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/my-applications",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/opportunities",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/opportunities/[opportunityId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/opportunities/[opportunityId]/apply",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/profile",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/projects",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/projects/[projectId]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/reports",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/skills",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/career/skills/[skillId]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/catalog",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments/[assignmentId]/language-review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments/[assignmentId]/pack-review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments/[assignmentId]/recuse",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments/[assignmentId]/report-audit",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/assignments/[assignmentId]/start",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/availability",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewer/benchmarks/labels",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "5-no-known-consumer-contract-preserved",
+      "authentication": "session-cookie+reviewer-profile-binding(ACTIVE,scoped)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci5-benchmark-programme.test.ts"
+      ]
+    },
+    {
+      "route": "/api/ci5/reviewer/report-view",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx"
+      ],
+      "governanceSurface": true,
+      "classification": "1-active-internal-consumer",
+      "authentication": "session-cookie+reviewer-profile+assignment-binding",
+      "lifecycleStatus": "ACTIVE",
+      "tests": [
+        "tests/unit/ci5-report-audit.test.ts"
+      ]
+    },
+    {
+      "route": "/api/ci5/reviewers/apply",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/ci5-reviewer-governance.tsx",
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/application",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/disclosure",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/evidence",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/evidence/[evidenceId]",
+      "methods": [
+        "GET",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/info-requests/[requestId]/answer",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci5/reviewers/me/pilot-consent",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "2-external-automation-consumer",
+      "authentication": "session-cookie+reviewer-profile-binding(APPROVED/ACTIVE for POST)",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/ci7-cohort.test.ts",
+        "tests/unit/ci7-security-acceptance.test.ts"
+      ]
+    },
+    {
+      "route": "/api/ci5/reviewers/me/withdraw",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci6/domains",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci6/experts",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-directory-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/ci6/invitations/claim",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/expert-apply-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/exams",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/exams/[slug]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/healthz",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learn/class-summaries",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/actions",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/diagnostic",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/mastery",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/mistakes",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/mistakes/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/overview",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/plan",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/plan/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/revision",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/legal/accept",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/components/bean/views/legal-acceptance-view.tsx"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/legal/config",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/materials",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/materials/[id]",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/materials/[id]/file",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/materials/[id]/retry",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/announcements",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/announcements/[announcementId]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/assignments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/classes",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/groups",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/groups/[groupId]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/groups/[groupId]/enrollments",
+      "methods": [
+        "POST",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/invitations",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/invitations/[invitationId]/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/members",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/members/[orgMemberId]",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/resources",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/resources/[resourceId]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/[id]/submit",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/assignments/[assignmentId]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/assignments/[assignmentId]/submissions",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/assignments/[assignmentId]/submissions/[submissionId]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/organizations/invitations/accept",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pdf",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/privacy-request",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/progress",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/batches",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/candidates",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/candidates/[id]/discard",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/candidates/[id]/promote",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/coverage",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/import",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/questions",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/pyq/review",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/resources/[id]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/attempts/[id]/explain",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/attempts/[id]/explanations",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/chat",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/generate",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/research",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/research/[id]",
+      "methods": [
+        "GET",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/research/[id]/followup",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/studio",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/studio/[id]",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/studio/cleanup",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/tests/[id]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/tests/[id]/start",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/topics",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/riishe/weak-topics",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/student/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/student/goals",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/student/goals/[id]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/student/profile",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/appeals",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/application",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts",
+        "src/lib/teacher-intent.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/attendance",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/book",
+      "methods": [
+        "POST",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/cancel",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/evaluation",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/attendance",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/end",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/moderate",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/observer",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/start",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/status",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/token",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/live/whiteboard",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/publish",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/reviews",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classes/[id]/unpublish",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence/disputes",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence/disputes/[id]/reconsider",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence/reports/[reportId]",
+      "methods": [
+        "DELETE"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence/reports/[reportId]/dispute",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/classroom-intelligence/trends",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/complaints",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/complaints/[id]",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/my-bookings",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/my-classes",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/reviews/[reviewId]",
+      "methods": [
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/reviews/[reviewId]/flag",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/reviews/[reviewId]/response",
+      "methods": [
+        "POST",
+        "PATCH"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/teachers",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/teachers/[id]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/teach/trust",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/tests/revision-check",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/tests/start",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/topics/[id]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/webhooks/livekit",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": true,
+      "classification": "4-server-to-server-consumer",
+      "authentication": "livekit-jwt-signature+sha256-body-binding",
+      "lifecycleStatus": "ACTIVE-PRESERVED",
+      "tests": [
+        "tests/unit/live-webhook-route.test.ts"
+      ]
+    }
+  ]
+}

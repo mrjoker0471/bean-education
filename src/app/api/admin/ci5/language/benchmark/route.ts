@@ -7,8 +7,9 @@
 // recorded. VERIFIED stays reachable only through the qualified bilingual
 // review path.
 
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { requireAdmin } from '@/lib/teach'
+import { sameOrigin } from '@/lib/auth'
 import { runCi4LanguageBenchmark } from '@/lib/ci/fleet/language'
 import { persistLanguageMeasurement, languageGovernanceDbFromPrisma, computeBenchmarkChecksum, LanguageGovernanceDb } from '@/lib/ci/fleet/language-governance'
 import { TEXT_BENCHMARK_CASES, CI4_TERMINOLOGY_CASES, CI4_BENCHMARK_VERSION } from '@/lib/ci/fleet/language'
@@ -17,8 +18,9 @@ import { db } from '@/lib/db'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
+    if (!sameOrigin(req)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 })
     const guard = await requireAdmin()
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status })
 
