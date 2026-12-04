@@ -113,7 +113,9 @@ export async function loadLearnerTopicState(guestId: string, topicIds: string[],
   const revisionByTopic = new Map(revisionRows.map(r => [r.topicId, r]))
   const mistakesByTopic = new Map(mistakeCounts.map(r => [r.topicId, r._count._all]))
   const repeatGapByTopic = new Map(repeatGapCounts.map(r => [r.topicId, r._count._all]))
-  const bankByTopic = new Map(bankCounts.map(r => [r.topicId, r._count._all]))
+  const bankByTopic = new Map(
+    bankCounts.filter((r): r is typeof r & { topicId: string } => r.topicId !== null).map(r => [r.topicId, r._count._all]),
+  )
 
   const stateByRefId = new Map<string, Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'>>()
   for (const row of masteryRows) {

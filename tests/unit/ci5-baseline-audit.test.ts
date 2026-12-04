@@ -121,12 +121,18 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(lf).toBeDefined()
     expect(lf!.branch).toBe('feat/list-filter-experience-1')
     expect(lf!.baseMainSha).toBe('a7948615bf88741250e134dc4941654746f34f8a')
-    // final integration: PR #87 merged by owner 05:07:01Z (CP-1 head); PR #88 merged by owner 05:45:29Z (CP-2..CP-6)
-    expect(lf!.pr?.number).toBe(89) // finalization records PR (OPEN/UNMERGED for owner review)
-    expect(lf!.mergeCommitSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
-    expect(lf!.finalMainSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
+    // final integration: PR #87 merged by owner 05:07:01Z (CP-1 head); PR #88 merged by owner 05:45:29Z (CP-2..CP-6);
+    // DATED CORRECTION 2026-12-04 (owner directive, part of LEARNING-INTELLIGENCE-FOUNDATION-1): the finalization
+    // PR #89 was merged by the owner at 06:04:19Z — merge commit 6248de3c = live main — and the ledger's
+    // operational fields were corrected append-only (historical #87/#88 prHistory entries preserved verbatim below).
+    expect(lf!.pr?.number).toBe(89)
+    expect(lf!.pr?.state).toBe('MERGED')
+    expect(lf!.mergeCommitSha).toBe('6248de3c8f2ae2ecdf84e968856990a0a200fe0e')
+    expect(lf!.finalMainSha).toBe('6248de3c8f2ae2ecdf84e968856990a0a200fe0e')
     expect(lf!.status).toBe('COMPLETE')
-    expect(lf!.syncStatus).toBe('SYNCHRONIZED')
+    // PENDING honestly records the branch being 1 behind main (the merge commit itself)
+    // until the branch-hygiene fast-forward push round completes.
+    expect(lf!.syncStatus).toBe('PENDING')
     const hist = (lf as unknown as { prHistory?: { number: number; state: string; mergeCommitSha?: string; headSha?: string }[] }).prHistory
     const p87 = hist?.find((p) => p.number === 87)
     expect(p87?.state).toBe('MERGED')
@@ -134,14 +140,26 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(p87?.headSha).toBe('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
     const p88 = hist?.find((p) => p.number === 88)
     expect(p88?.state).toBe('MERGED')
-    expect(p88?.mergeCommitSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493')
+    expect(p88?.mergeCommitSha).toBe('efd3c9c05f1930d51a29a11ecd8a062cb950d493') // preserved verbatim
+    const p89 = hist?.find((p) => p.number === 89)
+    expect(p89?.state).toBe('MERGED')
+    expect(p89?.headSha).toBe('1e366895d5dbfb383076aa1e88d5447c4e4e97dc')
+    expect(p89?.mergeCommitSha).toBe('6248de3c8f2ae2ecdf84e968856990a0a200fe0e')
+    expect(p89?.mergedAt).toBe('2026-12-03T06:04:19Z')
+    expect(p89?.mergedBy).toBe('mrjoker0471')
     expect(lf!.commits).toContain('16e8c8ffc0aa4dbd6ed2554c7e9416f39d4942f5')
     expect(lf!.commits).toContain('57319bc0827d5b16ee03c7ba189d1380b19931e7')
     expect(lf!.commits).toContain('564b7d595fb503e348e320b29768b3c7a9c9f37a')
     expect(lf!.commits).toContain('3df18591176d1eba1488402929157ebdc6d1561c')
+    // appended by the 2026-12-04 correction (all three ancestor-proven against live main)
+    expect(lf!.commits).toContain('821e0d42437246fe979d924bafaca5c2bb07bfb9')
+    expect(lf!.commits).toContain('c5550f8a8339087edb61244a4708ebd841c501e0')
+    expect(lf!.commits).toContain('1e366895d5dbfb383076aa1e88d5447c4e4e97dc')
     const ciRunIds = (lf as unknown as { ci?: { runId: string; conclusion: string }[] }).ci?.map((c) => c.runId)
     expect(ciRunIds).toContain('47040206288') // post-merge main gate on 1d83ffb
     expect(ciRunIds).toContain('47044913844') // post-merge main gate on efd3c9c
+    expect(ciRunIds).toContain('47045921401') // PR #89 required check on final head 1e366895
+    expect(ciRunIds).toContain('47047246626') // post-merge main CI on 6248de3c
   })
 
   test('exam-lock-1 (PR #58) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit 0c154f69', () => {
