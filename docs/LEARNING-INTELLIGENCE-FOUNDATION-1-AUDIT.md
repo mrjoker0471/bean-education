@@ -125,3 +125,58 @@ Consequences for this milestone:
 2. Mastery states inherit Phase 3B semantics exactly; any upstream change (thresholds, bands) flows through automatically — the graph adds no second truth.
 3. Unmapped document activity is attempt-derived (submitted/timed-out RIISHE tests, bounded scan) — document reads and studio completions are deliberately **not** evidence and are not shown as such.
 4. CI-run verification for the preceding ledger correction relied on the owner-verified directive references (GitHub API rate limit + absent auth facility at correction time); recorded with provenance in the ledger JSON and to be re-verified when the facility is present.
+
+---
+
+## 8. DATED CORRECTION — 2026-12-04 (append-only; sections 1–7 preserved as written)
+
+Section 3.2 ("Academic domain does not exist — decisive finding") and the related
+decisions in sections 4, 5 and 7 were **wrong**, and the implementation that
+followed them initially shipped a reserved-but-inert academic adapter. The
+correction was made the same day, before publication:
+
+**What actually happened.** The audit ran against a stale sandbox working tree
+(local checkout at a pre-2026-11-30 snapshot) in which the ACADEMIC-CATALOG-1
+files sat as untracked leftovers, invisible to the git-anchored audit searches.
+The milestone baseline — `origin/main` `6248de3c8f2ae2ecdf84e968856990a0a200fe0e`,
+independently verified via `git ls-remote` — does contain the full academic
+domain, merged as **ACADEMIC-CATALOG-1 (PR #65, 2026-11-30**, migration
+`20261130010345_academic_catalog_1`**)**:
+
+- Models: `AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit →
+  AcademicTopic` plus `AcademicQuestion` (five-way source separation; only
+  curator-verified `VERIFIED` rows are selectable for practice — the same
+  honesty rule as the exam bank).
+- `Attempt` carries `source = 'ACADEMIC'` and `academicCourseId` /
+  `academicPaperId` / `academicTopicId` plain references (no FK — attempt
+  history survives catalogue edits, mirroring `TopicMastery.topicId`).
+- Ownership and visibility are real and established: `canViewCourse` /
+  `canPracticeInCourse` (PRIVATE = owner only; ORG = active members; PUBLIC =
+  everyone when PUBLISHED), `resolveAcademicViewer` (session identity + ACTIVE
+  organization memberships), org-scoped management and moderation.
+
+**What the audit missed and the implementation then covered.** The scoring path
+was already trustworthy for per-question academic evidence (server-side scoring
+through the shared BANK | RIISHE | ACADEMIC adapter; `perTopicJson` keys for
+academic attempts are real AcademicTopic ids), and no academic mastery existed.
+Per the directive's primary branch ("Where reliable per-question evidence
+exists, implement academic topic mastery using the same deterministic evidence
+semantics"), the milestone therefore adds:
+
+- `AcademicTopicMastery` (additive migration `20261204090000`), deliberately
+  separate from `TopicMastery`, with the identical deterministic semantics and
+  the full learner-lifecycle integration (claim-guest, privacy export, both
+  deletion flows, guest purge).
+- The real academic graph adapter: domain-qualified `academic:` node ids, the
+  `assembleAcademicTree` engine, visibility-filtered course selection, and
+  honest disclosure of what remains exam-only today (the mistake ledger, the
+  spaced-revision ladder and diagnostics are exam-catalogue scoped; academic
+  topic detail reports `mistakes.supported = false` with a verbatim note rather
+  than fabricating those records).
+
+**Lessons recorded.** (1) Audit conclusions must be pinned to a verified
+`git ls-tree origin/main` of the actual baseline, not to a working tree that a
+sandbox may have re-rooted on an older commit. (2) The task's audit-first rule
+worked: the error was caught before publication by cross-checking the ledger
+(A `academic-catalog-1 — COMPLETE — PR 65`) against the audit's claim, and the
+correction — including this document — is itself part of the milestone record.

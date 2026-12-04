@@ -148,3 +148,5 @@ Verified facts recorded in the JSON the same day (append-only ciNote addendum):
 | Upload-Foundation-1 | feat/upload-foundation-1 | #82 | `d481086` | COMPLETE (per ledger JSON) |
 | API-Surface-Governance-1 | feat/api-surface-governance-1 | #84 + #85 | `54b8aa5` | COMPLETE (per ledger JSON) |
 | LIST-FILTER-EXPERIENCE-1 | feat/list-filter-experience-1 | #87 + #88 + #89 | `6248de3` | COMPLETE (corrected 2026-12-04 — see dated correction above) |
+
+| Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | (opened at publication) | (pending owner merge) | IN_PROGRESS (graph + academic mastery + Knowledge Map implemented; ledger updated at publication per the established maintenance pattern — this entry's own SHAs cannot be self-recorded before push) |
