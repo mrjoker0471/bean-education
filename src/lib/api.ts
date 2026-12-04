@@ -148,6 +148,7 @@ import type {
   MistakeItemDTO,
   ActionsResponseDTO,
 } from './learning/dto'
+import type { KnowledgeMapDTO, AcademicDomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
 import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
@@ -1376,4 +1377,17 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ guestId, scopeType: scope.scopeType, scopeId: scope.scopeId }),
     }),
+  // ─── Learning Intelligence Graph (LEARNING-INTELLIGENCE-FOUNDATION-1) ────
+  learningGraph: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; tz?: string } = {}) => {
+    const qs = new URLSearchParams({ guestId })
+    if (opts.domain) qs.set('domain', opts.domain)
+    if (opts.examSlug) qs.set('examSlug', opts.examSlug)
+    if (opts.tz) qs.set('tz', opts.tz)
+    return jsonFetch<{ map: KnowledgeMapDTO | AcademicDomainMapDTO }>(`/api/learning/graph?${qs.toString()}`)
+  },
+  learningGraphTopic: (guestId: string, nodeId: string, tz?: string) => {
+    const qs = new URLSearchParams({ guestId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ detail: GraphTopicDetailDTO }>(`/api/learning/graph/topic/${encodeURIComponent(nodeId)}?${qs.toString()}`)
+  },
 }

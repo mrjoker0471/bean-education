@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/bean/empty-state'
+import { STATUS_META } from '@/components/bean/learning/status-meta'
+import { KnowledgeMapSection } from '@/components/bean/learning/knowledge-map'
 import { useAppStore } from '@/lib/store'
 import { api, learnerTimezone } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -51,14 +53,8 @@ import {
 // The browser's IANA timezone — sent once with every day-keyed learning request.
 const LEARNER_TZ = learnerTimezone()
 
-const STATUS_META: Record<MasteryStatus, { label: string; className: string }> = {
-  NOT_ASSESSED: { label: 'Not assessed', className: 'border-border text-muted-foreground bg-muted' },
-  INSUFFICIENT_EVIDENCE: { label: 'Thin evidence', className: 'border-border text-muted-foreground bg-muted' },
-  LEARNING: { label: 'Learning', className: 'border-destructive/40 text-destructive bg-destructive/10' },
-  DEVELOPING: { label: 'Developing', className: 'border-gold/40 text-gold bg-gold/10' },
-  STRONG: { label: 'Strong', className: 'border-success/40 text-success bg-success/10' },
-  NEEDS_REVISION: { label: 'Needs revision', className: 'border-destructive bg-destructive/20 text-destructive' },
-}
+// STATUS_META is shared with the knowledge map (src/components/bean/learning/status-meta.ts)
+// so both surfaces render identical, readable status labels.
 
 const TASK_KIND_LABEL: Record<string, string> = {
   REVISE_TOPIC: 'Spaced revision',
@@ -256,6 +252,11 @@ function LearningData({ onRetry }: { onRetry: () => void }) {
           </p>
         )}
       </header>
+
+      {/* ── Learning Intelligence Graph: the curriculum knowledge map ── */}
+      <div className="mt-8">
+        <KnowledgeMapSection guestId={guestId} />
+      </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* ── Left column ── */}
