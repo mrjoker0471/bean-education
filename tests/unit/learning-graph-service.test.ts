@@ -29,8 +29,9 @@ mock.module('@/lib/db', () => {
   return { db: client }
 })
 
-const { buildKnowledgeMap, buildTopicDetail } = await import('@/lib/learning/graph-service')
+const { buildKnowledgeMap, buildTopicDetail, buildAcademicTopicDetail } = await import('@/lib/learning/graph-service')
 const { recomputeTopicMastery } = await import('@/lib/learning/mastery')
+const { recomputeAcademicTopicMastery } = await import('@/lib/learning/academic-mastery')
 
 beforeAll(() => {
   execFileSync('bun', ['x', 'prisma', 'db', 'push', '--skip-generate'], {
@@ -285,13 +286,14 @@ describe('buildKnowledgeMap — real persistence', () => {
     expect(countTopics(map.tree)).toBe(5)
   })
 
-  it('reports the academic domain honestly — available:false, nothing fabricated', async () => {
+  it('serves the academic domain with visible courses only (guest viewer)', async () => {
+    // No academic catalogue seeded yet → honest empty list, never fabricated.
     const academic = (await buildKnowledgeMap(OWNER, { domain: 'ACADEMIC' })) as Extract<Awaited<ReturnType<typeof buildKnowledgeMap>>, { domain: 'ACADEMIC' }>
     expect(academic.domain).toBe('ACADEMIC')
-    expect(academic.available).toBe(false)
-    expect(academic.reason).toContain('not part of BEAN yet')
-    expect(academic.reservedNodeIdPrefix).toBe('academic')
-    expect(academic.plannedCatalogue).toContain('AcademicCourse')
+    expect(academic.available).toBe(true)
+    expect(academic.courses).toEqual([])
+    expect(academic.selectedCourse).toBeNull()
+    expect(academic.tree).toBeNull()
   })
 
   it('answers an unknown exam slug with an honest empty map — not an error', async () => {
@@ -364,5 +366,149 @@ describe('buildTopicDetail — real persistence', () => {
     expect(detail!.verifiedBank).toBe(0)
     expect(detail!.diagnosticAvailable).toBe(false)
     expect(detail!.nextStep.kind).toBe('NONE')
+  })
+})
+
+
+// ─── Academic domain — real persistence ────────────────────────────────────────
+
+const AC_COURSE = { id: 'ac-1', slug: 'btech-cs-fixture', title: 'B.Tech CS (graph fixture)', ownerId: 'student-owner-fixture' }
+const AC_SEM = { id: 'asem-1', courseId: AC_COURSE.id, semesterNumber: 1, label: 'Odd Semester 2025' }
+const AC_PAPER = { id: 'apap-1', semesterId: AC_SEM.id, title: 'Data Structures', paperCode: 'CS201', durationMin: 60, totalQuestions: 10, order: 1 }
+const AC_UNIT = { id: 'aun-1', paperId: AC_PAPER.id, title: 'Linear structures', order: 1 }
+const AC_TOPICS = [
+  { id: 'atop-1', unitId: AC_UNIT.id, title: 'Linked lists', order: 1 },
+  { id: 'atop-2', unitId: AC_UNIT.id, title: 'Stacks and queues', order: 2 },
+]
+
+describe('academic domain — real persistence', () => {
+  beforeAll(async () => {
+    await client.academicCourse.create({ data: { ...AC_COURSE, visibility: 'PUBLIC', publicationStatus: 'PUBLISHED' } })
+    await client.academicSemester.create({ data: AC_SEM })
+    await client.academicPaper.create({ data: AC_PAPER })
+    await client.academicUnit.create({ data: AC_UNIT })
+    await client.academicTopic.createMany({ data: AC_TOPICS })
+    const questionData: Parameters<PrismaClient['academicQuestion']['createMany']>[0]['data'] = []
+    const mk = (id: string, topicId: string) => ({
+      id,
+      paperId: AC_PAPER.id,
+      unitId: AC_UNIT.id,
+      topicId,
+      canonicalSlug: id,
+      text: `${id}?`,
+      optionsJson: JSON.stringify(['a', 'b', 'c', 'd']),
+      correctIndex: 0,
+      explanation: 'fixture',
+      verificationStatus: 'VERIFIED',
+      academicHash: `hash-${id}`,
+      createdBy: 'student-owner-fixture',
+      sourceType: 'ORIGINAL',
+    })
+    for (const t of AC_TOPICS) for (let i = 1; i <= 6; i++) questionData.push(mk(`aq-${t.id}-${i}`, t.id))
+    await client.academicQuestion.createMany({ data: questionData })
+
+    // Owner evidence: STRONG on atop-1 (6 distinct correct), INSUFFICIENT on atop-2 (3).
+    let n = 0
+    const attempt = (answers: Record<string, number>, questionIds: string[]) => {
+      n += 1
+      return {
+        id: `aa-${n}`,
+        guestId: OWNER,
+        title: `Academic fixture set ${n}`,
+        examLabel: 'B.Tech CS (graph fixture)',
+        configJson: JSON.stringify({ count: questionIds.length, durationMin: 60, marksPerQuestion: 1, negativeMark: 0 }),
+        questionIdsJson: JSON.stringify(questionIds),
+        answersJson: JSON.stringify(answers),
+        perTopicJson: JSON.stringify(
+          Object.fromEntries(Object.entries(
+            questionIds.reduce<Record<string, { name: string; correct: number; total: number }>>((acc, qid) => {
+              const topicId = qid.startsWith('aq-atop-1') ? 'atop-1' : 'atop-2'
+              acc[topicId] = acc[topicId] ?? { name: topicId, correct: 0, total: 0 }
+              acc[topicId].total += 1
+              if (answers[qid] === 0) acc[topicId].correct += 1
+              return acc
+            }, {}),
+          ).map(([k, v]) => [k, v])),
+        ),
+        status: 'SUBMITTED',
+        source: 'ACADEMIC',
+        academicCourseId: AC_COURSE.id,
+        academicPaperId: AC_PAPER.id,
+        startedAt: new Date(T0.getTime() + n * 60_000),
+        submittedAt: new Date(T0.getTime() + n * 60_000 + 60_000),
+      }
+    }
+    await client.attempt.create({ data: attempt({ 'aq-atop-1-1': 0, 'aq-atop-1-2': 0, 'aq-atop-1-3': 0 }, ['aq-atop-1-1', 'aq-atop-1-2', 'aq-atop-1-3']) })
+    await client.attempt.create({ data: attempt({ 'aq-atop-1-4': 0, 'aq-atop-1-5': 0, 'aq-atop-1-6': 0 }, ['aq-atop-1-4', 'aq-atop-1-5', 'aq-atop-1-6']) })
+    await client.attempt.create({ data: attempt({ 'aq-atop-2-1': 0, 'aq-atop-2-2': 0, 'aq-atop-2-3': 0 }, ['aq-atop-2-1', 'aq-atop-2-2', 'aq-atop-2-3']) })
+    await recomputeAcademicTopicMastery(OWNER)
+  })
+
+  it('joins the real AcademicTopicMastery rows into the academic tree', async () => {
+    const map = (await buildKnowledgeMap(OWNER, { domain: 'ACADEMIC', courseSlug: AC_COURSE.slug })) as Extract<Awaited<ReturnType<typeof buildKnowledgeMap>>, { domain: 'ACADEMIC' }>
+    expect(map.domain).toBe('ACADEMIC')
+    expect(map.available).toBe(true)
+    expect(map.courses.length).toBe(1)
+    expect(map.selectedCourse?.slug).toBe(AC_COURSE.slug)
+    expect(map.tree?.nodeId).toBe('academic:btech-cs-fixture')
+    const visit = (node: any): any => (node.nodeId === 'academic:btech-cs-fixture:1:apap-1:aun-1:atop-1' ? node : node.nodeType === 'BRANCH' ? node.children.map(visit).find(Boolean) ?? null : null)
+    const strong = visit(map.tree)
+    expect(strong.state.masteryStatus).toBe('STRONG')
+    expect(strong.state.distinctEvidence).toBe(6)
+    expect(strong.state.verifiedBank).toBe(6)
+    expect(map.courseCoverage?.totalTopics).toBe(2)
+    expect(map.courseCoverage?.topicsWithEvidence).toBe(2)
+    expect(map.courseCoverage?.totalDistinctEvidence).toBe(9)
+  })
+
+  it('keeps private academic courses invisible to strangers and visible to the owner', async () => {
+    await client.academicCourse.create({
+      data: { id: 'ac-private', slug: 'private-course-fixture', title: 'Private fixture course', ownerId: 'student-owner-fixture', visibility: 'PRIVATE', publicationStatus: 'DRAFT' },
+    })
+    const ownerViewer = { studentId: 'student-owner-fixture', role: null, activeOrgIds: [] }
+    const asOwner = (await buildKnowledgeMap(OWNER, { domain: 'ACADEMIC' }, new Date(), ownerViewer)) as Extract<Awaited<ReturnType<typeof buildKnowledgeMap>>, { domain: 'ACADEMIC' }>
+    expect(asOwner.courses.map(c => c.slug).sort()).toEqual(['btech-cs-fixture', 'private-course-fixture'])
+
+    const strangerMap = (await buildKnowledgeMap(OWNER, { domain: 'ACADEMIC' }, new Date(), { studentId: null, role: null, activeOrgIds: [] })) as Extract<Awaited<ReturnType<typeof buildKnowledgeMap>>, { domain: 'ACADEMIC' }>
+    expect(strangerMap.courses.map(c => c.slug)).toEqual(['btech-cs-fixture'])
+
+    // A stranger requesting the private course directly gets an honest empty selection.
+    const privateAttempt = (await buildKnowledgeMap(OWNER, { domain: 'ACADEMIC', courseSlug: 'private-course-fixture' }, new Date(), { studentId: null, role: null, activeOrgIds: [] })) as Extract<Awaited<ReturnType<typeof buildKnowledgeMap>>, { domain: 'ACADEMIC' }>
+    expect(privateAttempt.selectedCourse).toBeNull()
+    expect(privateAttempt.tree).toBeNull()
+
+    // Topic detail in a private course: owner OK, stranger 404-equivalent.
+    const detailOwner = await buildAcademicTopicDetail(OWNER, 'academic:private-course-fixture:1:x:y:z', new Date(), ownerViewer)
+    expect(detailOwner).toBeNull() // node ids do not resolve (no structure) — no leak either way
+    void detailOwner
+  })
+
+  it('serves academic topic detail with the honest exam-feature gaps', async () => {
+    const detail = await buildAcademicTopicDetail(OWNER, 'academic:btech-cs-fixture:1:apap-1:aun-1:atop-1')
+    expect(detail).not.toBeNull()
+    expect(detail!.domain).toBe('ACADEMIC')
+    expect(detail!.curriculum.course.title).toBe(AC_COURSE.title)
+    expect(detail!.curriculum.paper.paperCode).toBe('CS201')
+    expect(detail!.mastery.status).toBe('STRONG')
+    expect(detail!.revision).toBeNull()
+    expect(detail!.mistakes.supported).toBe(false)
+    expect(detail!.mistakes.note).toContain('government-exam practice')
+    expect(detail!.diagnosticAvailable).toBe(false)
+    expect(detail!.relatedActions).toEqual([])
+    expect(detail!.nextStep.kind).toBe('PRACTICE')
+  })
+
+  it('chains a private course visibility check into detail (stranger gets null)', async () => {
+    await client.academicSemester.create({ data: { id: 'asem-p', courseId: 'ac-private', semesterNumber: 1 } }).catch(() => undefined)
+    await client.academicPaper.create({ data: { id: 'apap-x', semesterId: 'asem-p', title: 'Private paper', durationMin: 30, totalQuestions: 5, order: 1 } }).catch(() => undefined)
+    await client.academicUnit.create({ data: { id: 'aun-p2', paperId: 'apap-x', title: 'Private unit', order: 1 } }).catch(() => undefined)
+    await client.academicTopic.create({ data: { id: 'atop-p', unitId: 'aun-p2', title: 'Private topic', order: 1 } }).catch(() => undefined)
+    const ownerViewer = { studentId: 'student-owner-fixture', role: null, activeOrgIds: [] }
+    const stranger = { studentId: null, role: null, activeOrgIds: [] }
+    const asStranger = await buildAcademicTopicDetail(OWNER, 'academic:private-course-fixture:1:apap-x:aun-p2:atop-p', new Date(), stranger)
+    expect(asStranger).toBeNull() // private course of another learner — honest 404 upstream
+    const asOwner = await buildAcademicTopicDetail(OWNER, 'academic:private-course-fixture:1:apap-x:aun-p2:atop-p', new Date(), ownerViewer)
+    expect(asOwner).not.toBeNull()
+    expect(asOwner!.curriculum.course.slug).toBe('private-course-fixture')
   })
 })

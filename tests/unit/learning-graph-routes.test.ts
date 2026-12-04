@@ -27,11 +27,27 @@ const state = {
   revision: [] as Row[],
   mistakes: [] as Row[],
   attempts: [] as Row[],
+  academicCourses: [] as Row[],
+  academicSemesters: [] as Row[],
+  academicPapers: [] as Row[],
+  academicUnits: [] as Row[],
+  academicTopics: [] as Row[],
+  academicQuestions: [] as Row[],
+  academicMastery: [] as Row[],
+  memberships: [] as Row[],
 }
 
 let sessionStudent: { id: string } | null | 'throw' = null
 
 function resetState() {
+  state.academicCourses = []
+  state.academicSemesters = []
+  state.academicPapers = []
+  state.academicUnits = []
+  state.academicTopics = []
+  state.academicQuestions = []
+  state.academicMastery = []
+  state.memberships = []
   state.exams = [{ id: 'exam-1', slug: 'route-exam', name: 'Route Exam', shortName: 'RE', syllabusStatus: 'PARTIAL', contentNote: null, categorySlug: 'cat-route' }]
   state.stages = [{ id: 'stage-1', examId: 'exam-1', slug: 'main', name: 'Main', order: 1 }]
   state.subjects = [{ id: 'subject-1', stageId: 'stage-1', slug: 'physics', name: 'Physics', order: 1 }]
@@ -151,6 +167,42 @@ const fakeDb = {
       state.questions.filter(q => (where.topicId ? q.topicId === where.topicId : true) && (where.verificationStatus ? q.verificationStatus === where.verificationStatus : true)).length,
   },
   studyDocument: { findMany: async ({ where }: { where: { guestId?: string } }) => [] },
+  academicCourse: { findMany: async ({ where }: { where: { isActive?: boolean } }) => state.academicCourses.filter(c => (where.isActive === undefined ? true : c.isActive === where.isActive)), findUnique: async ({ where }: { where: { slug: string } }) => state.academicCourses.find(c => c.slug === where.slug) ?? null },
+  academicSemester: { findMany: async ({ where }: { where: { courseId: string } }) => state.academicSemesters.filter(x => x.courseId === where.courseId) },
+  academicPaper: { findMany: async ({ where }: { where: { semester: { courseId: string } } }) => state.academicPapers.filter(pp => state.academicSemesters.some(sm => sm.id === pp.semesterId && sm.courseId === where.semester.courseId)) },
+  academicUnit: { findMany: async ({ where }: { where: { paper: { semester: { courseId: string } } } }) => state.academicUnits.filter(u => state.academicPapers.some(pp => pp.id === u.paperId && state.academicSemesters.some(sm => sm.id === pp.semesterId && sm.courseId === where.paper.semester.courseId))) },
+  academicTopic: { findMany: async ({ where }: { where: { unit: { paper: { semester: { courseId: string } } }; id?: { in?: string[] } } }) => state.academicTopics.filter(t => (where.id?.in ? (where.id!.in as string[]).includes(t.id) : state.academicUnits.some(u => u.id === t.unitId && state.academicPapers.some(pp => pp.id === u.paperId && state.academicSemesters.some(sm => sm.id === pp.semesterId && sm.courseId === where.unit.paper.semester.courseId))))), findUnique: async ({ where }: { where: { id: string } }) => {
+      const t = state.academicTopics.find(x => x.id === where.id)
+      if (!t) return null
+      const unit = state.academicUnits.find(u => u.id === t.unitId)
+      const paper = unit ? state.academicPapers.find(pp => pp.id === unit.paperId) : undefined
+      const semester = paper ? state.academicSemesters.find(sm => sm.id === paper.semesterId) : undefined
+      const course = semester ? state.academicCourses.find(c => c.id === semester.courseId) : undefined
+      if (!unit || !paper || !semester || !course) return null
+      return {
+        ...t,
+        unit: {
+          id: unit.id,
+          title: unit.title,
+          paperId: paper.id,
+          paper: {
+            id: paper.id,
+            title: paper.title,
+            paperCode: paper.paperCode,
+            semesterId: semester.id,
+            semester: {
+              semesterNumber: semester.semesterNumber,
+              label: semester.label,
+              courseId: course.id,
+              course: { slug: course.slug, title: course.title },
+            },
+          },
+        },
+      }
+    } },
+  academicQuestion: { groupBy: async ({ where }: { where: { topicId?: { in?: string[] }; verificationStatus?: string } }) => { let rows = state.academicQuestions; if (where.topicId?.in) rows = rows.filter(q => (where.topicId!.in as string[]).includes(q.topicId as string)); if (where.verificationStatus) rows = rows.filter(q => q.verificationStatus === where.verificationStatus); const byTopic = new Map<string, number>(); for (const q of rows) byTopic.set(q.topicId as string, (byTopic.get(q.topicId as string) ?? 0) + 1); return [...byTopic.entries()].map(([topicId, n]) => ({ topicId, _count: { _all: n } })) }, count: async ({ where }: { where: { topicId?: string; verificationStatus?: string } }) => state.academicQuestions.filter(q => (where.topicId ? q.topicId === where.topicId : true) && (where.verificationStatus ? q.verificationStatus === where.verificationStatus : true)).length },
+  academicTopicMastery: { findMany: async ({ where }: { where: { guestId?: string; academicTopicId?: { in?: string[] } } }) => { let rows = state.academicMastery; if (where.guestId) rows = rows.filter(r => r.guestId === where.guestId); if (where.academicTopicId?.in) rows = rows.filter(r => (where.academicTopicId!.in as string[]).includes(r.academicTopicId)); return rows }, count: async () => state.academicMastery.length },
+  organizationMembership: { findMany: async ({ where }: { where: { studentId?: string; status?: string } }) => state.memberships.filter(m => (where.studentId ? m.studentId === where.studentId : true) && (where.status ? m.status === where.status : true)) },
   studyPlanTask: { findFirst: async () => null, findMany: async () => [] },
   learningAction: { findMany: async () => [] },
   studyGoal: { findMany: async () => [] },
@@ -216,13 +268,16 @@ describe('GET /api/learning/graph', () => {
     expect(body.map.exams.length).toBe(1)
   })
 
-  it('answers the academic domain with the honest unavailable payload', async () => {
+  it('answers the academic domain with a real map (empty when no courses are visible)', async () => {
     const res = await graphGET(req(`http://x/api/learning/graph?guestId=${OWNER}&domain=ACADEMIC`))
     expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     const body = await res.json()
     expect(body.map.domain).toBe('ACADEMIC')
-    expect(body.map.available).toBe(false)
-    expect(body.map.reason).toContain('not part of BEAN yet')
+    expect(body.map.available).toBe(true)
+    expect(body.map.courses).toEqual([])
+    expect(body.map.selectedCourse).toBeNull()
+    expect(body.map.tree).toBeNull()
   })
 
   it('answers an unknown exam slug with an honest empty map', async () => {
@@ -294,5 +349,91 @@ describe('GET /api/learning/graph/topic/[nodeId]', () => {
       params: Promise.resolve({ nodeId: encodeURIComponent('academic:route-exam:main:physics:mechanics:kinematics') }),
     })
     expect(foreign.status).toBe(404)
+  })
+})
+
+
+describe('GET /api/learning/graph — academic domain', () => {
+  const PUBLIC_COURSE = { id: 'ac-route-1', slug: 'open-course', title: 'Open Course', ownerId: 'student-owner-route', organizationId: null, visibility: 'PUBLIC', publicationStatus: 'PUBLISHED', isActive: true, description: null, syllabusProvenance: null, programme: null, code: 'OC101' }
+  const PRIVATE_COURSE = { id: 'ac-route-2', slug: 'secret-course', title: 'Secret Course', ownerId: 'student-owner-route', organizationId: null, visibility: 'PRIVATE', publicationStatus: 'DRAFT', isActive: true, description: null, syllabusProvenance: null, programme: null, code: null }
+  const SEM = { id: 'asem-1', courseId: 'ac-route-1', semesterNumber: 1, label: null }
+  const PAPER = { id: 'apap-1', semesterId: 'asem-1', title: 'Paper One', paperCode: null, order: 1 }
+  const UNIT = { id: 'aun-1', paperId: 'apap-1', title: 'Unit One', order: 1 }
+  const TOPIC = { id: 'atop-1', unitId: 'aun-1', title: 'Academic topic', order: 1 }
+
+  beforeEach(() => {
+    state.academicCourses = [PUBLIC_COURSE]
+    state.academicSemesters = [SEM]
+    state.academicPapers = [PAPER]
+    state.academicUnits = [UNIT]
+    state.academicTopics = [TOPIC]
+    state.academicQuestions = [
+      { id: 'aq1', topicId: 'atop-1', verificationStatus: 'VERIFIED' },
+      { id: 'aq2', topicId: 'atop-1', verificationStatus: 'VERIFIED' },
+      { id: 'aq3', topicId: 'atop-1', verificationStatus: 'VERIFIED' },
+      { id: 'aq4', topicId: 'atop-1', verificationStatus: 'VERIFIED' },
+      { id: 'aq5', topicId: 'atop-1', verificationStatus: 'UNVERIFIED' },
+    ]
+    state.academicMastery = [
+      { id: 'am1', guestId: OWNER, academicTopicId: 'atop-1', status: 'DEVELOPING', accuracy: 70, evidenceQuestions: 8, attemptCount: 3, correctDistinct: 6, statusReason: null, lastActivityAt: new Date('2026-12-02T00:00:00Z') },
+    ]
+  })
+
+  it('serves the academic map to a guest (public published courses only)', async () => {
+    const res = await graphGET(req(`http://x/api/learning/graph?guestId=${OWNER}&domain=ACADEMIC`))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    const body = await res.json()
+    expect(body.map.domain).toBe('ACADEMIC')
+    expect(body.map.available).toBe(true)
+    expect(body.map.courses.map((c: { slug: string }) => c.slug)).toEqual(['open-course'])
+    expect(body.map.tree.nodeId).toBe('academic:open-course')
+    const visit = (n: { nodeId: string; children?: { nodeId: string; state?: { masteryStatus: string }; children?: unknown[] }[] }): { nodeId: string; state?: { masteryStatus: string } } | null =>
+      n.nodeId === 'academic:open-course:1:apap-1:aun-1:atop-1' ? n : (n.children ?? []).map(visit).find(Boolean) ?? null
+    const topic = visit(body.map.tree)
+    expect(topic?.state?.masteryStatus).toBe('DEVELOPING')
+  })
+
+  it('hides another learner’s private course from the map and from topic detail', async () => {
+    state.academicCourses = [PUBLIC_COURSE, PRIVATE_COURSE]
+    const res = await graphGET(req(`http://x/api/learning/graph?guestId=${OWNER}&domain=ACADEMIC`))
+    const body = await res.json()
+    expect(body.map.courses.map((c: { slug: string }) => c.slug)).toEqual(['open-course'])
+
+    const node = encodeURIComponent('academic:secret-course:1:p:u:t')
+    const detail = await topicGET(req(`http://x/api/learning/graph/topic/${node}?guestId=${OWNER}`), { params: Promise.resolve({ nodeId: node }) })
+    expect(detail.status).toBe(404)
+  })
+
+  it('shows the owner their private course when signed in as the owner', async () => {
+    state.academicCourses = [PUBLIC_COURSE, PRIVATE_COURSE]
+    sessionStudent = { id: 'student-owner-route' }
+    state.attempts = [{ id: 'a1', guestId: OWNER, studentId: 'student-owner-route', status: 'SUBMITTED' }]
+    const res = await graphGET(req(`http://x/api/learning/graph?guestId=${OWNER}&domain=ACADEMIC`))
+    const body = await res.json()
+    expect(body.map.courses.map((c: { slug: string }) => c.slug).sort()).toEqual(['open-course', 'secret-course'])
+    sessionStudent = null
+    state.attempts = []
+  })
+
+  it('serves academic topic detail with the honest exam-feature gaps', async () => {
+    const node = encodeURIComponent('academic:open-course:1:apap-1:aun-1:atop-1')
+    const res = await topicGET(req(`http://x/api/learning/graph/topic/${node}?guestId=${OWNER}`), { params: Promise.resolve({ nodeId: node }) })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.detail.domain).toBe('ACADEMIC')
+    expect(body.detail.curriculum.course.slug).toBe('open-course')
+    expect(body.detail.curriculum.paper.title).toBe('Paper One')
+    expect(body.detail.mastery.status).toBe('DEVELOPING')
+    expect(body.detail.mistakes.supported).toBe(false)
+    expect(body.detail.mistakes.note).toContain('government-exam practice')
+    expect(body.detail.diagnosticAvailable).toBe(false)
+    expect(body.detail.nextStep.kind).toBe('PRACTICE')
+  })
+
+  it('answers an unknown academic node with an honest 404', async () => {
+    const node = encodeURIComponent('academic:open-course:1:apap-1:aun-1:ghost')
+    const res = await topicGET(req(`http://x/api/learning/graph/topic/${node}?guestId=${OWNER}`), { params: Promise.resolve({ nodeId: node }) })
+    expect(res.status).toBe(404)
   })
 })

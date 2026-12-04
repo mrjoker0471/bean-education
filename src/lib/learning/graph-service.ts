@@ -16,18 +16,26 @@ import { dueStateOf } from './revision'
 import { DIAGNOSTIC_MIN_BANK } from './diagnostics'
 import { buildVisibleActions } from './actions-service'
 import type { RankedAction } from './actions'
+import { recomputeAcademicTopicMastery } from './academic-mastery'
+import { canViewCourse } from '@/lib/academic'
+import type { AcademicViewer } from '@/lib/academic-server'
 import {
-  ACADEMIC_DOMAIN_PREFIX,
+  assembleAcademicTree,
   assembleExamTree,
+  buildAcademicNodeId,
   evidenceLevelOf,
   GRAPH_SEMANTICS,
   nextStepFor,
+  parseAcademicNodeId,
   parseExamNodeId,
   shapeUnmappedDocumentActivity,
 } from './graph'
 import type {
-  AcademicDomainMapDTO,
+  AcademicCourseSummaryDTO,
+  AcademicKnowledgeMapDTO,
+  AcademicTopicDetailDTO,
   DomainMapDTO,
+  ExamTopicDetailDTO,
   GraphDomain,
   GraphExamSummaryDTO,
   GraphTopicStateDTO,
@@ -39,9 +47,6 @@ const MAX_EXAMS = 60
 const MAX_TREE_NODES = 2000
 const UNMAPPED_ATTEMPT_SCAN = 60
 const MISTAKE_SNIPPET_MAX = 140
-
-export const ACADEMIC_UNAVAILABLE_REASON =
-  'The academic course catalogue is not part of BEAN yet. Nothing is shown because no academic concepts exist in this repository yet — nothing is fabricated, and no academic mastery is computed until a real catalogue with attempt-linked evidence exists.'
 
 function isoOrNull(value: Date | null | undefined): string | null {
   return value ? value.toISOString() : null
@@ -251,22 +256,15 @@ export async function loadUnmappedDocumentActivity(guestId: string): Promise<Unm
 export interface KnowledgeMapParams {
   domain: GraphDomain
   examSlug?: string | null
+  courseSlug?: string | null
   tz?: string | null
 }
 
-export async function buildKnowledgeMap(guestId: string, params: KnowledgeMapParams, now = new Date()): Promise<DomainMapDTO> {
+export async function buildKnowledgeMap(guestId: string, params: KnowledgeMapParams, now = new Date(), academicViewer?: AcademicViewer): Promise<DomainMapDTO> {
   const tz = params.tz ? resolveLearnerTimezone(params.tz) : PRODUCT_TIMEZONE
 
   if (params.domain === 'ACADEMIC') {
-    const academic: AcademicDomainMapDTO = {
-      domain: 'ACADEMIC',
-      available: false,
-      reason: ACADEMIC_UNAVAILABLE_REASON,
-      reservedNodeIdPrefix: ACADEMIC_DOMAIN_PREFIX as AcademicDomainMapDTO['reservedNodeIdPrefix'],
-      plannedCatalogue: 'AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit → AcademicTopic',
-      generatedAt: now.toISOString(),
-    }
-    return academic
+    return buildAcademicKnowledgeMap(guestId, params, now, academicViewer ?? { studentId: null, role: null, activeOrgIds: [] })
   }
 
   const exams = await listExams()
@@ -288,7 +286,7 @@ export async function buildKnowledgeMap(guestId: string, params: KnowledgeMapPar
       domain: 'EXAM',
       domainAvailability: [
         { domain: 'EXAM', available: true, reason: null },
-        { domain: 'ACADEMIC', available: false, reason: ACADEMIC_UNAVAILABLE_REASON },
+        { domain: 'ACADEMIC', available: true, reason: null },
       ],
       exams,
       selectedExam: null,
@@ -363,7 +361,7 @@ export async function buildKnowledgeMap(guestId: string, params: KnowledgeMapPar
     domain: 'EXAM',
     domainAvailability: [
       { domain: 'EXAM', available: true, reason: null },
-      { domain: 'ACADEMIC', available: false, reason: ACADEMIC_UNAVAILABLE_REASON },
+      { domain: 'ACADEMIC', available: true, reason: null },
     ],
     exams,
     selectedExam: selectedExamSummary,
@@ -484,6 +482,7 @@ export async function buildTopicDetail(guestId: string, nodeId: string, now = ne
     }))
 
   return {
+    domain: 'EXAM',
     nodeId,
     topicId: topic.id,
     label: topic.name,
@@ -517,6 +516,8 @@ export async function buildTopicDetail(guestId: string, nodeId: string, now = ne
     mistakes: {
       total: mistakeTotal,
       repeatGap: repeatGapTotal,
+      supported: true,
+      note: null,
       recent: recentMistakes.map(m => {
         const snapshot = safeParse<{ text?: string }>(m.snapshotJson ?? '{}', {})
         const text = typeof snapshot.text === 'string' ? snapshot.text : null
@@ -532,6 +533,339 @@ export async function buildTopicDetail(guestId: string, nodeId: string, now = ne
     relatedActions,
     verifiedBank: verifiedBankRow,
     diagnosticAvailable: verifiedBankRow >= DIAGNOSTIC_MIN_BANK,
+    nextStep,
+    generatedAt: now.toISOString(),
+  }
+}
+
+// ─── Academic domain (LEARNING-INTELLIGENCE-FOUNDATION-1) ──────────────────────
+// The academic catalogue (ACADEMIC-CATALOG-1) with its own visibility rules,
+// its own question bank and its own mastery table. The graph joins real
+// AcademicTopicMastery rows to the real course → semester → paper → unit →
+// topic hierarchy with the same honest aggregation as the exam domain.
+
+const MAX_ACADEMIC_COURSES = 60
+
+export const ACADEMIC_MISTAKES_NOTE =
+  'The mistake ledger and spaced-revision ladder currently cover government-exam practice. Academic paper/topic practice contributes mastery evidence but is not part of those features yet.'
+
+function baseAcademicState(topic: { id: string; title: string }, nodeId: string, verifiedBank: number): Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'> {
+  return {
+    masteryStatus: 'NOT_ASSESSED',
+    accuracyPct: null,
+    distinctEvidence: 0,
+    attemptCount: 0,
+    correctDistinct: 0,
+    statusReason: null,
+    lastActivityAt: null,
+    revision: null,
+    openMistakes: 0,
+    repeatGapMistakes: 0,
+    verifiedBank,
+    evidenceLevel: 'NO_EVIDENCE',
+  }
+}
+
+export async function listVisibleAcademicCourses(viewer: AcademicViewer): Promise<AcademicCourseSummaryDTO[]> {
+  const courses = await db.academicCourse.findMany({
+    where: { isActive: true },
+    select: { id: true, slug: true, title: true, code: true, programme: true, visibility: true, publicationStatus: true, ownerId: true },
+    orderBy: [{ title: 'asc' }, { slug: 'asc' }],
+    take: MAX_ACADEMIC_COURSES,
+  })
+  return courses.map(c => ({
+    slug: c.slug,
+    title: c.title,
+    code: c.code,
+    programme: c.programme,
+    visibility: (c.visibility === 'PRIVATE' || c.visibility === 'ORG' ? c.visibility : 'PUBLIC') as AcademicCourseSummaryDTO['visibility'],
+    publicationStatus: (c.publicationStatus === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT') as AcademicCourseSummaryDTO['publicationStatus'],
+    ownedByViewer: viewer.studentId !== null && c.ownerId === viewer.studentId,
+  }))
+}
+
+/** ORG courses need the organizationId for the visibility check — fetch it. */
+export async function loadVisibleAcademicCoursesWithOrg(viewer: AcademicViewer) {
+  const courses = await db.academicCourse.findMany({
+    where: { isActive: true },
+    select: { id: true, slug: true, title: true, code: true, programme: true, visibility: true, publicationStatus: true, ownerId: true, organizationId: true, description: true, syllabusProvenance: true },
+    orderBy: [{ title: 'asc' }, { slug: 'asc' }],
+    take: MAX_ACADEMIC_COURSES,
+  })
+  return courses.filter(c =>
+    canViewCourse(
+      { ownerId: c.ownerId, organizationId: c.organizationId, visibility: c.visibility, publicationStatus: c.publicationStatus },
+      viewer,
+    ),
+  )
+}
+
+interface AcademicStateBundle {
+  stateByRefId: Map<string, Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'>>
+  bankByRefId: Map<string, number>
+  danglingEvidenceRefs: number
+}
+
+async function loadAcademicLearnerState(guestId: string, topicIds: string[]): Promise<AcademicStateBundle> {
+  if (topicIds.length === 0) return { stateByRefId: new Map(), bankByRefId: new Map(), danglingEvidenceRefs: 0 }
+
+  const [masteryRows, bankCounts] = await Promise.all([
+    db.academicTopicMastery.findMany({
+      where: { guestId, academicTopicId: { in: topicIds } },
+      select: { academicTopicId: true, status: true, accuracy: true, evidenceQuestions: true, attemptCount: true, correctDistinct: true, statusReason: true, lastActivityAt: true },
+    }),
+    db.academicQuestion.groupBy({
+      by: ['topicId'],
+      where: { topicId: { in: topicIds }, verificationStatus: 'VERIFIED' },
+      _count: { _all: true },
+    }),
+  ])
+
+  const bankByRefId = new Map(
+    bankCounts.filter((r): r is typeof r & { topicId: string } => r.topicId !== null).map(r => [r.topicId, r._count._all]),
+  )
+
+  const stateByRefId = new Map<string, Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'>>()
+  for (const row of masteryRows) {
+    const distinctEvidence = row.evidenceQuestions
+    const status = (row.status === 'LEARNING' || row.status === 'DEVELOPING' || row.status === 'STRONG' || row.status === 'NEEDS_REVISION' || row.status === 'INSUFFICIENT_EVIDENCE'
+      ? row.status
+      : 'NOT_ASSESSED') as GraphTopicStateDTO['masteryStatus']
+    stateByRefId.set(row.academicTopicId, {
+      masteryStatus: status,
+      accuracyPct: distinctEvidence > 0 ? row.accuracy : null,
+      distinctEvidence,
+      attemptCount: row.attemptCount,
+      correctDistinct: row.correctDistinct,
+      statusReason: row.statusReason,
+      lastActivityAt: isoOrNull(row.lastActivityAt),
+      revision: null, // the spaced-revision ladder is exam-catalogue scoped today
+      openMistakes: 0, // the mistake ledger is exam-catalogue scoped today
+      repeatGapMistakes: 0,
+      verifiedBank: bankByRefId.get(row.academicTopicId) ?? 0,
+      evidenceLevel: evidenceLevelOf({ distinctEvidence, masteryStatus: status }),
+    })
+  }
+
+  // Honest dangling-reference accounting for the owner's academic rows.
+  let danglingEvidenceRefs = 0
+  const allOwnerRows = await db.academicTopicMastery.findMany({ where: { guestId }, select: { academicTopicId: true } })
+  const ownerIds = [...new Set(allOwnerRows.map(r => r.academicTopicId))]
+  if (ownerIds.length > 0) {
+    const existing = await db.academicTopic.findMany({ where: { id: { in: ownerIds } }, select: { id: true } })
+    const existingSet = new Set(existing.map(t => t.id))
+    danglingEvidenceRefs = ownerIds.filter(id => !existingSet.has(id)).length
+  }
+
+  return { stateByRefId, bankByRefId, danglingEvidenceRefs }
+}
+
+export async function buildAcademicKnowledgeMap(
+  guestId: string,
+  params: { courseSlug?: string | null; tz?: string | null },
+  now = new Date(),
+  viewer: AcademicViewer = { studentId: null, role: null, activeOrgIds: [] },
+): Promise<AcademicKnowledgeMapDTO> {
+  const visible = await loadVisibleAcademicCoursesWithOrg(viewer)
+  const courseSummaries = visible.map(c => ({
+    slug: c.slug,
+    title: c.title,
+    code: c.code,
+    programme: c.programme,
+    visibility: (c.visibility === 'PRIVATE' || c.visibility === 'ORG' ? c.visibility : 'PUBLIC') as 'PRIVATE' | 'ORG' | 'PUBLIC',
+    publicationStatus: (c.publicationStatus === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT') as 'PUBLISHED' | 'DRAFT',
+    ownedByViewer: viewer.studentId !== null && c.ownerId === viewer.studentId,
+  }))
+
+  const selected =
+    (params.courseSlug ? visible.find(c => c.slug === params.courseSlug) : undefined) ??
+    (params.courseSlug ? undefined : visible[0])
+
+  if (!selected) {
+    return {
+      domain: 'ACADEMIC',
+      available: true,
+      courses: courseSummaries,
+      selectedCourse: null,
+      tree: null,
+      courseCoverage: null,
+      semantics: GRAPH_SEMANTICS,
+      unresolvedEvidenceCount: 0,
+      generatedAt: now.toISOString(),
+    }
+  }
+
+  const [semesters, papers, units, topics] = await Promise.all([
+    db.academicSemester.findMany({
+      where: { courseId: selected.id },
+      select: { id: true, semesterNumber: true, label: true },
+      orderBy: { semesterNumber: 'asc' },
+    }),
+    db.academicPaper.findMany({
+      where: { semester: { courseId: selected.id } },
+      select: { id: true, semesterId: true, title: true, paperCode: true, order: true },
+      orderBy: [{ order: 'asc' }, { title: 'asc' }],
+    }),
+    db.academicUnit.findMany({
+      where: { paper: { semester: { courseId: selected.id } } },
+      select: { id: true, paperId: true, title: true, order: true },
+      orderBy: [{ order: 'asc' }, { title: 'asc' }],
+    }),
+    db.academicTopic.findMany({
+      where: { unit: { paper: { semester: { courseId: selected.id } } } },
+      select: { id: true, title: true, order: true, unitId: true },
+      orderBy: [{ order: 'asc' }, { title: 'asc' }],
+    }),
+  ])
+
+  const topicIds = topics.map(t => t.id)
+  const [{ stateByRefId, bankByRefId, danglingEvidenceRefs }] = await Promise.all([
+    loadAcademicLearnerState(guestId, topicIds),
+  ])
+
+  const assembled = assembleAcademicTree({
+    course: {
+      id: selected.id,
+      slug: selected.slug,
+      title: selected.title,
+    },
+    semesters,
+    papers,
+    units,
+    topics,
+    topicStateByRefId: stateByRefId,
+    verifiedBankByRefId: bankByRefId,
+    maxNodes: MAX_TREE_NODES,
+  })
+
+  return {
+    domain: 'ACADEMIC',
+    available: true,
+    courses: courseSummaries,
+    selectedCourse: {
+      slug: selected.slug,
+      title: selected.title,
+      code: selected.code,
+      programme: selected.programme,
+      description: selected.description,
+      visibility: (selected.visibility === 'PRIVATE' || selected.visibility === 'ORG' ? selected.visibility : 'PUBLIC') as 'PRIVATE' | 'ORG' | 'PUBLIC',
+      publicationStatus: (selected.publicationStatus === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT') as 'PUBLISHED' | 'DRAFT',
+      syllabusProvenance: selected.syllabusProvenance,
+    },
+    tree: assembled.tree,
+    courseCoverage: assembled.tree ? assembled.tree.coverage : null,
+    semantics: GRAPH_SEMANTICS,
+    unresolvedEvidenceCount: danglingEvidenceRefs + assembled.unresolvedTopicStateRefs,
+    generatedAt: now.toISOString(),
+  }
+}
+
+export async function buildAcademicTopicDetail(
+  guestId: string,
+  nodeId: string,
+  now = new Date(),
+  viewer: AcademicViewer = { studentId: null, role: null, activeOrgIds: [] },
+): Promise<AcademicTopicDetailDTO | null> {
+  const parsed = parseAcademicNodeId(nodeId)
+  if (!parsed) return null
+
+  const course = await db.academicCourse.findUnique({
+    where: { slug: parsed.course },
+    select: { id: true, slug: true, title: true, ownerId: true, organizationId: true, visibility: true, publicationStatus: true },
+  })
+  if (!course || !canViewCourse({ ownerId: course.ownerId, organizationId: course.organizationId, visibility: course.visibility, publicationStatus: course.publicationStatus }, viewer)) {
+    return null // unknown or not visible — the same honest 404 a stranger gets
+  }
+
+  const topic = await db.academicTopic.findUnique({
+    where: { id: parsed.topic },
+    select: {
+      id: true,
+      title: true,
+      unitId: true,
+      unit: {
+        select: {
+          id: true,
+          title: true,
+          paperId: true,
+          paper: {
+            select: {
+              id: true,
+              title: true,
+              paperCode: true,
+              semesterId: true,
+              semester: {
+                select: {
+                  semesterNumber: true,
+                  label: true,
+                  courseId: true,
+                  course: { select: { slug: true, title: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  })
+  if (!topic) return null
+  // Chain integrity: the node id must match the actual curriculum chain.
+  if (topic.unit.id !== parsed.unit || topic.unit.paper.id !== parsed.paper || topic.unit.paper.semester.semesterNumber.toString() !== parsed.semester || topic.unit.paper.semester.course.slug !== parsed.course) {
+    return null
+  }
+
+  const [stateBundle, bankCount] = await Promise.all([
+    loadAcademicLearnerState(guestId, [topic.id]),
+    db.academicQuestion.count({ where: { topicId: topic.id, verificationStatus: 'VERIFIED' } }),
+  ])
+
+  const persisted = stateBundle.stateByRefId.get(topic.id)
+  const state: Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'> = persisted ?? baseAcademicState(topic, nodeId, bankCount)
+
+  const nextStep = nextStepFor(
+    {
+      masteryStatus: state.masteryStatus,
+      distinctEvidence: state.distinctEvidence,
+      revision: null,
+      openMistakes: 0,
+      repeatGapMistakes: 0,
+      refId: topic.id,
+    },
+    bankCount,
+    { diagnostics: false },
+  )
+
+  return {
+    domain: 'ACADEMIC',
+    nodeId,
+    topicId: topic.id,
+    label: topic.title,
+    curriculum: {
+      course: { slug: parsed.course, title: topic.unit.paper.semester.course.title },
+      semester: { number: topic.unit.paper.semester.semesterNumber, label: topic.unit.paper.semester.label },
+      paper: { id: topic.unit.paper.id, title: topic.unit.paper.title, paperCode: topic.unit.paper.paperCode },
+      unit: { id: topic.unit.id, title: topic.unit.title },
+    },
+    mastery: {
+      status: state.masteryStatus,
+      accuracyPct: state.accuracyPct,
+      distinctEvidence: state.distinctEvidence,
+      attemptCount: state.attemptCount,
+      correctDistinct: state.correctDistinct,
+      statusReason: state.statusReason,
+      lastActivityAt: state.lastActivityAt,
+    },
+    revision: null,
+    mistakes: {
+      total: 0,
+      repeatGap: 0,
+      recent: [],
+      supported: false,
+      note: ACADEMIC_MISTAKES_NOTE,
+    },
+    relatedActions: [], // the next-best-action engine is exam-catalogue scoped today
+    verifiedBank: bankCount,
+    diagnosticAvailable: false, // the diagnostic route is exam-catalogue scoped
     nextStep,
     generatedAt: now.toISOString(),
   }

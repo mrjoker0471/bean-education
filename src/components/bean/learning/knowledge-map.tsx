@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils'
 import { formatDate } from '@/components/bean/format'
 import { STATUS_META } from '@/components/bean/learning/status-meta'
 import type {
-  AcademicDomainMapDTO,
+  AcademicKnowledgeMapDTO,
   GraphBranchNodeDTO,
   GraphCoverageDTO,
   GraphDomain,
@@ -106,6 +106,89 @@ function collectTopicNodeIds(node: GraphTreeNodeDTO, into: string[] = []): strin
   return into
 }
 
+function CourseSearchAndFilters({
+  search,
+  setSearch,
+  statusFilter,
+  setStatusFilter,
+  evidenceFilter,
+  setEvidenceFilter,
+  matchedCount,
+  scopeLabel,
+}: {
+  search: string
+  setSearch: (v: string) => void
+  statusFilter: StatusFilter
+  setStatusFilter: (v: StatusFilter) => void
+  evidenceFilter: EvidenceFilter
+  setEvidenceFilter: (v: EvidenceFilter) => void
+  matchedCount: number
+  scopeLabel: string
+}) {
+  const searchLower = search.trim().toLowerCase()
+  const filtersActive = searchLower.length > 0 || statusFilter !== 'ANY' || evidenceFilter !== 'ANY'
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <label className="sr-only" htmlFor="knowledge-map-search">
+          Search topics in this syllabus
+        </label>
+        <input
+          id="knowledge-map-search"
+          type="search"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search topics…"
+          className="h-11 w-full rounded-lg border border-border bg-elevated pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <div role="group" aria-label="Filter by mastery status" className="flex flex-wrap gap-1.5">
+          {STATUS_FILTERS.map(f => (
+            <Button
+              key={f.value}
+              size="sm"
+              variant="ghost"
+              aria-pressed={statusFilter === f.value}
+              className={cn(
+                'h-9 border border-transparent',
+                statusFilter === f.value ? 'border-border bg-elevated text-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+              onClick={() => setStatusFilter(f.value)}
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+        <div role="group" aria-label="Filter by evidence" className="flex flex-wrap gap-1.5">
+          {EVIDENCE_FILTERS.map(f => (
+            <Button
+              key={f.value}
+              size="sm"
+              variant="ghost"
+              aria-pressed={evidenceFilter === f.value}
+              className={cn(
+                'h-9 border border-transparent',
+                evidenceFilter === f.value ? 'border-border bg-elevated text-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+              onClick={() => setEvidenceFilter(f.value)}
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      {filtersActive && (
+        <p className="text-xs text-muted-foreground" role="status">
+          {matchedCount} matching topic{matchedCount === 1 ? '' : 's'} in {scopeLabel}
+          {matchedCount === 0 && ' — nothing matches these filters; adjust them to keep browsing.'}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function CoverageChips({ coverage, label }: { coverage: GraphCoverageDTO; label: string }) {
   const items: { value: number | string; text: string }[] = [
     { value: coverage.totalTopics, text: 'topics' },
@@ -144,7 +227,7 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
   const navigate = useAppStore(s => s.navigate)
   const [domain, setDomain] = useState<GraphDomain>('EXAM')
   const [map, setMap] = useState<KnowledgeMapDTO | null>(null)
-  const [academic, setAcademic] = useState<AcademicDomainMapDTO | null>(null)
+  const [academic, setAcademic] = useState<AcademicKnowledgeMapDTO | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -171,6 +254,17 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
         if (r.map.domain === 'ACADEMIC') {
           setAcademic(r.map)
           setMap(null)
+          const tree = r.map.tree
+          if (tree) {
+            // Default expansion: open the course + first semesters.
+            setExpanded(new Set(tree.children.slice(0, 3).map(c => c.nodeId).concat(tree.nodeId)))
+            setSelectedNodeId(null)
+            setDetail(null)
+          } else {
+            setExpanded(new Set())
+            setSelectedNodeId(null)
+            setDetail(null)
+          }
         } else {
           setAcademic(null)
           setMap(r.map)
@@ -216,6 +310,10 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
     }
   }
 
+  const selectCourse = (slug: string) => {
+    void loadMap('ACADEMIC', slug)
+  }
+
   const selectTopic = async (node: GraphTopicNodeDTO) => {
     setSelectedNodeId(node.nodeId)
     setDetailLoading(true)
@@ -248,9 +346,11 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
   }
 
   const searchLower = search.trim().toLowerCase()
+  const activeTree: GraphBranchNodeDTO | null = map?.tree ?? academic?.tree ?? null
+  const scopeLabel = map?.selectedExam?.name ?? academic?.selectedCourse?.title ?? ''
 
   const visibleRows = useMemo<VisibleRow[]>(() => {
-    if (!map?.tree) return []
+    if (!activeTree) return []
     const rows: VisibleRow[] = []
     const searchActive = searchLower.length > 0 || statusFilter !== 'ANY' || evidenceFilter !== 'ANY'
 
@@ -270,9 +370,9 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
       }
       for (const child of node.children) walk(child, depth + 1, ancestorsExpanded && isExpanded)
     }
-    walk(map.tree, 0, true)
+    walk(activeTree, 0, true)
     return rows
-  }, [map, expanded, searchLower, statusFilter, evidenceFilter])
+  }, [activeTree, expanded, searchLower, statusFilter, evidenceFilter])
 
   const matchedCount = useMemo(() => {
     if (!map?.tree) return 0
@@ -424,24 +524,163 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
           />
         </div>
       ) : domain === 'ACADEMIC' && academic ? (
-        <div className="mt-4">
-          <EmptyState icon={FileText} title="The academic catalogue is not part of BEAN yet" description={academic.reason} />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Reserved extension: <code className="rounded bg-elevated px-1.5 py-0.5">{academic.plannedCatalogue}</code> (node ids
-            under <code className="rounded bg-elevated px-1.5 py-0.5">{academic.reservedNodeIdPrefix}:</code> — nothing is
-            generated there today).
-          </p>
+        <div className="mt-4 space-y-4">
+          {/* Domain availability honesty */}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {academic.available &&
+              academic.courses.length === 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CircleDashed className="h-3 w-3 text-muted-foreground/60" aria-hidden />
+                  No academic courses are visible to you yet — published courses will appear here.
+                </span>
+              )}
+          </div>
+
+          {academic.courses.length > 0 && (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <label className="sr-only" htmlFor="knowledge-map-course">
+                Choose an academic course
+              </label>
+              <select
+                id="knowledge-map-course"
+                className="h-10 min-w-0 rounded-lg border border-border bg-elevated px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-xs"
+                value={academic.selectedCourse?.slug ?? ''}
+                onChange={e => selectCourse(e.target.value)}
+              >
+                {academic.courses.map(course => (
+                  <option key={course.slug} value={course.slug}>
+                    {course.title}
+                    {course.code ? ` (${course.code})` : ''}
+                    {course.ownedByViewer ? ' · yours' : ''}
+                  </option>
+                ))}
+              </select>
+              {academic.selectedCourse && (
+                <Badge variant="outline" className="border-border bg-elevated text-muted-foreground">
+                  {academic.selectedCourse.visibility.toLowerCase()} visibility
+                  {academic.selectedCourse.publicationStatus === 'PUBLISHED' ? ' · published' : ' · draft'}
+                </Badge>
+              )}
+            </div>
+          )}
+
+          {academic.selectedCourse?.description && <p className="text-xs text-muted-foreground">{academic.selectedCourse.description}</p>}
+
+          {academic.selectedCourse && (
+            <div className="space-y-3">
+              <CourseSearchAndFilters
+                search={search}
+                setSearch={setSearch}
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                evidenceFilter={evidenceFilter}
+                setEvidenceFilter={setEvidenceFilter}
+                matchedCount={matchedCount}
+                scopeLabel={academic.selectedCourse.title}
+              />
+              {academic.courseCoverage && academic.tree && <CoverageChips coverage={academic.courseCoverage} label={`${academic.tree.label} coverage`} />}
+              {academic.unresolvedEvidenceCount > 0 && (
+                <p className="flex items-start gap-2 rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-muted-foreground">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden />
+                  {academic.unresolvedEvidenceCount} evidence record{academic.unresolvedEvidenceCount === 1 ? '' : 's'} reference topics the current course no longer contains. That evidence is preserved untouched — it simply has nowhere to appear.
+                </p>
+              )}
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="min-w-0">
+                  {academic.tree ? (
+                    <div role="tree" aria-label={`${academic.tree.label} curriculum`} onKeyDown={onTreeKeyDown} className="rounded-lg border border-border bg-elevated p-1.5">
+                      {visibleRows.length === 0 ? (
+                        <p className="px-3 py-6 text-center text-sm text-muted-foreground" role="status">
+                          Nothing matches these filters — clear them to keep browsing.
+                        </p>
+                      ) : (
+                        visibleRows.map((row, index) => (
+                          <KnowledgeMapRow
+                            key={row.node.nodeId}
+                            row={row}
+                            index={index}
+                            selected={selectedNodeId === row.node.nodeId}
+                            focused={index === focusedIndex}
+                            registerRowRef={registerRowRef}
+                            onFocusRow={() => setFocusedIndex(index)}
+                            onToggleBranch={(nodeId, next) =>
+                              setExpanded(prev => {
+                                const set = new Set(prev)
+                                if (next) set.add(nodeId)
+                                else set.delete(nodeId)
+                                return set
+                              })
+                            }
+                            onSelectTopic={node => void selectTopic(node)}
+                          />
+                        ))
+                      )}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-border bg-elevated px-4 py-6 text-center text-sm text-muted-foreground">
+                      This course has no published structure yet — semesters, papers and topics will appear here once its owner builds them.
+                    </p>
+                  )}
+                </div>
+                <div ref={detailRef} className="min-w-0">
+                  {detailLoading ? (
+                    <div className="rounded-lg border border-border bg-elevated p-4" role="status" aria-label="Loading topic details">
+                      <Skeleton className="h-6 w-48" />
+                      <Skeleton className="mt-3 h-16 w-full" />
+                      <Skeleton className="mt-3 h-10 w-full" />
+                    </div>
+                  ) : detailError ? (
+                    <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4">
+                      <p className="text-sm text-destructive">{detailError}</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        onClick={() => {
+                          const node = visibleRows.find(r => r.node.nodeId === selectedNodeId)
+                          if (node?.node.nodeType === 'TOPIC') void selectTopic(node.node)
+                        }}
+                      >
+                        Retry
+                      </Button>
+                    </div>
+                  ) : detail ? (
+                    <KnowledgeTopicDetail
+                      detail={detail}
+                      onPractice={topicId => navigate({ view: 'topic', topicId })}
+                      onOpenCourse={slug => navigate({ view: 'academic-course', slug })}
+                      onDiagnose={topicId => void runTopicDiagnostic(topicId)}
+                      diagBusy={diagBusy}
+                    />
+                  ) : (
+                    <div className="rounded-lg border border-border bg-elevated p-4 text-sm text-muted-foreground">
+                      Select a topic in the map to see its evidence-backed state — distinct questions answered, attempts and a
+                      practical next step. Nothing is assumed about topics you have not practised.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <details className="rounded-lg border border-border bg-elevated px-4 py-3">
+            <summary className="cursor-pointer text-xs font-semibold text-foreground">How this map is computed</summary>
+            <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+              <li>{academic.semantics.edges}</li>
+              <li>{academic.semantics.masterySource}</li>
+              <li>{academic.semantics.parentAggregation}</li>
+              <li>{academic.semantics.documentLabels}</li>
+            </ul>
+          </details>
         </div>
       ) : map ? (
         <div className="mt-4 space-y-4">
           {/* Domain availability honesty (exam available, academic reserved) */}
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            {map.domainAvailability.map(a => (
-              <span key={a.domain} className="inline-flex items-center gap-1.5">
-                <CircleDashed className={cn('h-3 w-3', a.available ? 'text-success' : 'text-muted-foreground/60')} aria-hidden />
-                {a.domain === 'EXAM' ? 'Exam preparation — available' : 'Academic learning — reserved, nothing fabricated'}
-              </span>
-            ))}
+            <span className="inline-flex items-center gap-1.5">
+              <CircleDashed className="h-3 w-3 text-success" aria-hidden />
+              Exam preparation and academic learning are both available — each keeps its own catalogue, evidence and rules.
+            </span>
           </div>
 
           {/* Exam selector + syllabus honesty */}
@@ -478,66 +717,7 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
           )}
 
           {/* Search + filters */}
-          {map.tree && (
-            <div className="space-y-3">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <label className="sr-only" htmlFor="knowledge-map-search">
-                  Search topics in this syllabus
-                </label>
-                <input
-                  id="knowledge-map-search"
-                  type="search"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder="Search topics…"
-                  className="h-11 w-full rounded-lg border border-border bg-elevated pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <div role="group" aria-label="Filter by mastery status" className="flex flex-wrap gap-1.5">
-                  {STATUS_FILTERS.map(f => (
-                    <Button
-                      key={f.value}
-                      size="sm"
-                      variant="ghost"
-                      aria-pressed={statusFilter === f.value}
-                      className={cn(
-                        'h-9 border border-transparent',
-                        statusFilter === f.value ? 'border-border bg-elevated text-foreground' : 'text-muted-foreground hover:text-foreground',
-                      )}
-                      onClick={() => setStatusFilter(f.value)}
-                    >
-                      {f.label}
-                    </Button>
-                  ))}
-                </div>
-                <div role="group" aria-label="Filter by evidence" className="flex flex-wrap gap-1.5">
-                  {EVIDENCE_FILTERS.map(f => (
-                    <Button
-                      key={f.value}
-                      size="sm"
-                      variant="ghost"
-                      aria-pressed={evidenceFilter === f.value}
-                      className={cn(
-                        'h-9 border border-transparent',
-                        evidenceFilter === f.value ? 'border-border bg-elevated text-foreground' : 'text-muted-foreground hover:text-foreground',
-                      )}
-                      onClick={() => setEvidenceFilter(f.value)}
-                    >
-                      {f.label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              {(searchLower.length > 0 || statusFilter !== 'ANY' || evidenceFilter !== 'ANY') && (
-                <p className="text-xs text-muted-foreground" role="status">
-                  {matchedCount} matching topic{matchedCount === 1 ? '' : 's'} in {map.selectedExam?.name}
-                  {matchedCount === 0 && ' — nothing matches these filters; adjust them to keep browsing.'}
-                </p>
-              )}
-            </div>
-          )}
+          {map.tree && <CourseSearchAndFilters search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} evidenceFilter={evidenceFilter} setEvidenceFilter={setEvidenceFilter} matchedCount={matchedCount} scopeLabel={scopeLabel} />}
 
           {/* Coverage summary */}
           {map.examCoverage && map.tree && <CoverageChips coverage={map.examCoverage} label={`${map.tree.label} coverage`} />}
@@ -605,8 +785,8 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
                           {item.label}
                         </span>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {item.attemptCount} document test{item.attemptCount === 1 ? '' : 's'} · {item.correctCount}
-                          correct
+                          {item.attemptCount} document test{item.attemptCount === 1 ? '' : 's'} ·{' '}
+                          {item.correctCount} correct
                           {item.lastActivityAt ? ` · last ${formatDate(item.lastActivityAt)}` : ''}
                         </span>
                       </li>
@@ -642,6 +822,7 @@ export function KnowledgeMapSection({ guestId }: { guestId: string }) {
                 <KnowledgeTopicDetail
                   detail={detail}
                   onPractice={topicId => navigate({ view: 'topic', topicId })}
+                  onOpenCourse={slug => navigate({ view: 'academic-course', slug })}
                   onDiagnose={topicId => void runTopicDiagnostic(topicId)}
                   diagBusy={diagBusy}
                 />
@@ -761,25 +942,28 @@ function TopicStateInline({ state }: { state: GraphTopicNodeDTO['state'] }) {
 function KnowledgeTopicDetail({
   detail,
   onPractice,
+  onOpenCourse,
   onDiagnose,
   diagBusy,
 }: {
   detail: TopicDetailDTO
   onPractice: (topicId: string) => void
+  onOpenCourse: (slug: string) => void
   onDiagnose: (topicId: string) => void
   diagBusy: boolean
 }) {
   const meta = STATUS_META[detail.mastery.status]
-  const { curriculum } = detail
   const step = detail.nextStep
+  const breadcrumb =
+    detail.domain === 'EXAM'
+      ? `${detail.curriculum.exam.name} · ${detail.curriculum.stage.name} · ${detail.curriculum.subject.name} · ${detail.curriculum.unit.name}`
+      : `${detail.curriculum.course.title} · ${detail.curriculum.semester.label ?? `Semester ${detail.curriculum.semester.number}`} · ${detail.curriculum.paper.title}${detail.curriculum.paper.paperCode ? ` (${detail.curriculum.paper.paperCode})` : ''} · ${detail.curriculum.unit.title}`
 
   return (
     <article aria-label={`${detail.label} topic details`} className="rounded-lg border border-border bg-elevated p-4">
-      <p className="text-xs text-muted-foreground">
-        {curriculum.exam.name} · {curriculum.stage.name} · {curriculum.subject.name} · {curriculum.unit.name}
-      </p>
+      <p className="text-xs text-muted-foreground">{breadcrumb}</p>
       <h3 className="mt-1 font-display text-base font-semibold text-foreground">{detail.label}</h3>
-      {detail.description && <p className="mt-1 text-xs text-muted-foreground">{detail.description}</p>}
+      {detail.domain === 'EXAM' && detail.description && <p className="mt-1 text-xs text-muted-foreground">{detail.description}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge variant="outline" className={cn('shrink-0', meta.className)}>
@@ -843,6 +1027,9 @@ function KnowledgeTopicDetail({
           </ul>
         </div>
       )}
+      {!detail.mistakes.supported && detail.mistakes.note && (
+        <p className="mt-3 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">{detail.mistakes.note}</p>
+      )}
 
       {detail.relatedActions.length > 0 && (
         <div className="mt-3">
@@ -867,9 +1054,14 @@ function KnowledgeTopicDetail({
             Start diagnostic
           </Button>
         )}
-        {(step.kind === 'PRACTICE' || step.kind === 'REVISE' || step.kind === 'REVIEW_MISTAKES') && (
+        {(step.kind === 'PRACTICE' || step.kind === 'REVISE' || step.kind === 'REVIEW_MISTAKES') && detail.domain === 'EXAM' && (
           <Button size="sm" variant="outline" className="mt-2 min-h-[44px]" onClick={() => onPractice(detail.topicId)}>
             Open the topic
+          </Button>
+        )}
+        {(step.kind === 'PRACTICE' || step.kind === 'REVISE' || step.kind === 'REVIEW_MISTAKES') && detail.domain === 'ACADEMIC' && (
+          <Button size="sm" variant="outline" className="mt-2 min-h-[44px]" onClick={() => onOpenCourse(detail.curriculum.course.slug)}>
+            Open the course
           </Button>
         )}
         {step.kind === 'NONE' && (

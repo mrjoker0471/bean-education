@@ -14,8 +14,14 @@
 //     absence: skipped and counted, never fabricated.
 
 import { DIAGNOSTIC_MIN_BANK } from './diagnostics'
+// Practice gate for both catalogues — kept in sync with
+// src/lib/exam-coverage.ts PRACTICE_MIN_QUESTIONS (both practice-start routes
+// enforce the same verified-question minimum). Duplicated here so this module
+// stays DB-free and unit-testable in isolation.
+const PRACTICE_MIN_QUESTIONS = 4
 import type { MasteryStatus } from './dto'
 import type {
+  AcademicGraphNodeKind,
   GraphBranchNodeDTO,
   GraphCoverageDTO,
   GraphEdgeDTO,
@@ -82,6 +88,53 @@ export function parseExamNodeId(nodeId: string): ParsedExamNodeId | null {
 }
 
 export type ExamGraphNodeKind = 'EXAM' | 'STAGE' | 'SUBJECT' | 'UNIT' | 'TOPIC'
+
+export const ACADEMIC_KIND_BY_DEPTH: Record<number, AcademicGraphNodeKind> = {
+  1: 'ACADEMIC_COURSE',
+  2: 'SEMESTER',
+  3: 'PAPER',
+  4: 'ACADEMIC_UNIT',
+  5: 'ACADEMIC_TOPIC',
+}
+
+export interface AcademicNodeIdParts {
+  course: string // course slug
+  semester: string // semester number as a decimal string
+  paper: string // AcademicPaper id
+  unit: string // AcademicUnit id
+  topic: string // AcademicTopic id
+}
+
+/**
+ * Build `academic:<courseSlug>:<semesterNumber>:<paperId>:<unitId>:<topicId>`.
+ * The academic levels below the course carry no slugs (semester is a number;
+ * paper/unit/topic are catalogue ids), so those segments are the stable
+ * catalogue ids themselves — still domain-qualified and collision-proof.
+ */
+export function buildAcademicNodeId(parts: AcademicNodeIdParts): string | null {
+  const segments = [parts.course, parts.semester, parts.paper, parts.unit, parts.topic]
+  for (const s of segments) if (!isValidSlugSegment(s)) return null
+  if (!/^\d+$/.test(parts.semester)) return null
+  return [ACADEMIC_DOMAIN_PREFIX, ...segments].join(NODE_ID_SEPARATOR)
+}
+
+export interface ParsedAcademicNodeId {
+  course: string
+  semester: string
+  paper: string
+  unit: string
+  topic: string
+}
+
+/** Strict inverse of buildAcademicNodeId — null for foreign domains or malformed ids. */
+export function parseAcademicNodeId(nodeId: string): ParsedAcademicNodeId | null {
+  const parts = nodeId.split(NODE_ID_SEPARATOR)
+  if (parts[0] !== ACADEMIC_DOMAIN_PREFIX || parts.length !== 6) return null
+  const [course, semester, paper, unit, topic] = parts.slice(1)
+  for (const s of [course, semester, paper, unit, topic]) if (!isValidSlugSegment(s)) return null
+  if (!/^\d+$/.test(semester)) return null
+  return { course, semester, paper, unit, topic }
+}
 
 export const EXAM_KIND_BY_DEPTH: Record<number, ExamGraphNodeKind> = {
   1: 'EXAM',
@@ -185,10 +238,22 @@ export function evidenceLevelOf(state: Pick<GraphTopicStateDTO, 'distinctEvidenc
  * time-sensitive), then repeat mistakes, then the mastery band, then honest
  * availability. Never suggests work the verified bank cannot support.
  */
+export interface NextStepOptions {
+  /** The exam catalogue has the diagnostic route; the academic one does not. */
+  diagnostics?: boolean
+  /** Verified questions needed before practice can start (both catalogues: 4). */
+  practiceMinBank?: number
+}
+
 export function nextStepFor(
   state: Pick<GraphTopicStateDTO, 'masteryStatus' | 'distinctEvidence' | 'revision' | 'openMistakes' | 'repeatGapMistakes' | 'refId'>,
   verifiedBank: number,
+  opts: NextStepOptions = {},
 ): GraphNextStepDTO {
+  const diagnostics = opts.diagnostics ?? true
+  const practiceMin = opts.practiceMinBank ?? PRACTICE_MIN_QUESTIONS
+  const canPractice = verifiedBank >= practiceMin
+  const canDiagnose = diagnostics && verifiedBank >= DIAGNOSTIC_MIN_BANK
   const topicHref = `#/topic/${state.refId}`
 
   if (state.revision && (state.revision.dueState === 'OVERDUE' || state.revision.dueState === 'DUE_TODAY')) {
@@ -211,45 +276,52 @@ export function nextStepFor(
 
   switch (state.masteryStatus) {
     case 'NEEDS_REVISION':
-      if (verifiedBank >= 1)
+      if (canPractice)
         return { kind: 'PRACTICE', label: 'Rebuild this topic with practice', reason: 'The latest results regressed below the revision line.', href: topicHref }
       break
     case 'LEARNING':
-      if (verifiedBank >= 1)
+      if (canPractice)
         return { kind: 'PRACTICE', label: 'Practice this topic to strengthen it', reason: 'Accuracy is below the developing line with enough distinct answers to judge.', href: topicHref }
       break
+    case 'DEVELOPING':
+      if (canPractice)
+        return { kind: 'PRACTICE', label: 'Keep practising to reach strong', reason: 'Accuracy sits in the developing band — more distinct answers consolidate it.', href: topicHref }
+      break
     case 'STRONG':
-      if (verifiedBank >= 1)
+      if (canPractice)
         return { kind: 'PRACTICE', label: 'Stay sharp with another practice set', reason: 'Accuracy is strong — periodic practice keeps the band honest.', href: topicHref }
       break
     case 'INSUFFICIENT_EVIDENCE':
-      if (verifiedBank >= DIAGNOSTIC_MIN_BANK)
+      if (canDiagnose)
         return {
           kind: 'DIAGNOSTIC',
           label: 'Run a diagnostic to establish your baseline',
           reason: `Only ${state.distinctEvidence} distinct question${state.distinctEvidence === 1 ? '' : 's'} answered — a diagnostic of at least ${DIAGNOSTIC_MIN_BANK} questions reaches the evidence threshold.`,
           href: topicHref,
         }
-      if (verifiedBank >= 1)
-        return { kind: 'PRACTICE', label: 'Practice this topic', reason: 'Not enough distinct answers yet, and the verified bank is too small for a diagnostic.', href: topicHref }
+      if (canPractice)
+        return { kind: 'PRACTICE', label: 'Practice this topic', reason: 'Not enough distinct answers yet, and the verified bank is below the diagnostic minimum.', href: topicHref }
       break
     case 'NOT_ASSESSED':
-      if (verifiedBank >= DIAGNOSTIC_MIN_BANK)
+      if (canDiagnose)
         return {
           kind: 'DIAGNOSTIC',
           label: 'Run a diagnostic to establish your baseline',
           reason: `No evidence yet and ${verifiedBank} verified questions are available — a diagnostic is the honest first step.`,
           href: topicHref,
         }
-      if (verifiedBank >= 1)
-        return { kind: 'PRACTICE', label: 'Practice this topic', reason: 'No evidence yet; the verified bank is too small for a diagnostic.', href: topicHref }
+      if (canPractice)
+        return { kind: 'PRACTICE', label: 'Practice this topic', reason: 'No evidence yet; the verified bank is below the diagnostic minimum.', href: topicHref }
       break
   }
 
   return {
     kind: 'NONE',
-    label: 'No practice material for this topic yet',
-    reason: 'The verified question bank for this topic is empty — nothing is suggested because nothing can be practised.',
+    label: verifiedBank > 0 ? 'Not enough verified questions to practise yet' : 'No practice material for this topic yet',
+    reason:
+      verifiedBank > 0
+        ? `Only ${verifiedBank} verified question${verifiedBank === 1 ? '' : 's'} exist here — practice needs at least ${practiceMin}. Nothing is suggested because nothing can be practised yet.`
+        : 'The verified question bank for this topic is empty — nothing is suggested because nothing can be practised.',
     href: null,
   }
 }
@@ -284,11 +356,11 @@ export interface AssembleTreeResult {
   truncated: boolean
 }
 
-function baseState(topic: { id: string; name: string }, nodeId: string, verifiedBank: number): GraphTopicStateDTO {
+function baseState(topic: { id: string; name?: string; title?: string }, nodeId: string, verifiedBank: number): GraphTopicStateDTO {
   return {
     nodeId,
     refId: topic.id,
-    label: topic.name,
+    label: topic.name ?? topic.title ?? '',
     masteryStatus: 'NOT_ASSESSED',
     accuracyPct: null,
     distinctEvidence: 0,
@@ -529,4 +601,183 @@ export const GRAPH_SEMANTICS: KnowledgeMapDTO['semantics'] = {
   masterySource: 'Mastery states are the existing Phase 3B rows (distinct answered questions, latest answer wins, 5-question threshold). The graph never recomputes or overrides them.',
   parentAggregation: 'Parent numbers are coverage counters. The only parent percentage is evidence-weighted (total correct / total distinct answers) — never the average of topic percentages — and parents never receive a mastery band.',
   documentLabels: 'Document-derived topic labels are shown separately with provenance. They are never merged into curriculum concepts and never establish mastery.',
+}
+
+// ─── Academic tree assembly (LEARNING-INTELLIGENCE-FOUNDATION-1) ───────────────
+
+export interface AssembleAcademicTreeInput {
+  course: { id: string; slug: string; title: string }
+  semesters: { id: string; semesterNumber: number; label: string | null }[]
+  papers: { id: string; semesterId: string; title: string; paperCode: string | null; order: number }[]
+  units: { id: string; paperId: string; title: string; order: number }[]
+  topics: { id: string; title: string; order: number; unitId: string }[]
+  topicStateByRefId: Map<string, Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'>>
+  verifiedBankByRefId?: Map<string, number>
+  maxNodes?: number
+}
+
+/**
+ * Assemble the academic course subtree. Same honesty rules as the exam tree:
+ * CONTAINS-only edges, evidence-weighted coverage, no parent band, honest
+ * NOT_ASSESSED for untouched topics, dangling references counted, deterministic
+ * ordering (semesterNumber / order columns, then title).
+ */
+export function assembleAcademicTree(input: AssembleAcademicTreeInput): AssembleTreeResult {
+  const maxNodes = input.maxNodes ?? 2000
+  let skippedMalformedSlugs = 0
+  let nodeCount = 1
+
+  const courseNodeId = buildAcademicNodeId({
+    course: input.course.slug,
+    semester: '0', // placeholder — replaced per semester below
+    paper: '0',
+    unit: '0',
+    topic: '0',
+  })
+  // The course node id is the two-segment prefix; build it directly.
+  const courseIdSegment = input.course.slug
+  const rootId = isValidSlugSegment(courseIdSegment) ? `${ACADEMIC_DOMAIN_PREFIX}:${courseIdSegment}` : null
+  void courseNodeId
+  if (!rootId) {
+    return { tree: null, edges: [], skippedMalformedSlugs: 1, unresolvedTopicStateRefs: 0, truncated: false }
+  }
+
+  const semesters = [...input.semesters].sort((a, b) => a.semesterNumber - b.semesterNumber)
+  const papers = [...input.papers].sort((a, b) => a.order - b.order || compare(a.title, b.title))
+  const units = [...input.units].sort((a, b) => a.order - b.order || compare(a.title, b.title))
+  const topics = [...input.topics].sort((a, b) => a.order - b.order || compare(a.title, b.title))
+
+  const unresolvedTopicStateRefs = countUnresolved(input.topicStateByRefId, topics)
+
+  const edges: GraphEdgeDTO[] = []
+  let truncated = false
+
+  const paperBySemester = new Map<string, typeof papers>()
+  for (const p of papers) {
+    const list = paperBySemester.get(p.semesterId)
+    if (list) list.push(p)
+    else paperBySemester.set(p.semesterId, [p])
+  }
+  const unitByPaper = new Map<string, typeof units>()
+  for (const u of units) {
+    const list = unitByPaper.get(u.paperId)
+    if (list) list.push(u)
+    else unitByPaper.set(u.paperId, [u])
+  }
+  const topicsByUnit = new Map<string, typeof topics>()
+  for (const t of topics) {
+    const list = topicsByUnit.get(t.unitId)
+    if (list) list.push(t)
+    else topicsByUnit.set(t.unitId, [t])
+  }
+
+  const semesterNodes: GraphBranchNodeDTO[] = []
+  const courseStates: CoverageInput[] = []
+
+  for (const semester of semesters) {
+    const semesterNodePrefix = `${rootId}:${semester.semesterNumber}`
+    const children: GraphBranchNodeDTO[] = []
+    const semesterStates: CoverageInput[] = []
+
+    for (const paper of paperBySemester.get(semester.id) ?? []) {
+      const paperPrefix = `${semesterNodePrefix}:${paper.id}`
+      if (!isValidSlugSegment(paper.id)) {
+        skippedMalformedSlugs += 1
+        continue
+      }
+      nodeCount += 1
+      const paperChildren: GraphBranchNodeDTO[] = []
+      const paperStates: CoverageInput[] = []
+
+      for (const unit of unitByPaper.get(paper.id) ?? []) {
+        const unitPrefix = `${paperPrefix}:${unit.id}`
+        if (!isValidSlugSegment(unit.id)) {
+          skippedMalformedSlugs += 1
+          continue
+        }
+        nodeCount += 1
+        const topicNodes: GraphTopicNodeDTO[] = []
+        const unitStates: CoverageInput[] = []
+        let unitTruncated = false
+
+        for (const topic of topicsByUnit.get(unit.id) ?? []) {
+          if (nodeCount >= maxNodes) {
+            unitTruncated = true
+            truncated = true
+            break
+          }
+          const topicNodeId = `${unitPrefix}:${topic.id}`
+          if (!isValidSlugSegment(topic.id)) {
+            skippedMalformedSlugs += 1
+            continue
+          }
+          nodeCount += 1
+          const persisted = input.topicStateByRefId.get(topic.id)
+          const bank = input.verifiedBankByRefId?.get(topic.id) ?? 0
+          const state: GraphTopicStateDTO = persisted
+            ? { ...persisted, nodeId: topicNodeId, refId: topic.id, label: topic.title }
+            : baseState(topic, topicNodeId, bank)
+          unitStates.push({ status: state.masteryStatus, distinctEvidence: state.distinctEvidence, correctDistinct: state.correctDistinct })
+          topicNodes.push({ nodeType: 'TOPIC', nodeId: topicNodeId, kind: 'ACADEMIC_TOPIC', refId: topic.id, label: topic.title, state })
+          edges.push({ fromNodeId: unitPrefix, toNodeId: topicNodeId, kind: 'CONTAINS' })
+        }
+
+        const unitNode: GraphBranchNodeDTO = {
+          nodeType: 'BRANCH',
+          nodeId: unitPrefix,
+          kind: 'ACADEMIC_UNIT',
+          refId: unit.id,
+          label: unit.title,
+          curriculumHref: null,
+          coverage: computeCoverage(unitStates, { truncated: unitTruncated }),
+          children: topicNodes,
+        }
+        paperChildren.push(unitNode)
+        paperStates.push(...unitStates)
+        edges.push({ fromNodeId: paperPrefix, toNodeId: unitPrefix, kind: 'CONTAINS' })
+      }
+
+      const paperNode: GraphBranchNodeDTO = {
+        nodeType: 'BRANCH',
+        nodeId: paperPrefix,
+        kind: 'PAPER',
+        refId: paper.id,
+        label: paper.paperCode ? `${paper.title} (${paper.paperCode})` : paper.title,
+        curriculumHref: null,
+        coverage: computeCoverage(paperStates),
+        children: paperChildren,
+      }
+      children.push(paperNode)
+      semesterStates.push(...paperStates)
+      edges.push({ fromNodeId: semesterNodePrefix, toNodeId: paperPrefix, kind: 'CONTAINS' })
+    }
+
+    const semesterNode: GraphBranchNodeDTO = {
+      nodeType: 'BRANCH',
+      nodeId: semesterNodePrefix,
+      kind: 'SEMESTER',
+      refId: semester.id,
+      label: semester.label ?? `Semester ${semester.semesterNumber}`,
+      curriculumHref: null,
+      coverage: computeCoverage(semesterStates),
+      children,
+    }
+    semesterNodes.push(semesterNode)
+    courseStates.push(...semesterStates)
+    edges.push({ fromNodeId: rootId, toNodeId: semesterNodePrefix, kind: 'CONTAINS' })
+  }
+
+  const courseNode: GraphBranchNodeDTO = {
+    nodeType: 'BRANCH',
+    nodeId: rootId,
+    kind: 'ACADEMIC_COURSE',
+    refId: input.course.id,
+    label: input.course.title,
+    curriculumHref: null,
+    coverage: computeCoverage(courseStates, { truncated }),
+    children: semesterNodes,
+  }
+
+  edges.sort((a, b) => (a.fromNodeId === b.fromNodeId ? compare(a.toNodeId, b.toNodeId) : compare(a.fromNodeId, b.fromNodeId)))
+  return { tree: courseNode, edges, skippedMalformedSlugs, unresolvedTopicStateRefs, truncated }
 }

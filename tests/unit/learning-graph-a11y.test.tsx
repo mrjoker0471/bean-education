@@ -110,10 +110,17 @@ describe('KnowledgeMapSection — source-level a11y pins', () => {
     expect(s).toContain('className="sr-only"')
   })
 
-  test('the academic domain renders an honest reserved state, never fabricated nodes', () => {
-    expect(s).toContain('The academic catalogue is not part of BEAN yet')
-    expect(s).toContain('academic.reason')
-    expect(s).toContain('nothing fabricated')
+  test('the academic domain renders a real course selector with honest visibility labels', () => {
+    expect(s).toContain('htmlFor="knowledge-map-course"')
+    expect(s).toContain('visibility.toLowerCase()')
+    expect(s).toContain('No academic courses are visible to you yet')
+    expect(s).toContain('published courses will appear here')
+    // the stale "reserved" story is gone — the domain is real
+    expect(s).not.toContain('not part of BEAN yet')
+  })
+
+  test('names both curriculum domains honestly in the availability line (renders after load)', () => {
+    expect(s).toContain('Exam preparation and academic learning are both available')
   })
 
   test('mobile layout stacks (single column below lg) with a bounded side panel on desktop', () => {

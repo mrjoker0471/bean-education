@@ -156,6 +156,8 @@ export async function POST(req: NextRequest) {
       await tx.studyPlanTask.deleteMany({ where: { studentId: student.id } })
       await tx.revisionScheduleItem.deleteMany({ where: { studentId: student.id } })
       await tx.topicMastery.deleteMany({ where: { studentId: student.id } })
+      // LEARNING-INTELLIGENCE-FOUNDATION-1: academic mastery is learner state too.
+      await tx.academicTopicMastery.deleteMany({ where: { studentId: student.id } })
       // Phase 3F: Studio activity records (snapshots + learner evidence) are
       // self-contained rows — deleting them leaves no orphaned responses.
       await tx.riisheStudioActivity.deleteMany({ where: { studentId: student.id } })

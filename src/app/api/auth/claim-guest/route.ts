@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -59,6 +59,9 @@ export async function POST(req: NextRequest) {
       // Phase 3F: Studio activities (validated snapshots + learner evidence)
       // join the claim like every other learner table.
       db.riisheStudioActivity.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// LEARNING-INTELLIGENCE-FOUNDATION-1: academic topic mastery joins the claim
+// like every other learner-owned table (same dual-ownership convention).
+db.academicTopicMastery.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -67,7 +70,7 @@ export async function POST(req: NextRequest) {
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count,
         studioActivities: studioActivities.count,
       },
     })

@@ -35,7 +35,7 @@ export async function DELETE(req: NextRequest) {
       select: { id: true },
     })
 
-    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
+    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, academicMasteryDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
       db.riisheExplanation.deleteMany({ where: { attemptId: { in: attemptIds.map(a => a.id) } } }),
       db.riisheChatTurn.deleteMany({ where: { guestId } }),
       // Phase 3B: learning rows reference attempts by plain FKs — purge them
@@ -45,6 +45,8 @@ export async function DELETE(req: NextRequest) {
       db.studyPlanTask.deleteMany({ where: { guestId } }),
       db.revisionScheduleItem.deleteMany({ where: { guestId } }),
       db.topicMastery.deleteMany({ where: { guestId } }),
+      // LEARNING-INTELLIGENCE-FOUNDATION-1: academic mastery erases with the guest scope.
+      db.academicTopicMastery.deleteMany({ where: { guestId } }),
       // Phase 3F: Studio activity records (self-contained rows — no orphans).
       db.riisheStudioActivity.deleteMany({ where: { guestId } }),
       // Deep-research rows are guest-owned with a plain studentId claim path.
@@ -64,7 +66,7 @@ export async function DELETE(req: NextRequest) {
         explanations: explanationsDeleted.count,
         chatTurns: chatDeleted.count,
         files: docs.length,
-        learningRows: mistakesDeleted.count + actionsDeleted.count + planDeleted.count + revisionDeleted.count + masteryDeleted.count,
+        learningRows: mistakesDeleted.count + actionsDeleted.count + planDeleted.count + revisionDeleted.count + masteryDeleted.count + academicMasteryDeleted.count,
         studioActivities: studioDeleted.count,
         researchSessions: researchDeleted.count,
         researchCandidates: candidatesDeleted.count,

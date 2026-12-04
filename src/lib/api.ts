@@ -148,7 +148,7 @@ import type {
   MistakeItemDTO,
   ActionsResponseDTO,
 } from './learning/dto'
-import type { KnowledgeMapDTO, AcademicDomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
+import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
 import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
@@ -1378,12 +1378,13 @@ export const api = {
       body: JSON.stringify({ guestId, scopeType: scope.scopeType, scopeId: scope.scopeId }),
     }),
   // ─── Learning Intelligence Graph (LEARNING-INTELLIGENCE-FOUNDATION-1) ────
-  learningGraph: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; tz?: string } = {}) => {
+  learningGraph: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {
     const qs = new URLSearchParams({ guestId })
     if (opts.domain) qs.set('domain', opts.domain)
     if (opts.examSlug) qs.set('examSlug', opts.examSlug)
+    if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
     if (opts.tz) qs.set('tz', opts.tz)
-    return jsonFetch<{ map: KnowledgeMapDTO | AcademicDomainMapDTO }>(`/api/learning/graph?${qs.toString()}`)
+    return jsonFetch<{ map: DomainMapDTO }>(`/api/learning/graph?${qs.toString()}`)
   },
   learningGraphTopic: (guestId: string, nodeId: string, tz?: string) => {
     const qs = new URLSearchParams({ guestId })

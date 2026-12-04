@@ -125,7 +125,7 @@ export interface GraphTopicStateDTO {
 export interface GraphBranchNodeDTO {
   nodeType: 'BRANCH'
   nodeId: string
-  kind: Exclude<ExamGraphNodeKind, 'TOPIC'>
+  kind: Exclude<GraphNodeKind, 'TOPIC' | 'ACADEMIC_TOPIC'>
   refId: string
   label: string
   curriculumHref: string | null
@@ -137,7 +137,7 @@ export interface GraphBranchNodeDTO {
 export interface GraphTopicNodeDTO {
   nodeType: 'TOPIC'
   nodeId: string
-  kind: 'TOPIC'
+  kind: 'TOPIC' | 'ACADEMIC_TOPIC'
   refId: string
   label: string
   state: GraphTopicStateDTO
@@ -177,20 +177,48 @@ export interface KnowledgeMapDTO {
   generatedAt: string
 }
 
+export interface AcademicCourseSummaryDTO {
+  slug: string
+  title: string
+  code: string | null
+  programme: string | null
+  visibility: 'PRIVATE' | 'ORG' | 'PUBLIC'
+  publicationStatus: 'DRAFT' | 'PUBLISHED'
+  ownedByViewer: boolean
+}
+
 /**
- * Honest academic-domain response. The adapter is defined but the catalogue does
- * not exist in this repository yet, so the graph reports exactly that.
+ * The academic domain map — real courses from the ACADEMIC-CATALOG-1 catalogue,
+ * filtered by the established visibility rules (PRIVATE owner-only; ORG active
+ * members; PUBLIC when PUBLISHED). Learner state comes from the dedicated
+ * AcademicTopicMastery rows with the same deterministic semantics as the exam
+ * domain. No revision ladder, mistake-ledger or diagnostic claims are made for
+ * academic topics — those features are exam-catalogue scoped today and the DTOs
+ * report that honestly instead of faking them.
  */
-export interface AcademicDomainMapDTO {
+export interface AcademicKnowledgeMapDTO {
   domain: 'ACADEMIC'
-  available: false
-  reason: string
-  reservedNodeIdPrefix: 'academic:'
-  plannedCatalogue: 'AcademicCourse → AcademicSemester → AcademicPaper → AcademicUnit → AcademicTopic'
+  available: true
+  courses: AcademicCourseSummaryDTO[]
+  selectedCourse: {
+    slug: string
+    title: string
+    code: string | null
+    programme: string | null
+    description: string | null
+    visibility: 'PRIVATE' | 'ORG' | 'PUBLIC'
+    publicationStatus: 'DRAFT' | 'PUBLISHED'
+    syllabusProvenance: string | null
+  } | null
+  tree: GraphBranchNodeDTO | null
+  courseCoverage: GraphCoverageDTO | null
+  semantics: GraphSemanticsDTO
+  /** Academic mastery rows referencing topics the catalogue no longer contains. */
+  unresolvedEvidenceCount: number
   generatedAt: string
 }
 
-export type DomainMapDTO = KnowledgeMapDTO | AcademicDomainMapDTO
+export type DomainMapDTO = KnowledgeMapDTO | AcademicKnowledgeMapDTO
 
 export type GraphNextStepKind = 'REVISE' | 'PRACTICE' | 'DIAGNOSTIC' | 'REVIEW_MISTAKES' | 'NONE'
 
@@ -204,17 +232,10 @@ export interface GraphNextStepDTO {
   href: string | null
 }
 
-export interface TopicDetailDTO {
+interface TopicDetailBase {
   nodeId: string
   topicId: string
   label: string
-  description: string | null
-  curriculum: {
-    exam: { slug: string; name: string }
-    stage: { slug: string; name: string }
-    subject: { slug: string; name: string }
-    unit: { slug: string; name: string }
-  }
   mastery: {
     status: MasteryStatus
     accuracyPct: number | null
@@ -236,6 +257,10 @@ export interface TopicDetailDTO {
       questionSnippet: string | null
       createdAt: string
     }[]
+    /** False for academic topics — the ledger is exam-catalogue scoped today. */
+    supported: boolean
+    /** Honest note when unsupported, shown verbatim in the UI. */
+    note: string | null
   }
   relatedActions: {
     actionKey: string
@@ -249,6 +274,29 @@ export interface TopicDetailDTO {
   nextStep: GraphNextStepDTO
   generatedAt: string
 }
+
+export interface ExamTopicDetailDTO extends TopicDetailBase {
+  domain: 'EXAM'
+  description: string | null
+  curriculum: {
+    exam: { slug: string; name: string }
+    stage: { slug: string; name: string }
+    subject: { slug: string; name: string }
+    unit: { slug: string; name: string }
+  }
+}
+
+export interface AcademicTopicDetailDTO extends TopicDetailBase {
+  domain: 'ACADEMIC'
+  curriculum: {
+    course: { slug: string; title: string }
+    semester: { number: number; label: string | null }
+    paper: { id: string; title: string; paperCode: string | null }
+    unit: { id: string; title: string }
+  }
+}
+
+export type TopicDetailDTO = ExamTopicDetailDTO | AcademicTopicDetailDTO
 
 export interface TopicDetailRevisionDTO {
   dueState: 'OVERDUE' | 'DUE_TODAY' | 'UPCOMING'
