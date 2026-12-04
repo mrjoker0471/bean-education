@@ -117,6 +117,15 @@ async function seedCatalogue() {
 }
 
 async function main() {
+  // Idempotency: clear everything this seeder created previously (labelled QA
+  // data only) so the seeder can be re-run against the same throwaway DB.
+  await db.question.deleteMany({ where: { id: { startsWith: 'qg-' } } })
+  await db.academicQuestion.deleteMany({ where: { id: { startsWith: 'aqg_' } } })
+  await db.mistakeRecord.deleteMany({ where: { guestId: GUEST } })
+  await db.revisionScheduleItem.deleteMany({ where: { guestId: GUEST } })
+  await db.academicTopicMastery.deleteMany({ where: { guestId: GUEST } })
+  await db.topicMastery.deleteMany({ where: { guestId: GUEST } })
+  await db.attempt.deleteMany({ where: { guestId: GUEST } })
   const { exam, topicIds } = await seedCatalogue()
 
   const tStrong = topicIds.get('linear-equations')!
@@ -257,9 +266,100 @@ async function main() {
     },
   })
 
+  // ── Academic domain fixture (LEARNING-INTELLIGENCE-FOUNDATION-1) ──
+  const AC = {
+    course: { slug: 'qa-graph-btech-cs', title: 'B.Tech CS (QA graph fixture)', ownerId: 'qa-academic-owner-fixture' },
+    sem: { semesterNumber: 1, label: 'Odd Semester 2025' },
+    paper: { title: 'Data Structures', paperCode: 'CS201', durationMin: 60, totalQuestions: 10, order: 1 },
+    units: [
+      { title: 'Linear structures', order: 1, topics: ['Linked lists', 'Stacks and queues'] },
+      { title: 'Trees', order: 2, topics: ['Binary search trees'] },
+    ],
+  }
+  const acCourse = await db.academicCourse.upsert({
+    where: { slug: AC.course.slug },
+    create: { id: 'ac_qa_graph', slug: AC.course.slug, title: AC.course.title, ownerId: AC.course.ownerId, visibility: 'PUBLIC', publicationStatus: 'PUBLISHED', description: 'QA fixture only — safe to delete.', isActive: true },
+    update: {},
+  })
+  const acSem = await db.academicSemester.upsert({ where: { courseId_semesterNumber: { courseId: acCourse.id, semesterNumber: AC.sem.semesterNumber } }, create: { id: 'asem_qa_graph', courseId: acCourse.id, semesterNumber: AC.sem.semesterNumber, label: AC.sem.label }, update: {} })
+  const acPaper = await db.academicPaper.upsert({
+    where: { id: 'apap_qa_graph' },
+    create: { id: 'apap_qa_graph', semesterId: acSem.id, title: AC.paper.title, paperCode: AC.paper.paperCode, durationMin: AC.paper.durationMin, totalQuestions: AC.paper.totalQuestions, order: AC.paper.order },
+    update: {},
+  })
+  const acTopicIds: string[] = []
+  for (const [uIdx, unit] of AC.units.entries()) {
+    const acUnit = await db.academicUnit.upsert({ where: { id: `aun_qa_graph_${uIdx}` }, create: { id: `aun_qa_graph_${uIdx}`, paperId: acPaper.id, title: unit.title, order: unit.order }, update: {} })
+    for (const [tIdx, topicTitle] of unit.topics.entries()) {
+      const id = `atop_qa_graph_${uIdx}_${tIdx}`
+      await db.academicTopic.upsert({ where: { id }, create: { id, unitId: acUnit.id, title: topicTitle, order: tIdx }, update: {} })
+      acTopicIds.push(id)
+      for (let i = 1; i <= 6; i++) {
+        await db.academicQuestion.upsert({
+          where: { id: `aqg_${id}_${i}` },
+          create: {
+            id: `aqg_${id}_${i}`,
+            paperId: acPaper.id,
+            unitId: acUnit.id,
+            topicId: id,
+            canonicalSlug: `aqg_${id}_${i}`,
+            text: `QA academic fixture question ${i} on ${topicTitle}?`,
+            optionsJson: JSON.stringify(['Option A', 'Option B', 'Option C', 'Option D']),
+            correctIndex: 0,
+            explanation: 'QA fixture — safe to delete.',
+            verificationStatus: 'VERIFIED',
+            sourceType: 'ORIGINAL',
+            academicHash: `hash-aqg-${id}-${i}`,
+            createdBy: AC.course.ownerId,
+          },
+          update: {},
+        })
+      }
+    }
+  }
+
+  // Owner evidence through the ACADEMIC attempt path: STRONG on topic 0, INSUFFICIENT on topic 1.
+  let acNo = 0
+  const acAttempt = (answers: Record<string, number>, questionIds: string[], topicTitle: string, topicId: string) => {
+    acNo += 1
+    const startedAt = new Date(T0.getTime() + (300 + acNo) * 60_000)
+    const perTopic = {
+      [topicId]: {
+        name: topicTitle,
+        correct: Object.values(answers).filter(a => a === 0).length,
+        total: questionIds.length,
+      },
+    }
+    return {
+      id: `qa-aa-${String(acNo).padStart(3, '0')}`,
+      guestId: GUEST,
+      title: `QA academic set ${acNo}`,
+      examLabel: AC.course.title,
+      configJson: JSON.stringify({ count: questionIds.length, durationMin: 60, marksPerQuestion: 1, negativeMark: 0, timingMode: 'OFFICIAL_PAPER' }),
+      questionIdsJson: JSON.stringify(questionIds),
+      answersJson: JSON.stringify(answers),
+      perTopicJson: JSON.stringify(perTopic),
+      status: 'SUBMITTED',
+      score: Object.values(answers).filter(a => a === 0).length,
+      maxScore: questionIds.length,
+      source: 'ACADEMIC',
+      academicCourseId: acCourse.id,
+      academicPaperId: acPaper.id,
+      academicTopicId: topicId,
+      startedAt,
+      submittedAt: new Date(startedAt.getTime() + 120_000),
+    }
+  }
+  await db.attempt.create({ data: acAttempt(Object.fromEntries([1, 2, 3].map(i => [`aqg_${acTopicIds[0]}_${i}`, 0])), [1, 2, 3].map(i => `aqg_${acTopicIds[0]}_${i}`), 'Linked lists', acTopicIds[0]) })
+  await db.attempt.create({ data: acAttempt(Object.fromEntries([4, 5, 6].map(i => [`aqg_${acTopicIds[0]}_${i}`, 0])), [4, 5, 6].map(i => `aqg_${acTopicIds[0]}_${i}`), 'Linked lists', acTopicIds[0]) })
+  await db.attempt.create({ data: acAttempt(Object.fromEntries([1, 2, 3].map(i => [`aqg_${acTopicIds[1]}_${i}`, 0])), [1, 2, 3].map(i => `aqg_${acTopicIds[1]}_${i}`), 'Stacks and queues', acTopicIds[1]) })
+  const { recomputeAcademicTopicMastery } = await import('../src/lib/learning/academic-mastery')
+  await recomputeAcademicTopicMastery(GUEST)
+
   const counts = {
     attempts: await db.attempt.count({ where: { guestId: GUEST } }),
     mastery: await db.topicMastery.count({ where: { guestId: GUEST } }),
+    academicMastery: await db.academicTopicMastery.count({ where: { guestId: GUEST } }),
     revision: await db.revisionScheduleItem.count({ where: { guestId: GUEST } }),
     mistakes: await db.mistakeRecord.count({ where: { guestId: GUEST } }),
   }
