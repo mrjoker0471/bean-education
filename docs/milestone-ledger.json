@@ -1952,13 +1952,16 @@
     "03e0583f3bfefa096bad05daca77737b71195aca",
     "57319bc0827d5b16ee03c7ba189d1380b19931e7",
     "564b7d595fb503e348e320b29768b3c7a9c9f37a",
-    "3df18591176d1eba1488402929157ebdc6d1561c"
+    "3df18591176d1eba1488402929157ebdc6d1561c",
+    "821e0d42437246fe979d924bafaca5c2bb07bfb9",
+    "c5550f8a8339087edb61244a4708ebd841c501e0",
+    "1e366895d5dbfb383076aa1e88d5447c4e4e97dc"
    ],
-   "remoteFeatureSha": "564b7d595fb503e348e320b29768b3c7a9c9f37a",
-   "pushVerifiedAt": "2026-12-03T05:55:00Z",
+   "remoteFeatureSha": "1e366895d5dbfb383076aa1e88d5447c4e4e97dc",
+   "pushVerifiedAt": "2026-12-04T07:45:00Z",
    "pr": {
     "number": 89,
-    "state": "OPEN",
+    "state": "MERGED",
     "url": "https://github.com/mrjoker0471/bean-education/pull/89"
    },
    "ci": [
@@ -1996,13 +1999,23 @@
      "runId": "47044913844",
      "conclusion": "SUCCESS",
      "subject": "post-merge main gate run (event push) on efd3c9c — covers the merged CP-2..CP-6 content"
+    },
+    {
+     "runId": "47045921401",
+     "conclusion": "SUCCESS",
+     "subject": "PR #89 required CI run (event push) on final head 1e366895 — owner-verified directive reference 2026-12-04; head SHA independently proven as the merge parent (Merge: efd3c9c 1e36689) and as the live feature-branch tip via git ls-remote; GitHub API re-verification pending the auth facility in this session"
+    },
+    {
+     "runId": "47047246626",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge main CI run on merge commit 6248de3c — owner-verified directive reference 2026-12-04; 6248de3c independently confirmed as live origin/main via git ls-remote; GitHub API re-verification pending the auth facility in this session"
     }
    ],
-   "finalMainSha": "efd3c9c05f1930d51a29a11ecd8a062cb950d493",
-   "syncStatus": "SYNCHRONIZED",
+   "finalMainSha": "6248de3c8f2ae2ecdf84e968856990a0a200fe0e",
+   "syncStatus": "PENDING",
    "status": "COMPLETE",
    "evidence": "docs/LIST-FILTER-EXPERIENCE-1-AUDIT.md (22-surface matrix + hazards + scope), src/components/bean/search-input.tsx (shared shell), src/lib/workspace-material-filter.ts + src/lib/topics-filter.ts (domain-owned predicates), tests/unit/list-filter-search-input.test.tsx (7 component tests), tests/unit/list-filter-equivalence.test.ts (result-set equivalence proofs), tests/unit/list-filter-a11y-consistency.test.ts (5 source-level pins), docs/screenshots/list-filter-experience-1/ (12 browser screenshots)",
-   "updatedAt": "2026-12-03T06:30:00Z",
+   "updatedAt": "2026-12-04T07:45:00Z",
    "prHistory": [
     {
      "number": 87,
@@ -2021,10 +2034,19 @@
      "mergedAt": "2026-12-03T05:45:29Z",
      "mergedBy": "mrjoker0471",
      "scope": "CP-2 (shell migrations + equivalence proofs) + CP-3 (a11y corrections + pins) + CP-4 (browser evidence) + CP-5 (records) + CP-6 (merge-discrepancy records) + reconciliation merge 270bd3c. Did NOT contain the ci-append fixup 821e0d4 (published after the merge; recorded textually)."
+    },
+    {
+     "number": 89,
+     "state": "MERGED",
+     "headSha": "1e366895d5dbfb383076aa1e88d5447c4e4e97dc",
+     "mergeCommitSha": "6248de3c8f2ae2ecdf84e968856990a0a200fe0e",
+     "mergedAt": "2026-12-03T06:04:19Z",
+     "mergedBy": "mrjoker0471",
+     "scope": "CP-7 final completion records (c5550f8: both owner merges recorded, milestone COMPLETE) + CP-7 fixup (1e36689: appends CP-6 commit 3df1859 to the commits array) + the ci-append fixup 821e0d4 carried textually in the #88 scope + reconciliation merge fc2b6e2 (ordinary post-#88-main sync, no force). Merge metadata verified directly from the merge commit object (AuthorDate Thu Dec 3 11:34:19 2026 +0530 = 06:04:19Z, Author mrjoker0471, Committer GitHub web-flow)."
     }
    ],
-   "ciNote": "OWNER MERGE DISCLOSED WITH HEAD DISCREPANCY: the owner merged PR #87 at 2026-12-03T05:07:01Z while the branch head was 16e8c8f (CP-1: audit record + SearchInput + component tests) — merge commit 1d83ffbd1a033811a8f19f3f81fcb4802769bbfc (parents a794861 + 16e8c8f) = live main; post-merge main gate run 47040206288 SUCCESS. The checkpoints published AFTER that merge — CP-2 2a9ffc7 (nine shell migrations + equivalence proofs), CP-3 03e0583 (a11y corrections + pins; its push run 47041229368 SUCCESS also carries the CP-2 content), CP-4 57319bc (browser evidence), CP-5 564b7d5 (publication records) — were NOT included and remain on this branch; the branch was reconciled with post-merge main by an ORDINARY merge 270bd3c (no force/reset/rebase/deletion; content-identical trees — the merge brought only CP-1 lineage) and republished as a follow-up PR that stays OPEN/UNMERGED for owner review (the author session never merges). Every checkpoint SHA (16e8c8f, 2a9ffc7, 03e0583, 57319bc, 564b7d5) was ls-remote-verified on origin at its publish time; the CP-2 push run 47040895209 (cancelled) and the CP-4 push run 47042768268 (cancelled by the concurrency group when the records commit superseded it) are disclosed, not hidden — the follow-up records head run 47044403301 SUCCESS on 3df1859 covers all published CP-2..CP-6 content; the fixup commit appending it is recorded textually here (no self-reference possible), and its own push run is the newest green descendant visible on PR #88. This reconciliation-records commit itself cannot contain its own SHA (established maintenance pattern). FINAL CLOSEOUT 2026-12-03: the owner merged follow-up PR #88 at 2026-12-03T05:45:29Z — merge commit efd3c9c05f1930d51a29a11ecd8a062cb950d493 = live main (carrying CP-2 2a9ffc7, CP-3 03e0583, CP-4 57319bc, CP-5 564b7d5, CP-6 3df1859 and the reconciliation merge 270bd3c); post-merge main gate run 47044913844 SUCCESS. Every recorded milestone commit (16e8c8f, 2a9ffc7, 03e0583, 57319bc, 564b7d5, 3df1859) AND both merge commits (1d83ffb, efd3c9c) proven ancestors of live main efd3c9c. The ci-append fixup 821e0d4 (records the green 3df1859 run 47044403301 in the ci array) was published after the #88 merge and is the only branch-only commit, carried by the final completion records PR (this entry's pr field). The former 56/57/58-branch synchronization rounds (to 54b8aa5, then a794861, then 1d83ffb — each round 100% ancestry-proven before any push and every changed remote SHA ls-remote-verified) are superseded by the round to efd3c9c recorded here; the pinned branchReconciliation section (54b8aa5/57) remains the documented major round per the established maintenance pattern. Status COMPLETE.",
-   "mergeCommitSha": "efd3c9c05f1930d51a29a11ecd8a062cb950d493"
+   "ciNote": "OWNER MERGE DISCLOSED WITH HEAD DISCREPANCY: the owner merged PR #87 at 2026-12-03T05:07:01Z while the branch head was 16e8c8f (CP-1: audit record + SearchInput + component tests) — merge commit 1d83ffbd1a033811a8f19f3f81fcb4802769bbfc (parents a794861 + 16e8c8f) = live main; post-merge main gate run 47040206288 SUCCESS. The checkpoints published AFTER that merge — CP-2 2a9ffc7 (nine shell migrations + equivalence proofs), CP-3 03e0583 (a11y corrections + pins; its push run 47041229368 SUCCESS also carries the CP-2 content), CP-4 57319bc (browser evidence), CP-5 564b7d5 (publication records) — were NOT included and remain on this branch; the branch was reconciled with post-merge main by an ORDINARY merge 270bd3c (no force/reset/rebase/deletion; content-identical trees — the merge brought only CP-1 lineage) and republished as a follow-up PR that stays OPEN/UNMERGED for owner review (the author session never merges). Every checkpoint SHA (16e8c8f, 2a9ffc7, 03e0583, 57319bc, 564b7d5) was ls-remote-verified on origin at its publish time; the CP-2 push run 47040895209 (cancelled) and the CP-4 push run 47042768268 (cancelled by the concurrency group when the records commit superseded it) are disclosed, not hidden — the follow-up records head run 47044403301 SUCCESS on 3df1859 covers all published CP-2..CP-6 content; the fixup commit appending it is recorded textually here (no self-reference possible), and its own push run is the newest green descendant visible on PR #88. This reconciliation-records commit itself cannot contain its own SHA (established maintenance pattern). FINAL CLOSEOUT 2026-12-03: the owner merged follow-up PR #88 at 2026-12-03T05:45:29Z — merge commit efd3c9c05f1930d51a29a11ecd8a062cb950d493 = live main (carrying CP-2 2a9ffc7, CP-3 03e0583, CP-4 57319bc, CP-5 564b7d5, CP-6 3df1859 and the reconciliation merge 270bd3c); post-merge main gate run 47044913844 SUCCESS. Every recorded milestone commit (16e8c8f, 2a9ffc7, 03e0583, 57319bc, 564b7d5, 3df1859) AND both merge commits (1d83ffb, efd3c9c) proven ancestors of live main efd3c9c. The ci-append fixup 821e0d4 (records the green 3df1859 run 47044403301 in the ci array) was published after the #88 merge and is the only branch-only commit, carried by the final completion records PR (this entry's pr field). The former 56/57/58-branch synchronization rounds (to 54b8aa5, then a794861, then 1d83ffb — each round 100% ancestry-proven before any push and every changed remote SHA ls-remote-verified) are superseded by the round to efd3c9c recorded here; the pinned branchReconciliation section (54b8aa5/57) remains the documented major round per the established maintenance pattern. Status COMPLETE. FINAL CLOSEOUT CORRECTION 2026-12-04 (append-only; every prior sentence above preserved verbatim): the owner merged the final completion-records PR #89 at 2026-12-03T06:04:19Z — merge commit 6248de3c8f2ae2ecdf84e968856990a0a200fe0e (parents efd3c9c + 1e366895), verified directly from the merge commit object and independently via git ls-remote on 2026-12-04 (main = 6248de3c, feature tip = 1e366895). The operational fields were corrected exactly as the owner directive required: pr OPEN→MERGED; commits array extended with 821e0d4, c5550f8, 1e366895 (each merge-base --is-ancestor-proven against live main 6248de3c); finalMainSha + mergeCommitSha corrected to 6248de3c; remoteFeatureSha corrected to the verified tip 1e366895; CI runs 47045921401 (head 1e366895) and 47047246626 (post-merge main) appended with explicit provenance — GitHub API re-verification was blocked during the correction (unauthenticated rate limit + the auth secret facility not yet injected in the fresh sandbox session); re-verify when the facility is present. syncStatus set PENDING honestly: the feature branch is 1 behind main (the merge commit itself), 0 ahead — a proven fast-forward candidate awaiting the branch-hygiene push round. The roadmap paragraph previously recording PR #89 OPEN/UNMERGED was corrected by dated append (historical context preserved); a dated correction note was appended to docs/MILESTONE-LEDGER.md; a repository-wide search found no other document stating PR #89 remains open.",
+   "mergeCommitSha": "6248de3c8f2ae2ecdf84e968856990a0a200fe0e"
   }
  ],
  "branchReconciliation": {

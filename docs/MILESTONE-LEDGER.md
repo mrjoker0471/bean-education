@@ -107,3 +107,44 @@ read-only: it never pushes, merges, deletes, rewrites or updates anything.
 
 Pre-ledger entries (`commits: []`, `ci: []` + notes) document only what is
 verified from main's merge history; nothing is inferred.
+
+## Dated correction — 2026-12-04 (LIST-FILTER-EXPERIENCE-1 closeout reconciliation)
+
+The machine record (`docs/milestone-ledger.json` — the source of truth) recorded
+LIST-FILTER-EXPERIENCE-1 with a stale operational state after its final publication
+round: PR #89 was still marked OPEN, the branch tip / merge / final-main fields pointed
+at the pre-merge values (`efd3c9c`), and the commits array did not yet carry the CP-7
+completion records. A repository-wide search for prose claiming "PR #89 remains open"
+found exactly one occurrence outside the JSON: the roadmap paragraph's historical
+sentence "`821e0d4`, carried by the finalization PR #89 (OPEN/UNMERGED)" — corrected by
+dated append there (historical context preserved), while the `MILESTONE-LEDGER.md`
+summary table had no LIST-FILTER row at all (appended below with the verified values).
+
+Verified facts recorded in the JSON the same day (append-only ciNote addendum):
+
+- PR #89 (finalization PR: ci-append fixup `821e0d4` + CP-7 completion records
+  `c5550f8` + CP-7 fixup `1e36689` + reconciliation merge `fc2b6e2`) was merged by
+  the owner at **2026-12-03T06:04:19Z**, merge commit
+  `6248de3c8f2ae2ecdf84e968856990a0a200fe0e` (parents `efd3c9c` + `1e366895`) —
+  verified directly from the merge commit object and independently via
+  `git ls-remote` on 2026-12-04 (main = `6248de3c`, feature tip = `1e366895`).
+- PR #89 CI run **47045921401 SUCCESS** (head `1e366895`) and post-merge main CI run
+  **47047246626 SUCCESS** (merge commit `6248de3c`) — owner-verified directive
+  references, recorded with explicit provenance; GitHub API re-verification was
+  blocked during the correction (unauthenticated rate limit + the auth secret
+  facility not injected in the fresh sandbox session) and must be re-verified when
+  the facility is present.
+- All nine milestone commits (`16e8c8f`, `2a9ffc7`, `03e0583`, `57319bc`, `564b7d5`,
+  `3df1859`, `821e0d4`, `c5550f8`, `1e366895`) and all three merge commits
+  (`1d83ffb`, `efd3c9c`, `6248de3c`) are proven ancestors of live main
+  (`git merge-base --is-ancestor`, 2026-12-04).
+- PR #87 and PR #88 history records preserved verbatim; PR #89 appended to
+  `prHistory`; `syncStatus` set honestly to PENDING (feature branch exactly one
+  commit behind main — the merge commit itself — a proven fast-forward candidate
+  awaiting the branch-hygiene push round).
+
+| Milestone (appended 2026-12-04) | Branch | PRs | Final merge commit | Status |
+|---|---|---|---|---|
+| Upload-Foundation-1 | feat/upload-foundation-1 | #82 | `d481086` | COMPLETE (per ledger JSON) |
+| API-Surface-Governance-1 | feat/api-surface-governance-1 | #84 + #85 | `54b8aa5` | COMPLETE (per ledger JSON) |
+| LIST-FILTER-EXPERIENCE-1 | feat/list-filter-experience-1 | #87 + #88 + #89 | `6248de3` | COMPLETE (corrected 2026-12-04 — see dated correction above) |
