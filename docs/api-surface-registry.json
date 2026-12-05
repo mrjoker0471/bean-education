@@ -1618,6 +1618,28 @@
       "governanceSurface": false
     },
     {
+      "route": "/api/learning/graph",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/graph/topic/[nodeId]",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
       "route": "/api/learning/mastery",
       "methods": [
         "GET"
@@ -1686,6 +1708,17 @@
     },
     {
       "route": "/api/learning/revision",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/twin",
       "methods": [
         "GET"
       ],

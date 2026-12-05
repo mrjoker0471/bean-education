@@ -128,7 +128,14 @@ const facilityPaths = [
   "/run/secrets/github_token",
   "/run/secrets/gh_token",
 ];
-const facilityAbsent = facilityPaths.every((p) => !existsSync(p));
+// The durable user-token facility (~/.config/bean-git/gh-token) is the approved
+// Model A source in AUTH-ARCHITECTURE — bean-auth-status reports it as part of
+// the facility. The "facility NOT PRESENT" tests below assert behaviour under
+// the precondition that NO credential source exists at all; on a machine where
+// the owner has completed the persistent authorization the precondition is
+// false, so those tests must skip (skipIf) exactly like the /run/secrets cases.
+const facilityAbsent =
+  facilityPaths.every((p) => !existsSync(p)) && !existsSync("/home/z/.config/bean-git/gh-token");
 const ghRealStaged = existsSync("/home/z/.local/bin/gh-real");
 
 describe("ops auth toolkit - static contract", () => {

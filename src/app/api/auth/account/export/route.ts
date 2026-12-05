@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -109,6 +109,14 @@ export async function GET(_req: NextRequest) {
         where: { studentId: student.id },
         orderBy: { computedAt: 'desc' },
         select: { topicName: true, courseLabel: true, status: true, accuracy: true, evidenceQuestions: true, attemptCount: true, statusReason: true, lastActivityAt: true, computedAt: true },
+      }),
+      // LEARNING-DIGITAL-TWIN-1: verified twin snapshots export with the rest of
+      // the learner's state (scope, version chain, fingerprint and the full
+      // deterministic state — no opaque blobs).
+      db.learningTwinSnapshot.findMany({
+        where: { studentId: student.id },
+        orderBy: { computedAt: 'desc' },
+        select: { domain: true, scopeKey: true, scopeLabel: true, twinSchemaVersion: true, twinAlgorithmVersion: true, version: true, stateJson: true, stateFingerprint: true, previousFingerprint: true, computedAt: true },
       }),
       // Phase 3F: Studio activity history exports with everything else —
       // kind/topic/status context plus the learner evidence (snapshots are
@@ -330,6 +338,18 @@ export async function GET(_req: NextRequest) {
         responseLanguage: c.responseLanguage,
       })),
       learning: {
+        twinSnapshots: twinSnapshotRows.map(ts => ({
+          domain: ts.domain,
+          scopeKey: ts.scopeKey,
+          scopeLabel: ts.scopeLabel,
+          twinSchemaVersion: ts.twinSchemaVersion,
+          twinAlgorithmVersion: ts.twinAlgorithmVersion,
+          version: ts.version,
+          stateFingerprint: ts.stateFingerprint,
+          previousFingerprint: ts.previousFingerprint,
+          state: jsonish(ts.stateJson),
+          computedAt: ts.computedAt.toISOString(),
+        })),
         academicMastery: academicMasteryRows.map(am => ({
           topicName: am.topicName,
           courseLabel: am.courseLabel,

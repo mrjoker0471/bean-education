@@ -190,6 +190,9 @@ const fakeDb = {
   // LEARNING-INTELLIGENCE-FOUNDATION-1: the claim/export/delete flows now include
   // academic mastery — stub it so the shared transaction stays on its happy path.
   academicTopicMastery: crudFor('academicTopicMastery', () => [], () => undefined),
+  // LEARNING-DIGITAL-TWIN-1: verified twin snapshots join the same flows — stub
+  // them so the shared transaction stays on its happy path.
+  learningTwinSnapshot: crudFor('learningTwinSnapshot', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')
