@@ -2828,6 +2828,60 @@
       "tests": [
         "tests/unit/live-webhook-route.test.ts"
       ]
+    },
+    {
+      "route": "/api/learning/proofs",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/proofs/verify",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/proofs/[id]/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/proofs/[id]/share",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/proofs/[id]/artifact",
+      "methods": [
+        "GET"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
     }
   ]
 }
