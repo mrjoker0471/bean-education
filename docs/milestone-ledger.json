@@ -2155,18 +2155,34 @@
         "82dea8ddfc353604912d559ea7e3b64dbebbf947",
         "9005bb25f879b1a2286335db5a53702a87d4fa38",
         "59074ec609445a0979bb6a1de00f9ffffe7c7536",
-        "91f6a2da2cca6f3c3c3c05a21706f5b9045a2def"
+        "91f6a2da2cca6f3c3c3c05a21706f5b9045a2def",
+        "301af9cf555f39c3c87afbdcba23f10a1e822d60"
       ],
-      "remoteFeatureSha": null,
-      "pushVerifiedAt": null,
-      "pr": null,
-      "ci": [],
+      "remoteFeatureSha": "301af9cf555f39c3c87afbdcba23f10a1e822d60",
+      "pushVerifiedAt": "2026-12-05T05:55:00Z",
+      "pr": {
+        "number": 94,
+        "state": "OPEN",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/94"
+      },
+      "ci": [
+        {
+          "runId": "47485146775",
+          "conclusion": "SUCCESS",
+          "subject": "push event on head 014e8ecf321aaded3a54b82c42e44e20ce38a9e5 — BEAN Education CI"
+        },
+        {
+          "runId": "47486115427",
+          "conclusion": "SUCCESS",
+          "subject": "push event on head 301af9cf555f39c3c87afbdcba23f10a1e822d60 — BEAN Education CI"
+        }
+      ],
       "finalMainSha": null,
-      "syncStatus": "LOCAL_ONLY",
-      "status": "IN_PROGRESS",
+      "syncStatus": "AHEAD_ONLY",
+      "status": "PR_OPEN",
       "evidence": "docs/PROOF-OF-MASTERY-AND-ABILITY-1.md (implementation record with audit findings and architecture decisions), docs/DEVELOPMENT_ROADMAP.md (proofs paragraph), docs/api-surface-registry.json (5 proof routes registered), src/lib/learning/proof.ts + proof-dto.ts + proof-service.ts, src/app/api/learning/proofs/** (5 routes), src/components/bean/learning/learning-proofs.tsx + learning-view.tsx mount, prisma/migrations/20261206090000_proof_of_mastery_and_ability_1/, scripts/seed-learning-proof-qa.ts (labelled QA fixture) + scripts/verify-learning-proof-browser.sh, docs/screenshots/proof-of-mastery-and-ability-1/ (12 browser screenshots), tests/unit/learning-proof-*.test.* (5 new suites)",
-      "ciNote": "Ledger entry recorded during development per the established pattern (the LIF1/LDT1 IN_PROGRESS precedent); publication records (push verification, PR, CI run IDs, post-merge status) are written by the publication records commit in the same interaction. Lifecycle compat pins updated (learningRows 7→8/9, export carries learning.proofs), ledger-count pin 42→43, migration-chain pin 33→34. The durable git bundle checkpoint is created at the publication head and recorded in the append-only MANIFEST.",
-      "updatedAt": "2026-12-05T05:45:00Z"
+      "ciNote": "Publication executed in the same interaction (event-driven, zero scheduled jobs). Persistent BEAN GitHub authentication facility ACTIVE from session start (bean-auth-status: identity model A, authenticated mrjoker0471, repo write true). Ordinary non-force pushes over HTTPS (the SSH push shim is broken in this sandbox — documented in CP-19); ls-remote INDEPENDENTLY VERIFIED: refs/heads/feat/proof-of-mastery-and-ability-1 = 301af9cf555f39c3c87afbdcba23f10a1e822d60 byte-exact with local, main unchanged at 6f86a3cfe8c0df25b83a98d99f46301069d811e0. Exactly ONE PR exists: #94 (base main, head feat/proof-of-mastery-and-ability-1). Publication-facts disclosure (honest sequence): the platform auto-created PR #94 at push time (2026-12-05T05:48:01Z) with an auto-generated title; the PR title/body were set to this milestone record via the REST API immediately after — the PR number, base and head are unchanged and no second PR was created. The browser-verification round caught the POST routes reading the guest identity from the query while the client sends it in the body (every client POST 400) — fixed in commit 301af9cf (guestId-in-body, the established learning-POST pattern) BEFORE any PR review; the intermediate head 014e8ecf was pushed with the pre-fix routes and its CI run 47485146775 completed SUCCESS (the fix commit then triggered run 47486115427, also SUCCESS — both GitHub-API verified on their exact head SHAs). The 12 browser screenshots were captured from the fixed code. CI on the PR's pull_request event and on this records commit are reconciled in the post-merge verification round (the established LIF1/LDT1 pattern), which also verifies merge-commit ancestry, the owner-merge facts, and re-runs bun scripts/branch-health.mjs --gate proof-of-mastery-and-ability-1. The durable git bundle checkpoint is created at this records head and recorded in the append-only MANIFEST.",
+      "updatedAt": "2026-12-05T05:58:00Z"
     }
   ],
   "branchReconciliation": {
