@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -102,6 +102,13 @@ export async function GET(_req: NextRequest) {
         where: { studentId: student.id },
         orderBy: { updatedAt: 'desc' },
         select: { actionKey: true, type: true, title: true, reason: true, status: true, snoozedUntil: true, resolvedAt: true, outcomeJson: true, updatedAt: true },
+      }),
+      // LEARNING-INTELLIGENCE-FOUNDATION-1: academic topic mastery exports too
+      // (same deterministic semantics as exam mastery, separate catalogue).
+      db.academicTopicMastery.findMany({
+        where: { studentId: student.id },
+        orderBy: { computedAt: 'desc' },
+        select: { topicName: true, courseLabel: true, status: true, accuracy: true, evidenceQuestions: true, attemptCount: true, statusReason: true, lastActivityAt: true, computedAt: true },
       }),
       // Phase 3F: Studio activity history exports with everything else —
       // kind/topic/status context plus the learner evidence (snapshots are
@@ -323,6 +330,17 @@ export async function GET(_req: NextRequest) {
         responseLanguage: c.responseLanguage,
       })),
       learning: {
+        academicMastery: academicMasteryRows.map(am => ({
+          topicName: am.topicName,
+          courseLabel: am.courseLabel,
+          status: am.status,
+          accuracy: am.accuracy,
+          evidenceQuestions: am.evidenceQuestions,
+          attemptCount: am.attemptCount,
+          statusReason: am.statusReason,
+          lastActivityAt: am.lastActivityAt ? am.lastActivityAt.toISOString() : null,
+          computedAt: am.computedAt.toISOString(),
+        })),
         mastery: masteryRows.map(m => ({
           topicName: m.topicName,
           examLabel: m.examLabel,

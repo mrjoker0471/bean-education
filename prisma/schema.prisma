@@ -143,8 +143,8 @@ model Resource {
   lastChecked        DateTime?
   attribution        String?
   note               String?
-  fileKind           String?   // PDF | WEBPAGE | PORTAL — how the link should open (no fake PDF buttons)
-  docDate            String?   // publication/revision date when verifiably known
+  fileKind           String? // PDF | WEBPAGE | PORTAL — how the link should open (no fake PDF buttons)
+  docDate            String? // publication/revision date when verifiably known
   createdAt          DateTime  @default(now())
   exam               Exam?     @relation(fields: [examId], references: [id])
   topic              Topic?    @relation(fields: [topicId], references: [id])
@@ -178,20 +178,20 @@ model Question {
   topic              Topic?   @relation(fields: [topicId], references: [id])
 
   // ── PYQ provenance & import audit (Phase 2A) ──
-  pyqHash            String? // normalized content hash (text+options+key) for duplicate detection
-  sourceRef          String? // source citation / document reference (page, booklet, archive id)
-  importedBatchId    String? // PyqImportBatch.id — full audit trail of where this record came from
-  reviewedBy         String? // reviewer identity (studentId) when a PYQ was verified
-  reviewedAt         DateTime?
-  reviewNote         String? // reviewer's verification note
+  pyqHash         String? // normalized content hash (text+options+key) for duplicate detection
+  sourceRef       String? // source citation / document reference (page, booklet, archive id)
+  importedBatchId String? // PyqImportBatch.id — full audit trail of where this record came from
+  reviewedBy      String? // reviewer identity (studentId) when a PYQ was verified
+  reviewedAt      DateTime?
+  reviewNote      String? // reviewer's verification note
 
   // ── Web-discovery provenance (Phase 3A, additive; imports leave these null) ──
-  sessionLabel      String? // exam session/shift when verifiable (e.g. "July shift 1")
-  questionNumber    String? // question number / exact locator on the source paper ("Q.47")
-  sourceUrl         String? // URL of the source the question was discovered in
-  sourcePublisher   String? // publishing authority of the source
-  retrievedAt       DateTime? // when the source was retrieved by the research pipeline
-  answerKeyRef      String? // answer-key citation (URL and/or locator) that supports the answer
+  sessionLabel    String? // exam session/shift when verifiable (e.g. "July shift 1")
+  questionNumber  String? // question number / exact locator on the source paper ("Q.47")
+  sourceUrl       String? // URL of the source the question was discovered in
+  sourcePublisher String? // publishing authority of the source
+  retrievedAt     DateTime? // when the source was retrieved by the research pipeline
+  answerKeyRef    String? // answer-key citation (URL and/or locator) that supports the answer
 
   @@index([examId])
   @@index([topicId])
@@ -270,7 +270,7 @@ model Attempt {
 // ─── Riishe: uploaded study material → AI analysis → generated tests ─────────
 
 model StudyDocument {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   guestId        String
   studentId      String? // set when a signed-in student owns this document
   title          String // user-editable display title
@@ -279,7 +279,7 @@ model StudyDocument {
   mimeType       String
   fileSize       Int
   pageCount      Int?
-  status         String   @default("QUEUED") // QUEUED | EXTRACTING | ANALYSING | READY | NEEDS_OCR | FAILED
+  status         String       @default("QUEUED") // QUEUED | EXTRACTING | ANALYSING | READY | NEEDS_OCR | FAILED
   statusDetail   String? // honest human-readable status/limitation message
   contentHash    String // sha256 of file bytes — dedupe + analysis cache key
   extractionJson String? // JSON [{page, chars, text, scanned}]
@@ -287,8 +287,8 @@ model StudyDocument {
   examLabel      String? // optional exam association (label only — no FK to catalogue)
   subjectLabel   String?
   topicLabel     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   tests          RiisheTest[]
 
   @@index([guestId])
@@ -297,24 +297,24 @@ model StudyDocument {
 }
 
 model RiisheTest {
-  id               String        @id @default(cuid())
+  id               String           @id @default(cuid())
   guestId          String
   studentId        String? // set when a signed-in student owns this test
   documentId       String // PRIMARY source document (workspace owner)
   title            String
-  status           String        @default("QUEUED") // QUEUED | GENERATING | READY | FAILED
+  status           String           @default("QUEUED") // QUEUED | GENERATING | READY | FAILED
   statusDetail     String?
   focusTopicsJson  String? // JSON string[] — empty/null = balanced mix across the document
-  weakFocus        Boolean       @default(false) // generated from the student's weak areas
-  requestedCount   Int           @default(50)
+  weakFocus        Boolean          @default(false) // generated from the student's weak areas
+  requestedCount   Int              @default(50)
   configJson       String // JSON {timed, durationMin, marksPerQuestion, negativeMark, scoringModel?, patternLabel?}
   distributionJson String? // JSON {category: requested count} — respects the student's category mix
   sourceDocIdsJson String? // JSON string[] — every source document beyond the primary (multi-doc practice)
   statsJson        String? // JSON {generated, validated, rejected, byCategory, byDifficulty, llmCalls, batches}
   questionIdsJson  String? // ordered ids of PUBLISHED validated questions
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  document         StudyDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  document         StudyDocument    @relation(fields: [documentId], references: [id], onDelete: Cascade)
   questions        RiisheQuestion[]
   attempts         Attempt[]
 
@@ -363,24 +363,24 @@ model RiisheExplanation {
 // shared across guests.
 
 model RiisheChatTurn {
-  id              String   @id @default(cuid())
-  guestId         String
-  studentId       String? // set when a signed-in student owns this turn
-  documentId      String?
-  attemptId       String?
-  questionId      String?
+  id                String   @id @default(cuid())
+  guestId           String
+  studentId         String? // set when a signed-in student owns this turn
+  documentId        String?
+  attemptId         String?
+  questionId        String?
   researchSessionId String? // Phase 3A: set when this turn belongs to a research follow-up thread
-  role            String // user | assistant
-  content         String
-  pagesCitedJson  String? // JSON number[]
-  grounding       String? // document | mixed | general (assistant turns only)
-  sourcesJson     String? // JSON RiisheChatSourceDTO[]
+  role              String // user | assistant
+  content           String
+  pagesCitedJson    String? // JSON number[]
+  grounding         String? // document | mixed | general (assistant turns only)
+  sourcesJson       String? // JSON RiisheChatSourceDTO[]
   // Phase 3D: the teaching preference in force when this ASSISTANT turn was
   // produced. Nullable, additive — legacy rows stay null and are displayed as
   // the EXPLAIN / auto defaults; user turns always stay null.
-  tutorMode       String? // RiisheTutorMode (assistant turns only)
-  responseLanguage String? // RiisheResponseLanguage incl. 'auto' (assistant turns only)
-  createdAt       DateTime @default(now())
+  tutorMode         String? // RiisheTutorMode (assistant turns only)
+  responseLanguage  String? // RiisheResponseLanguage incl. 'auto' (assistant turns only)
+  createdAt         DateTime @default(now())
 
   @@index([guestId, createdAt])
   @@index([studentId, createdAt])
@@ -395,47 +395,47 @@ model RiisheChatTurn {
 // httpOnly cookie; the database stores its SHA-256 hash.
 
 model Student {
-  id              String    @id @default(cuid())
-  email           String    @unique
+  id                      String                   @id @default(cuid())
+  email                   String                   @unique
   // Nullable since the public-experience/auth milestone: Google-only accounts
   // have no password. Password accounts always have a scrypt hash here.
-  passwordHash    String? // scrypt$N$r$p$salt$hash (null = Google-only account)
-  displayName     String?
-  learningLevel   String? // SCHOOL_6_8 | SCHOOL_9_10 | SCHOOL_11_12 | UNDERGRAD | POSTGRAD | PROFESSIONAL | COMPETITIVE | SKILL
-  interestsJson   String? // JSON string[] — subject interests
-  preferencesJson String? // JSON {dailyMinutes, language, revisionStyle, goalExam, educationCategory, learningStyle}
+  passwordHash            String? // scrypt$N$r$p$salt$hash (null = Google-only account)
+  displayName             String?
+  learningLevel           String? // SCHOOL_6_8 | SCHOOL_9_10 | SCHOOL_11_12 | UNDERGRAD | POSTGRAD | PROFESSIONAL | COMPETITIVE | SKILL
+  interestsJson           String? // JSON string[] — subject interests
+  preferencesJson         String? // JSON {dailyMinutes, language, revisionStyle, goalExam, educationCategory, learningStyle}
   // Authorization role (Phase 2B). Normal registration ALWAYS creates STUDENT;
   // PYQ_CURATOR / ADMIN exist only via the operator CLI (scripts/grant-role.ts).
   // There is no API route that can raise a role.
-  role            String    @default("STUDENT") // STUDENT | PYQ_CURATOR | ADMIN
+  role                    String                   @default("STUDENT") // STUDENT | PYQ_CURATOR | ADMIN
   // Onboarding/navigation intent recorded at signup ("How would you like to use
   // BEAN?": STUDENT or TEACHER). This is NOT an authorization role — teacher
   // capability remains an approved TeacherProfile (see below).
-  signupIntent    String? // STUDENT | TEACHER (navigation intent only)
+  signupIntent            String? // STUDENT | TEACHER (navigation intent only)
   // Minimal age self-declaration at signup ('ADULT_18_PLUS' when the visitor
   // declares 18+). Under-18 registrations are refused (fail-safe) until a real
   // verifiable-parental-consent mechanism ships — no child personal-data
   // accounts are created, and no date of birth is ever collected.
-  ageBand         String? // ADULT_18_PLUS (only stored value)
-  onboardedAt     DateTime? // set when the student finishes onboarding (Phase 2B)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  sessions        Session[]
-  oauthIdentities OAuthIdentity[]
-  legalAcceptances LegalAcceptance[]
-  consentRecords  ConsentRecord[]
-  privacyRequests PrivacyRequest[]
-  goals           StudyGoal[]
+  ageBand                 String? // ADULT_18_PLUS (only stored value)
+  onboardedAt             DateTime? // set when the student finishes onboarding (Phase 2B)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  sessions                Session[]
+  oauthIdentities         OAuthIdentity[]
+  legalAcceptances        LegalAcceptance[]
+  consentRecords          ConsentRecord[]
+  privacyRequests         PrivacyRequest[]
+  goals                   StudyGoal[]
   // BEAN Teach (Phase 4A): teacher capability = an approved TeacherProfile,
   // NOT a new role — one account can be student, curator/admin and teacher.
-  teacherProfile  TeacherProfile?
-  classBookings   ClassBooking[]
+  teacherProfile          TeacherProfile?
+  classBookings           ClassBooking[]
   // BEAN Live Classroom (Phase 5): per-person verified attendance evidence.
-  liveParticipants LiveClassParticipant[]
+  liveParticipants        LiveClassParticipant[]
   // BEAN Trust & Quality (Phase 6)
-  reviewsWritten    ClassReview[]
-  complaintsFiled   TeachComplaint[]
-  appealsFiled      TeachAppeal[]
+  reviewsWritten          ClassReview[]
+  complaintsFiled         TeachComplaint[]
+  appealsFiled            TeachAppeal[]
   // BEAN Institution & Career (Phase 7) — all powers stay organization-scoped;
   // these relations NEVER grant a new global role.
   organizationMemberships OrganizationMembership[]
@@ -570,39 +570,39 @@ model JobQuota {
 // `plannedPricePaise` is stored as metadata for a future milestone only.
 
 model TeacherProfile {
-  id                 String    @id @default(cuid())
-  studentId          String    @unique // one profile per Student
-  teachingName       String // public teaching name — never a real-name requirement
-  headline           String
-  bio                String
-  subjectsJson       String // JSON string[]
-  levelsJson         String // JSON string[] — education levels served
-  languagesJson      String // JSON string[]
-  qualificationsText String // qualification details reviewed by admins
-  experienceYears    Int
-  portfolioUrl       String? // optional public portfolio / professional profile URL
+  id                      String                   @id @default(cuid())
+  studentId               String                   @unique // one profile per Student
+  teachingName            String // public teaching name — never a real-name requirement
+  headline                String
+  bio                     String
+  subjectsJson            String // JSON string[]
+  levelsJson              String // JSON string[] — education levels served
+  languagesJson           String // JSON string[]
+  qualificationsText      String // qualification details reviewed by admins
+  experienceYears         Int
+  portfolioUrl            String? // optional public portfolio / professional profile URL
   // Verification state machine: PENDING → APPROVED | REJECTED. Resubmission
   // after rejection — or a verification-relevant profile edit by an APPROVED
   // teacher — returns the profile to PENDING (re-review). Only APPROVED +
   // isPublished profiles appear in the public marketplace.
-  verificationStatus String    @default("PENDING") // PENDING | APPROVED | REJECTED
-  isPublished        Boolean   @default(false) // set true automatically on approval; teacher can unpublish
-  reviewedBy         String? // Student.id of the admin who decided the current state
-  reviewedAt         DateTime?
-  reviewNote         String? // latest decision note — PRIVATE (applicant + admins only)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  student            Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  classSessions      ClassSession[]
+  verificationStatus      String                   @default("PENDING") // PENDING | APPROVED | REJECTED
+  isPublished             Boolean                  @default(false) // set true automatically on approval; teacher can unpublish
+  reviewedBy              String? // Student.id of the admin who decided the current state
+  reviewedAt              DateTime?
+  reviewNote              String? // latest decision note — PRIVATE (applicant + admins only)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  student                 Student                  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classSessions           ClassSession[]
   // BEAN Trust & Quality (Phase 6)
-  classReviews       ClassReview[]
-  reviewResponses    TeacherReviewResponse[]
-  trustActions       TrustAction[]
-  complaintsAbout    TeachComplaint[]
+  classReviews            ClassReview[]
+  reviewResponses         TeacherReviewResponse[]
+  trustActions            TrustAction[]
+  complaintsAbout         TeachComplaint[]
   // BEAN Classroom Intelligence (CI-1): durable evaluation jobs for this teacher's classes.
   classroomEvaluationJobs ClassroomEvaluationJob[]
   // BEAN Classroom Intelligence (CI-3): per-agent fleet tasks across this teacher's classes.
-  fleetTasks ClassroomFleetTask[]
+  fleetTasks              ClassroomFleetTask[]
 
   @@index([verificationStatus])
 }
@@ -627,51 +627,51 @@ model TeachAuditEvent {
 }
 
 model ClassSession {
-  id                String    @id @default(cuid())
-  teacherProfileId  String
-  title             String
-  description       String
-  subject           String
-  targetLevel       String // education level the class is aimed at
-  language          String
-  durationMinutes   Int // 60..360 in 30-minute increments (enforced server-side)
-  startsAt          DateTime // stored in UTC; display renders in `timeZone`
-  timeZone          String // IANA time zone selected by the teacher
-  capacity          Int // 1..50
-  minimumStudents   Int // 1..capacity
+  id                     String                     @id @default(cuid())
+  teacherProfileId       String
+  title                  String
+  description            String
+  subject                String
+  targetLevel            String // education level the class is aimed at
+  language               String
+  durationMinutes        Int // 60..360 in 30-minute increments (enforced server-side)
+  startsAt               DateTime // stored in UTC; display renders in `timeZone`
+  timeZone               String // IANA time zone selected by the teacher
+  capacity               Int // 1..50
+  minimumStudents        Int // 1..capacity
   // Seats currently held = bookings whose status is NOT CANCELLED. Maintained
   // ONLY inside transactions with conditional updates (see
   // src/lib/teach-booking.ts) so concurrent last-seat bookings cannot overrun.
-  bookedCount       Int       @default(0)
+  bookedCount            Int                        @default(0)
   // METADATA ONLY during the free pilot — never charged, no order is created.
-  plannedPricePaise Int       @default(0)
-  status            String    @default("DRAFT") // DRAFT | PUBLISHED | CANCELLED | COMPLETED
-  publishedAt       DateTime?
-  cancelledAt       DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  teacherProfile    TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
-  bookings          ClassBooking[]
+  plannedPricePaise      Int                        @default(0)
+  status                 String                     @default("DRAFT") // DRAFT | PUBLISHED | CANCELLED | COMPLETED
+  publishedAt            DateTime?
+  cancelledAt            DateTime?
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  teacherProfile         TeacherProfile             @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  bookings               ClassBooking[]
   // BEAN Live Classroom (Phase 5): one primary live session per scheduled class.
-  liveSession       LiveClassSession?
+  liveSession            LiveClassSession?
   // BEAN Trust & Quality (Phase 6)
-  reviews           ClassReview[]
+  reviews                ClassReview[]
   // BEAN Classroom Intelligence (CI-1): one evaluation job per scheduled class (unique FK).
   classroomEvaluationJob ClassroomEvaluationJob?
   // BEAN Classroom Intelligence (CI-3): per-agent fleet tasks for this class
   // (one row per planned agent — taskKey is unique, so duplicate prevention is
   // a DB guarantee, not a best effort).
-  fleetTasks ClassroomFleetTask[]
+  fleetTasks             ClassroomFleetTask[]
   // BEAN Classroom Intelligence (CI-3D): observer sessions across this class's
   // live sessions (one per live session — enforced by the unique FK there).
-  observerSessions ClassroomObserverSession[]
+  observerSessions       ClassroomObserverSession[]
   // BEAN Institution (Phase 7): private institution classes. Nullable + safe
   // defaults — every existing class stays PUBLIC and unchanged.
-  audience            String?     @default("PUBLIC") // PUBLIC | ORGANIZATION | GROUP
-  organizationId      String?
-  organizationGroupId String?
-  organization        Organization?        @relation(fields: [organizationId], references: [id])
-  organizationGroup   OrganizationGroup?   @relation(fields: [organizationGroupId], references: [id])
+  audience               String?                    @default("PUBLIC") // PUBLIC | ORGANIZATION | GROUP
+  organizationId         String?
+  organizationGroupId    String?
+  organization           Organization?              @relation(fields: [organizationId], references: [id])
+  organizationGroup      OrganizationGroup?         @relation(fields: [organizationGroupId], references: [id])
 
   @@index([status, startsAt])
   @@index([teacherProfileId, startsAt])
@@ -679,19 +679,19 @@ model ClassSession {
 }
 
 model ClassBooking {
-  id                 String    @id @default(cuid())
-  classSessionId     String
-  studentId          String
-  status             String    @default("CONFIRMED") // CONFIRMED | CANCELLED | ATTENDED | NO_SHOW
-  bookedAt           DateTime  @default(now())
-  cancelledAt        DateTime?
-  attendanceMarkedAt DateTime? // set when the teacher marks ATTENDED / NO_SHOW
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  classSession       ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
-  student            Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id                      String                   @id @default(cuid())
+  classSessionId          String
+  studentId               String
+  status                  String                   @default("CONFIRMED") // CONFIRMED | CANCELLED | ATTENDED | NO_SHOW
+  bookedAt                DateTime                 @default(now())
+  cancelledAt             DateTime?
+  attendanceMarkedAt      DateTime? // set when the teacher marks ATTENDED / NO_SHOW
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  classSession            ClassSession             @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  student                 Student                  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   // BEAN Trust & Quality (Phase 6): a review is tied to exactly one booking.
-  review             ClassReview?
+  review                  ClassReview?
   // BEAN Classroom Intelligence (CI-1): class-level learning summary for this booking.
   classroomStudentSummary ClassroomStudentSummary?
 
@@ -714,30 +714,30 @@ model ClassBooking {
 // session can never restart.
 
 model LiveClassSession {
-  id                          String    @id @default(cuid())
-  classSessionId              String    @unique // one primary live session per ClassSession
-  roomName                    String    @unique // server-generated opaque id — never an email or display name
-  status                      String    @default("READY") // READY | LIVE | ENDED | INTERRUPTED | FAILED
-  startedAt                   DateTime?
-  endedAt                     DateTime?
-  startedById                 String // Student.id of the owner teacher who started the room
-  endedById                   String? // Student.id of who ended it (owner teacher / provider event)
+  id                         String                    @id @default(cuid())
+  classSessionId             String                    @unique // one primary live session per ClassSession
+  roomName                   String                    @unique // server-generated opaque id — never an email or display name
+  status                     String                    @default("READY") // READY | LIVE | ENDED | INTERRUPTED | FAILED
+  startedAt                  DateTime?
+  endedAt                    DateTime?
+  startedById                String // Student.id of the owner teacher who started the room
+  endedById                  String? // Student.id of who ended it (owner teacher / provider event)
   // BEAN-side conservative reservation against the monthly allowance:
   // (confirmed bookings + 1 teacher) × scheduled duration. Released at
   // finalisation; actual verified usage is then recorded once.
-  reservedParticipantMinutes  Int       @default(0)
-  actualParticipantMinutes    Int? // written exactly once by the single-use finalisation guard
-  usageFinalisedAt            DateTime? // set when usage was reconciled — makes double-finalisation impossible
-  usageMonthKey               String // "2026-11" (UTC) — the month whose allowance this session reserved
-  endReason                   String? // teacher_ended | provider_room_finished | failed_room_creation | failed_unknown
-  createdAt                   DateTime  @default(now())
-  updatedAt                   DateTime  @updatedAt
-  classSession                ClassSession        @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
-  participants                LiveClassParticipant[]
-  whiteboard                  LiveWhiteboardState?
+  reservedParticipantMinutes Int                       @default(0)
+  actualParticipantMinutes   Int? // written exactly once by the single-use finalisation guard
+  usageFinalisedAt           DateTime? // set when usage was reconciled — makes double-finalisation impossible
+  usageMonthKey              String // "2026-11" (UTC) — the month whose allowance this session reserved
+  endReason                  String? // teacher_ended | provider_room_finished | failed_room_creation | failed_unknown
+  createdAt                  DateTime                  @default(now())
+  updatedAt                  DateTime                  @updatedAt
+  classSession               ClassSession              @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  participants               LiveClassParticipant[]
+  whiteboard                 LiveWhiteboardState?
   // BEAN Classroom Intelligence (CI-3D): the consent-gated observer — exactly
   // ONE per room (unique FK below is the DB guarantee).
-  observerSession             ClassroomObserverSession?
+  observerSession            ClassroomObserverSession?
 
   @@index([status])
   @@index([usageMonthKey])
@@ -748,7 +748,7 @@ model LiveClassSession {
 // claims. Connection intervals are clamped so out-of-order events can never
 // produce negative durations or double-counted time.
 model LiveClassParticipant {
-  id                    String    @id @default(cuid())
+  id                    String           @id @default(cuid())
   liveClassSessionId    String
   studentId             String // Student.id — the opaque BEAN identity behind the LiveKit participant
   participantIdentity   String // LiveKit identity ("bean:<studentId>") — unique within a live session
@@ -756,11 +756,11 @@ model LiveClassParticipant {
   firstJoinedAt         DateTime?
   activeSince           DateTime? // open connection interval (null = currently disconnected)
   lastLeftAt            DateTime?
-  totalConnectedSeconds Int       @default(0) // accumulated verified connected time
-  reconnectCount        Int       @default(0) // completed reconnections (join → leave → join)
+  totalConnectedSeconds Int              @default(0) // accumulated verified connected time
+  reconnectCount        Int              @default(0) // completed reconnections (join → leave → join)
   lastEventAt           DateTime?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
   liveSession           LiveClassSession @relation(fields: [liveClassSessionId], references: [id], onDelete: Cascade)
   student               Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
@@ -805,12 +805,12 @@ model LiveUsageMonth {
 // server-side limits (max snapshot bytes + max strokes) — no images, no
 // recordings, no arbitrary HTML/script payloads.
 model LiveWhiteboardState {
-  id                 String   @id @default(cuid())
-  liveClassSessionId String   @unique
+  id                 String           @id @default(cuid())
+  liveClassSessionId String           @unique
   snapshotJson       String // JSON WBProtocolSnapshot (validated, bounded)
-  version            Int      @default(0) // monotonically increasing snapshot version
+  version            Int              @default(0) // monotonically increasing snapshot version
   updatedById        String // Student.id of the teacher who saved
-  updatedAt          DateTime @updatedAt
+  updatedAt          DateTime         @updatedAt
   liveSession        LiveClassSession @relation(fields: [liveClassSessionId], references: [id], onDelete: Cascade)
 }
 
@@ -824,30 +824,30 @@ model LiveWhiteboardState {
 // Verified class review. One per booking (bookingId unique). Rating bounds are
 // enforced by server validation (Zod + service check) on every write path.
 model ClassReview {
-  id               String    @id @default(cuid())
-  bookingId        String    @unique // one review per booking — DB-level guarantee
+  id               String                 @id @default(cuid())
+  bookingId        String                 @unique // one review per booking — DB-level guarantee
   classSessionId   String
   teacherProfileId String
   studentId        String
   rating           Int // 1..5 — validated server-side on create AND edit
   title            String? // optional, bounded (5..120 chars)
   reviewText       String // bounded (20..2000 chars), plain text only
-  status           String    @default("PUBLISHED") // PUBLISHED | FLAGGED | HIDDEN
+  status           String                 @default("PUBLISHED") // PUBLISHED | FLAGGED | HIDDEN
   // FLAGGED keeps the review publicly visible (flagging is never auto-hiding);
   // it is excluded from aggregate metrics while under moderation and returns
   // to PUBLISHED when an admin decides to keep it.
-  isVerified       Boolean   @default(true) // true by construction: booking-verified path only
-  showDisplayName  Boolean   @default(false) // explicit student consent to show their displayName
+  isVerified       Boolean                @default(true) // true by construction: booking-verified path only
+  showDisplayName  Boolean                @default(false) // explicit student consent to show their displayName
   editedAt         DateTime? // set on in-window self edits (7-day window)
   publishedAt      DateTime?
   moderatedAt      DateTime? // last admin moderation decision time
   moderationReason String? // PRIVATE — visible to admins and the review author only
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  booking          ClassBooking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  classSession     ClassSession      @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
-  teacherProfile   TeacherProfile    @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
-  student          Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  booking          ClassBooking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  classSession     ClassSession           @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile         @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  student          Student                @relation(fields: [studentId], references: [id], onDelete: Cascade)
   response         TeacherReviewResponse?
 
   @@index([classSessionId, status])
@@ -859,15 +859,15 @@ model ClassReview {
 // approved owner teacher of the reviewed class can create it. Teachers can
 // never edit the student's review itself.
 model TeacherReviewResponse {
-  id               String    @id @default(cuid())
-  reviewId         String    @unique // one response per review
+  id               String         @id @default(cuid())
+  reviewId         String         @unique // one response per review
   teacherProfileId String // must be the reviewed class's owner profile
   responseText     String // bounded (20..1000 chars), plain text only
   editedAt         DateTime? // in-window self edit (7-day window)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  review           ClassReview     @relation(fields: [reviewId], references: [id], onDelete: Cascade)
-  teacherProfile   TeacherProfile  @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  review           ClassReview    @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
 
   @@index([teacherProfileId])
 }
@@ -876,21 +876,21 @@ model TeacherReviewResponse {
 // DTOs beyond an anonymous open-count. Sensitive categories (safeguarding,
 // harassment, discrimination) are restricted to ADMIN eyes server-side.
 model TeachComplaint {
-  id               String    @id @default(cuid())
+  id               String           @id @default(cuid())
   complainantId    String // Student.id of the reporter — never exposed to teachers
   classSessionId   String? // optional product relationship anchor
   classBookingId   String? // optional: the reporter's own booking in that class
   teacherProfileId String? // optional: teacher the complaint concerns
   category         String // TEACHING_QUALITY | MISLEADING_CLASS_DESCRIPTION | TEACHER_CONDUCT | STUDENT_CONDUCT | SAFEGUARDING | HARASSMENT | DISCRIMINATION | CLASS_CANCELLATION | TECHNICAL_PROBLEM | ATTENDANCE_DISPUTE | OTHER
-  severity         String    @default("NORMAL") // LOW | NORMAL | HIGH | CRITICAL — server-derived, not client-asserted
-  isSensitive      Boolean   @default(false) // SAFEGUARDING | HARASSMENT | DISCRIMINATION → ADMIN-only visibility
+  severity         String           @default("NORMAL") // LOW | NORMAL | HIGH | CRITICAL — server-derived, not client-asserted
+  isSensitive      Boolean          @default(false) // SAFEGUARDING | HARASSMENT | DISCRIMINATION → ADMIN-only visibility
   subject          String // bounded (8..120)
   description      String // bounded (30..4000)
-  status           String    @default("OPEN") // OPEN | ACKNOWLEDGED | UNDER_REVIEW | WAITING_FOR_INFORMATION | RESOLVED | DISMISSED
+  status           String           @default("OPEN") // OPEN | ACKNOWLEDGED | UNDER_REVIEW | WAITING_FOR_INFORMATION | RESOLVED | DISMISSED
   assignedAdminId  String?
   resolvedAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
   complainant      Student          @relation(fields: [complainantId], references: [id], onDelete: Cascade)
   teacherProfile   TeacherProfile?  @relation(fields: [teacherProfileId], references: [id], onDelete: SetNull)
   events           ComplaintEvent[]
@@ -904,13 +904,13 @@ model TeachComplaint {
 // Append-only complaint history: every status change, assignment, note and
 // decision is recorded once and never rewritten (duplicates are no-ops).
 model ComplaintEvent {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   complaintId String
   actorId     String // Student.id of complainant or admin
   actorRole   String // role held at event time
   action      String // CREATED | ACKNOWLEDGED | UNDER_REVIEW | WAITING_FOR_INFORMATION | RESOLVED | DISMISSED | ASSIGNMENT_CHANGED | NOTE_ADDED | INFO_PROVIDED | ESCALATED
   detail      String? // bounded note — PRIVATE (admins; complainant sees own-provided info only)
-  createdAt   DateTime @default(now())
+  createdAt   DateTime       @default(now())
   complaint   TeachComplaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
 
   @@index([complaintId, createdAt])
@@ -924,17 +924,17 @@ model ComplaintEvent {
 // predictably (endsAt) and are deactivated by REINSTATE. Filing a complaint
 // NEVER creates a trust action automatically.
 model TrustAction {
-  id               String    @id @default(cuid())
+  id               String         @id @default(cuid())
   teacherProfileId String
   action           String // NOTICE | WARNING | PAUSE_LISTINGS | SUSPEND_PUBLISHING | EMERGENCY_STOP | REINSTATE
   reason           String // mandatory documented grounds (20..1000)
-  startsAt         DateTime  @default(now())
+  startsAt         DateTime       @default(now())
   endsAt           DateTime? // null = until explicitly reinstated
-  isActive         Boolean   @default(true) // false for REINSTATE rows and ended restrictions
+  isActive         Boolean        @default(true) // false for REINSTATE rows and ended restrictions
   createdByAdminId String
   endedAt          DateTime? // set on expiry sweep / reinstatement
   endedById        String?
-  createdAt        DateTime  @default(now())
+  createdAt        DateTime       @default(now())
   teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
 
   @@index([teacherProfileId, isActive])
@@ -944,21 +944,21 @@ model TrustAction {
 // The original decision is never silently overwritten: the appeal carries its
 // own decision record, and OVERTURNED applies only documented restorations.
 model TeachAppeal {
-  id                 String    @id @default(cuid())
-  appellantId        String // Student.id — must hold the product relationship
-  targetType         String // COMPLAINT_DECISION | REVIEW_MODERATION | TRUST_ACTION
-  targetId           String // TeachComplaint.id | ClassReview.id | TrustAction.id
+  id                   String        @id @default(cuid())
+  appellantId          String // Student.id — must hold the product relationship
+  targetType           String // COMPLAINT_DECISION | REVIEW_MODERATION | TRUST_ACTION
+  targetId             String // TeachComplaint.id | ClassReview.id | TrustAction.id
   originalDecisionById String? // server-captured: admin who made the original decision (self-review ban)
-  reason             String // bounded (30..2000)
-  status             String    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | UPHELD | OVERTURNED | CLOSED
-  assignedReviewerId String?
-  decision           String? // UPHELD | OVERTURNED | CLOSED
-  decisionNote       String?
-  decidedAt          DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  appellant          Student     @relation(fields: [appellantId], references: [id], onDelete: Cascade)
-  events             AppealEvent[]
+  reason               String // bounded (30..2000)
+  status               String        @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | UPHELD | OVERTURNED | CLOSED
+  assignedReviewerId   String?
+  decision             String? // UPHELD | OVERTURNED | CLOSED
+  decisionNote         String?
+  decidedAt            DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  appellant            Student       @relation(fields: [appellantId], references: [id], onDelete: Cascade)
+  events               AppealEvent[]
 
   @@index([appellantId, status])
   @@index([targetType, targetId])
@@ -966,13 +966,13 @@ model TeachAppeal {
 
 // Append-only appeal history.
 model AppealEvent {
-  id        String   @id @default(cuid())
+  id        String      @id @default(cuid())
   appealId  String
   actorId   String
   actorRole String
   action    String // SUBMITTED | ASSIGNED | UNDER_REVIEW | DECIDED | CLOSED
   detail    String?
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
   appeal    TeachAppeal @relation(fields: [appealId], references: [id], onDelete: Cascade)
 
   @@index([appealId, createdAt])
@@ -991,7 +991,7 @@ model AppealEvent {
 // mean BEAN certifies government recognition, accreditation, affiliation or
 // academic quality — UI copy must reflect this truthfully.
 model Organization {
-  id                 String    @id @default(cuid())
+  id                 String                     @id @default(cuid())
   name               String // official organization name
   displayName        String?
   orgType            String // SCHOOL | COLLEGE | UNIVERSITY | COACHING_CENTRE | PROFESSIONAL_INSTITUTE | SKILL_PROVIDER | EMPLOYER | OTHER
@@ -1001,18 +1001,18 @@ model Organization {
   country            String?
   state              String?
   city               String?
-  slug               String    @unique
+  slug               String                     @unique
   logoText           String? // short emoji/mark for the profile header (no upload pipeline in Phase 7)
   // DRAFT | PENDING_REVIEW | APPROVED | REJECTED | SUSPENDED — every transition
   // is a deliberate human admin decision recorded in OrganizationAuditEvent.
-  verificationStatus String    @default("DRAFT")
+  verificationStatus String                     @default("DRAFT")
   verificationNote   String? // private admin note — never exposed to the organization
   reviewedByAdminId  String?
   reviewedAt         DateTime?
   rejectionReason    String?
-  isActive           Boolean   @default(true) // soft archival; orgs with history are never hard-deleted
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  isActive           Boolean                    @default(true) // soft archival; orgs with history are never hard-deleted
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
   memberships        OrganizationMembership[]
   invitations        OrganizationInvitation[]
   groups             OrganizationGroup[]
@@ -1031,20 +1031,20 @@ model Organization {
 // One Student may hold different scoped memberships across different
 // organizations. A membership NEVER elevates Student.role.
 model OrganizationMembership {
-  id                    String    @id @default(cuid())
+  id                    String                        @id @default(cuid())
   organizationId        String
   studentId             String
   // OWNER | ADMIN | INSTRUCTOR | STAFF | LEARNER | CAREER_COORDINATOR | RECRUITER
-  role                  String    @default("LEARNER")
-  status                String    @default("INVITED") // INVITED | ACTIVE | SUSPENDED | LEFT
+  role                  String                        @default("LEARNER")
+  status                String                        @default("INVITED") // INVITED | ACTIVE | SUSPENDED | LEFT
   invitedByMembershipId String? // historical reference, no FK (history survives)
   activatedAt           DateTime?
   suspendedAt           DateTime?
   leftAt                DateTime?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  student               Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  organization          Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student               Student                       @relation(fields: [studentId], references: [id], onDelete: Cascade)
   groupEnrollments      OrganizationGroupMembership[]
 
   @@unique([organizationId, studentId])
@@ -1056,19 +1056,19 @@ model OrganizationMembership {
 // raw token appears exactly once in the admin UI copy-link workflow and is
 // never persisted or logged. Invitations can never grant OWNER or ADMIN.
 model OrganizationInvitation {
-  id                    String    @id @default(cuid())
+  id                    String       @id @default(cuid())
   organizationId        String
   email                 String? // when set, only that account may accept
   intendedRole          String // INSTRUCTOR | STAFF | LEARNER | CAREER_COORDINATOR | RECRUITER
-  tokenHash             String    @unique
+  tokenHash             String       @unique
   createdByMembershipId String // historical reference
   expiresAt             DateTime
   maxUses               Int?
-  useCount              Int       @default(0)
+  useCount              Int          @default(0)
   acceptedAt            DateTime?
   acceptedByStudentId   String?
   revokedAt             DateTime?
-  createdAt             DateTime  @default(now())
+  createdAt             DateTime     @default(now())
   organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
@@ -1076,7 +1076,7 @@ model OrganizationInvitation {
 
 // Group / batch / cohort inside an organization.
 model OrganizationGroup {
-  id                    String    @id @default(cuid())
+  id                    String                        @id @default(cuid())
   organizationId        String
   name                  String
   academicYear          String?
@@ -1087,11 +1087,11 @@ model OrganizationGroup {
   startsAt              DateTime?
   endsAt                DateTime?
   capacity              Int?
-  status                String    @default("ACTIVE") // ACTIVE | ARCHIVED
+  status                String                        @default("ACTIVE") // ACTIVE | ARCHIVED
   createdByMembershipId String
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  organization          Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   enrollments           OrganizationGroupMembership[]
   assignments           OrganizationAssignment[]
   classes               ClassSession[]
@@ -1105,11 +1105,11 @@ model OrganizationGroup {
 // duplicate active enrollment; records survive a member leaving (enrollmentState
 // flips to LEFT — rows are never deleted for history).
 model OrganizationGroupMembership {
-  id              String    @id @default(cuid())
+  id              String                 @id @default(cuid())
   groupId         String
   membershipId    String
-  enrollmentState String    @default("ACTIVE") // ACTIVE | LEFT
-  joinedAt        DateTime  @default(now())
+  enrollmentState String                 @default("ACTIVE") // ACTIVE | LEFT
+  joinedAt        DateTime               @default(now())
   leftAt          DateTime?
   group           OrganizationGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
   membership      OrganizationMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
@@ -1122,7 +1122,7 @@ model OrganizationGroupMembership {
 // membership role changes, invitation lifecycle, group enrollment, assignment
 // publication, credential issuance/revocation. Never cascade-deleted.
 model OrganizationAuditEvent {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   organizationId String
   entityType     String // ORGANIZATION | MEMBERSHIP | INVITATION | GROUP | GROUP_MEMBERSHIP | ASSIGNMENT | CREDENTIAL | ANNOUNCEMENT | RESOURCE
   entityId       String
@@ -1130,7 +1130,7 @@ model OrganizationAuditEvent {
   actorRole      String?
   action         String
   detail         String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime     @default(now())
   organization   Organization @relation(fields: [organizationId], references: [id])
 
   @@index([organizationId, createdAt])
@@ -1139,18 +1139,18 @@ model OrganizationAuditEvent {
 
 // In-app institutional communication (no email service exists; none is faked).
 model OrganizationAnnouncement {
-  id                 String    @id @default(cuid())
+  id                 String             @id @default(cuid())
   organizationId     String
   groupId            String? // scoped to one group when set
   authorMembershipId String
   title              String
   body               String
-  status             String    @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  status             String             @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
   publishedAt        DateTime?
   expiresAt          DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   group              OrganizationGroup? @relation(fields: [groupId], references: [id])
 
   @@index([organizationId, status])
@@ -1159,15 +1159,15 @@ model OrganizationAnnouncement {
 // Learning resources shared by an institution (external HTTPS links only —
 // private documents stay inside the existing student-owned Riishe storage).
 model OrganizationResource {
-  id                 String   @id @default(cuid())
+  id                 String             @id @default(cuid())
   organizationId     String
   groupId            String?
   authorMembershipId String
   title              String
   description        String?
   url                String // validated https URL
-  createdAt          DateTime @default(now())
-  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt          DateTime           @default(now())
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   group              OrganizationGroup? @relation(fields: [groupId], references: [id])
 
   @@index([organizationId])
@@ -1176,22 +1176,22 @@ model OrganizationResource {
 // Institution assignment. Only group instructors / org staff can publish;
 // students see assignments only for groups they are actively enrolled in.
 model OrganizationAssignment {
-  id                    String    @id @default(cuid())
+  id                    String                 @id @default(cuid())
   organizationId        String
   groupId               String
   createdByMembershipId String
   title                 String
   instructions          String?
   subjectLabel          String?
-  submissionType        String    @default("TEXT_AND_LINK") // TEXT | EXTERNAL_LINK | TEXT_AND_LINK
-  status                String    @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | ARCHIVED
+  submissionType        String                 @default("TEXT_AND_LINK") // TEXT | EXTERNAL_LINK | TEXT_AND_LINK
+  status                String                 @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | ARCHIVED
   publishedAt           DateTime?
   dueAt                 DateTime?
   maxScore              Int?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  organization          Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  group                 OrganizationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  group                 OrganizationGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
   submissions           AssignmentSubmission[]
 
   @@index([organizationId, groupId, status])
@@ -1201,21 +1201,21 @@ model OrganizationAssignment {
 // updates this row while the assignment accepts work; grades and feedback are
 // private to the student and permitted institutional staff — never public.
 model AssignmentSubmission {
-  id                    String    @id @default(cuid())
-  assignmentId          String
-  studentId             String
-  responseText          String?
-  externalLink          String? // validated https URL
-  status                String    @default("DRAFT") // DRAFT | SUBMITTED | RETURNED | GRADED
-  submittedAt           DateTime?
-  gradedByMembershipId  String? // historical reference
-  gradeValue            String? // free-form grade label (institution-defined)
-  teacherFeedback       String?
-  gradedAt              DateTime?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  assignment            OrganizationAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  student               Student                @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id                   String                 @id @default(cuid())
+  assignmentId         String
+  studentId            String
+  responseText         String?
+  externalLink         String? // validated https URL
+  status               String                 @default("DRAFT") // DRAFT | SUBMITTED | RETURNED | GRADED
+  submittedAt          DateTime?
+  gradedByMembershipId String? // historical reference
+  gradeValue           String? // free-form grade label (institution-defined)
+  teacherFeedback      String?
+  gradedAt             DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  assignment           OrganizationAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student              Student                @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([assignmentId, studentId])
   @@index([assignmentId, status])
@@ -1286,7 +1286,7 @@ model CareerProject {
 // organization can issue; issuance and revocation are audited. Students control
 // portfolio sharing via portfolioShared.
 model CareerCredential {
-  id                    String    @id @default(cuid())
+  id                    String       @id @default(cuid())
   studentId             String
   issuerOrganizationId  String
   credentialName        String
@@ -1294,14 +1294,14 @@ model CareerCredential {
   issuedDate            DateTime
   expiryDate            DateTime?
   credentialReference   String?
-  status                String    @default("ISSUED") // ISSUED | REVOKED
+  status                String       @default("ISSUED") // ISSUED | REVOKED
   issuedByMembershipId  String // historical reference
-  portfolioShared       Boolean   @default(false)
-  verifiedAt            DateTime  @default(now()) // institution verification moment
+  portfolioShared       Boolean      @default(false)
+  verifiedAt            DateTime     @default(now()) // institution verification moment
   revokedAt             DateTime?
   revokedByMembershipId String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
   student               Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   issuerOrganization    Organization @relation(fields: [issuerOrganizationId], references: [id])
 
@@ -1314,16 +1314,16 @@ model CareerCredential {
 // identity documents or numbers are ever collected or stored. Private career
 // planning and portfolio preparation remain available without approval.
 model CareerEligibilityReview {
-  id               String    @id @default(cuid())
-  studentId        String    @unique
-  status           String    @default("NOT_ELIGIBLE") // NOT_ELIGIBLE | PENDING_REVIEW | APPROVED | DENIED
-  requestedAt      DateTime?
+  id                String    @id @default(cuid())
+  studentId         String    @unique
+  status            String    @default("NOT_ELIGIBLE") // NOT_ELIGIBLE | PENDING_REVIEW | APPROVED | DENIED
+  requestedAt       DateTime?
   reviewedByAdminId String?
-  reviewedAt       DateTime?
-  decisionReason   String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  student          Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reviewedAt        DateTime?
+  decisionReason    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  student           Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([status])
 }
@@ -1333,28 +1333,28 @@ model CareerEligibilityReview {
 // compensationDescription is informational metadata — it never triggers any
 // payment processing (no payments exist anywhere in Phase 7).
 model CareerOpportunity {
-  id                     String    @id @default(cuid())
-  employerOrganizationId String
-  title                  String
-  description            String
-  responsibilities       String?
-  requiredSkills         String? // JSON string[]
-  preferredSkills        String? // JSON string[]
-  location               String?
-  workMode               String? // ONSITE | REMOTE | HYBRID (free label allowed)
-  opportunityType        String // JOB | INTERNSHIP | APPRENTICESHIP | PROJECT
+  id                      String              @id @default(cuid())
+  employerOrganizationId  String
+  title                   String
+  description             String
+  responsibilities        String?
+  requiredSkills          String? // JSON string[]
+  preferredSkills         String? // JSON string[]
+  location                String?
+  workMode                String? // ONSITE | REMOTE | HYBRID (free label allowed)
+  opportunityType         String // JOB | INTERNSHIP | APPRENTICESHIP | PROJECT
   compensationDescription String?
-  applicationDeadline    DateTime?
-  eligibilityDescription String?
-  status                 String    @default("DRAFT") // DRAFT | PENDING_REVIEW | PUBLISHED | PAUSED | CLOSED | REJECTED
-  reviewedByAdminId      String?
-  reviewedAt             DateTime?
-  rejectionReason        String?
-  publishedAt            DateTime?
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
-  organization           Organization       @relation(fields: [employerOrganizationId], references: [id])
-  applications           CareerApplication[]
+  applicationDeadline     DateTime?
+  eligibilityDescription  String?
+  status                  String              @default("DRAFT") // DRAFT | PENDING_REVIEW | PUBLISHED | PAUSED | CLOSED | REJECTED
+  reviewedByAdminId       String?
+  reviewedAt              DateTime?
+  rejectionReason         String?
+  publishedAt             DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  organization            Organization        @relation(fields: [employerOrganizationId], references: [id])
+  applications            CareerApplication[]
 
   @@index([status, opportunityType])
   @@index([employerOrganizationId, status])
@@ -1366,19 +1366,19 @@ model CareerOpportunity {
 // later profile changes. employerNotes is private to the employer and must
 // never appear in student DTOs.
 model CareerApplication {
-  id                     String    @id @default(cuid())
-  opportunityId          String
-  studentId              String
-  status                 String    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | SHORTLISTED | INTERVIEW | SELECTED | REJECTED | WITHDRAWN
-  snapshotJson           String
-  contactSharingConsent  Boolean   @default(false)
-  employerNotes          String? // employer-private
+  id                         String            @id @default(cuid())
+  opportunityId              String
+  studentId                  String
+  status                     String            @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | SHORTLISTED | INTERVIEW | SELECTED | REJECTED | WITHDRAWN
+  snapshotJson               String
+  contactSharingConsent      Boolean           @default(false)
+  employerNotes              String? // employer-private
   candidateVisibleStatusNote String?
-  withdrawnAt            DateTime?
-  submittedAt            DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
-  opportunity            CareerOpportunity @relation(fields: [opportunityId], references: [id])
-  student                Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  withdrawnAt                DateTime?
+  submittedAt                DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+  opportunity                CareerOpportunity @relation(fields: [opportunityId], references: [id])
+  student                    Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([opportunityId, studentId])
   @@index([studentId, status])
@@ -1411,14 +1411,14 @@ model CareerSafetyReport {
 // status changes, eligibility decisions, safety decisions. Sensitive evidence
 // and complaint descriptions are never logged here.
 model CareerAuditEvent {
-  id        String   @id @default(cuid())
+  id         String   @id @default(cuid())
   entityType String // OPPORTUNITY | APPLICATION | ELIGIBILITY | SAFETY_REPORT | CREDENTIAL
-  entityId  String
-  actorId   String?
-  actorRole String?
-  action    String
-  detail    String?
-  createdAt DateTime @default(now())
+  entityId   String
+  actorId    String?
+  actorRole  String?
+  action     String
+  detail     String?
+  createdAt  DateTime @default(now())
 
   @@index([entityType, entityId])
   @@index([createdAt])
@@ -1451,7 +1451,7 @@ model ResearchSession {
   updatedAt       DateTime  @updatedAt
   finishedAt      DateTime?
 
-  sources   ResearchSource[]
+  sources ResearchSource[]
 
   @@index([guestId, createdAt])
   @@index([studentId, createdAt])
@@ -1463,28 +1463,28 @@ model ResearchSession {
 // unavailable. Classification is evidence-aware: a domain hint alone never
 // makes a source official, and AI output alone never makes it trusted.
 model ResearchSource {
-  id             String    @id @default(cuid())
-  sessionId      String
-  session        ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  url            String
-  title          String?
-  host           String
-  kind           String    @default("web") // web | document (student's uploaded material)
-  documentId     String?   // set when kind = document (owner's uploaded material)
-  sourceClass    String    @default("UNVERIFIED") // OFFICIAL_AUTHORITY | GOV_INSTITUTIONAL | OPEN_LICENSED | REPUTABLE_SECONDARY | UNVERIFIED
-  classReason    String?
-  status         String    @default("DISCOVERED") // DISCOVERED | RETRIEVED | CHECKED | UNAVAILABLE
-  reachable      Boolean?
-  httpStatus     Int?
-  contentKind    String?   // html | text | pdf | other
-  publishedDate  String?   // raw published date when verifiable on the source
-  retrievedAt    DateTime?
-  snippet        String?   // search-result snippet (≤500 chars)
-  evidenceJson   String?   // JSON ResearchEvidenceDTO[] (excerpt ≤300, pageRef, subtopic)
-  conflictFlag   Boolean   @default(false) // evidence conflicts with another source
-  rightsNote     String?   // licence / reuse signal detected on the source
-  notesJson      String?   // JSON { unavailableReason?, checkNotes? }
-  createdAt      DateTime  @default(now())
+  id            String          @id @default(cuid())
+  sessionId     String
+  session       ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  url           String
+  title         String?
+  host          String
+  kind          String          @default("web") // web | document (student's uploaded material)
+  documentId    String? // set when kind = document (owner's uploaded material)
+  sourceClass   String          @default("UNVERIFIED") // OFFICIAL_AUTHORITY | GOV_INSTITUTIONAL | OPEN_LICENSED | REPUTABLE_SECONDARY | UNVERIFIED
+  classReason   String?
+  status        String          @default("DISCOVERED") // DISCOVERED | RETRIEVED | CHECKED | UNAVAILABLE
+  reachable     Boolean?
+  httpStatus    Int?
+  contentKind   String? // html | text | pdf | other
+  publishedDate String? // raw published date when verifiable on the source
+  retrievedAt   DateTime?
+  snippet       String? // search-result snippet (≤500 chars)
+  evidenceJson  String? // JSON ResearchEvidenceDTO[] (excerpt ≤300, pageRef, subtopic)
+  conflictFlag  Boolean         @default(false) // evidence conflicts with another source
+  rightsNote    String? // licence / reuse signal detected on the source
+  notesJson     String? // JSON { unavailableReason?, checkNotes? }
+  createdAt     DateTime        @default(now())
 
   @@index([sessionId])
   @@index([sessionId, status])
@@ -1496,43 +1496,43 @@ model ResearchSource {
 // existing review endpoint can ever verify it. Verbatim storage follows the
 // rights policy: REFERENCE_ONLY keeps locator + short evidence excerpts.
 model ResearchPyqCandidate {
-  id                  String    @id @default(cuid())
-  guestId             String
-  studentId           String?
-  sessionId           String?   // plain reference (no FK) — curation record survives session deletion
-  status              String    @default("DISCOVERED") // DISCOVERED | SOURCE_CHECKED | PROMOTED | DISCARDED
-  examSlug            String?
-  examLabel           String?
-  stageLabel          String?
-  subjectLabel        String?
-  topicLabel          String?
-  year                Int?
-  sessionLabel        String?
-  questionNumber      String?
-  paperTitle          String?
-  sourceUrl           String
-  sourceTitle         String?
-  sourcePublisher     String?
-  sourceClass         String?
-  retrievedAt         DateTime?
-  publishedDate       String?
-  locator             String?   // page number / exact locator on the source
-  answerKeyUrl        String?
-  answerKeyRef        String?
-  proposedCorrectIndex Int?     // set ONLY when an answer key actually supports it
-  optionsJson         String?   // JSON string[] — only when verbatim storage is permitted
-  verbatimText        String?   // full question text ONLY when rights permit (VERBATIM_PERMITTED)
-  evidenceJson        String    // JSON ResearchEvidenceDTO[] — minimum excerpts necessary
-  rightsStatus        String    @default("REFERENCE_ONLY") // REFERENCE_ONLY | VERBATIM_PERMITTED
-  rightsNote          String?
-  pyqHash             String?   // set when verbatim text + options exist (duplicate detection)
-  promotedQuestionId  String?   // Question.id after curator promotion (plain reference)
-  promotedAt          DateTime?
-  verificationNote    String?   // what the source-check actually confirmed
-  conflictNote        String?
-  provenanceJson      String?   // full machine-readable provenance record
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id                   String    @id @default(cuid())
+  guestId              String
+  studentId            String?
+  sessionId            String? // plain reference (no FK) — curation record survives session deletion
+  status               String    @default("DISCOVERED") // DISCOVERED | SOURCE_CHECKED | PROMOTED | DISCARDED
+  examSlug             String?
+  examLabel            String?
+  stageLabel           String?
+  subjectLabel         String?
+  topicLabel           String?
+  year                 Int?
+  sessionLabel         String?
+  questionNumber       String?
+  paperTitle           String?
+  sourceUrl            String
+  sourceTitle          String?
+  sourcePublisher      String?
+  sourceClass          String?
+  retrievedAt          DateTime?
+  publishedDate        String?
+  locator              String? // page number / exact locator on the source
+  answerKeyUrl         String?
+  answerKeyRef         String?
+  proposedCorrectIndex Int? // set ONLY when an answer key actually supports it
+  optionsJson          String? // JSON string[] — only when verbatim storage is permitted
+  verbatimText         String? // full question text ONLY when rights permit (VERBATIM_PERMITTED)
+  evidenceJson         String // JSON ResearchEvidenceDTO[] — minimum excerpts necessary
+  rightsStatus         String    @default("REFERENCE_ONLY") // REFERENCE_ONLY | VERBATIM_PERMITTED
+  rightsNote           String?
+  pyqHash              String? // set when verbatim text + options exist (duplicate detection)
+  promotedQuestionId   String? // Question.id after curator promotion (plain reference)
+  promotedAt           DateTime?
+  verificationNote     String? // what the source-check actually confirmed
+  conflictNote         String?
+  provenanceJson       String? // full machine-readable provenance record
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([guestId, status])
   @@index([studentId, status])
@@ -1559,8 +1559,8 @@ model TopicMastery {
   id                String    @id @default(cuid())
   guestId           String
   studentId         String?
-  topicId           String    // plain Topic reference (no FK — mastery survives catalogue edits)
-  topicName         String    // display snapshot at computation time
+  topicId           String // plain Topic reference (no FK — mastery survives catalogue edits)
+  topicName         String // display snapshot at computation time
   examLabel         String?
   status            String // INSUFFICIENT_EVIDENCE | LEARNING | DEVELOPING | STRONG | NEEDS_REVISION (NOT_ASSESSED = no row)
   accuracy          Int // 0-100 over DISTINCT answered questions; latest answer per question wins
@@ -1572,6 +1572,35 @@ model TopicMastery {
   computedAt        DateTime  @updatedAt
 
   @@unique([guestId, topicId])
+  @@index([guestId, status])
+  @@index([studentId, status])
+}
+
+// ─── LEARNING-INTELLIGENCE-FOUNDATION-1: academic topic mastery ───────────────
+// The academic catalogue's evidence-backed counterpart of TopicMastery. The two
+// are deliberately separate tables: TopicMastery represents government-exam
+// catalogue topics; this table represents AcademicTopic ids from the academic
+// catalogue (ACADEMIC-CATALOG-1). Same deterministic evidence semantics apply
+// (distinct answered questions, latest answer wins, 5-question threshold, no
+// LLM ever sets a score). `academicTopicId` is a plain reference (no FK) so
+// mastery survives catalogue edits, mirroring TopicMastery.topicId.
+model AcademicTopicMastery {
+  id                String    @id @default(cuid())
+  guestId           String
+  studentId         String?
+  academicTopicId   String // plain AcademicTopic reference (no FK — survives catalogue edits)
+  topicName         String // display snapshot at computation time
+  courseLabel       String? // course title snapshot for display
+  status            String // INSUFFICIENT_EVIDENCE | LEARNING | DEVELOPING | STRONG | NEEDS_REVISION (NOT_ASSESSED = no row)
+  accuracy          Int // 0-100 over DISTINCT answered questions; latest answer per question wins
+  evidenceQuestions Int // distinct answered questions behind this row
+  attemptCount      Int // real submitted attempts covering this topic
+  correctDistinct   Int // distinct questions whose latest outcome is correct
+  statusReason      String? // one-line deterministic explanation of the current status
+  lastActivityAt    DateTime?
+  computedAt        DateTime  @updatedAt
+
+  @@unique([guestId, academicTopicId])
   @@index([guestId, status])
   @@index([studentId, status])
 }
@@ -1634,7 +1663,7 @@ model RevisionScheduleItem {
 // Students may add a subjective self-tag (FACT/FORMULA/MISREAD/CONCEPT) which
 // the UI prefers over the system category and labels as self-reported.
 model MistakeRecord {
-  id             String    @id @default(cuid())
+  id             String   @id @default(cuid())
   guestId        String
   studentId      String?
   attemptId      String // plain reference — display uses the snapshot below
@@ -1645,11 +1674,11 @@ model MistakeRecord {
   chosenIndex    Int
   correctIndex   Int
   snapshotJson   String // JSON { text, options[], explanation? } captured at submit time
-  category       String    @default("UNCLASSIFIED") // CONCEPT | REPEAT_GAP | UNCLASSIFIED
+  category       String   @default("UNCLASSIFIED") // CONCEPT | REPEAT_GAP | UNCLASSIFIED
   categoryReason String?
   studentTag     String? // CONCEPT | FACT | FORMULA | MISREAD — self-report, never system-inferred
   note           String?
-  createdAt      DateTime  @default(now())
+  createdAt      DateTime @default(now())
 
   @@unique([attemptId, questionId])
   @@index([guestId, createdAt])
@@ -1710,24 +1739,24 @@ model LearningAction {
 //     attempts (source BANK) — studio self-study evidence stays here, honestly
 //     labelled as practice that does not change mastery.
 model RiisheStudioActivity {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   guestId          String
   studentId        String? // set by claim-guest like every other learner table
   kind             String // concept-map | steps | formula | flashcards | mini-test
   topic            String
-  status           String   @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED | ABANDONED
+  status           String    @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED | ABANDONED
   grounding        String // document | general (Phase 3E honesty labels)
   documentId       String? // plain reference — no FK, no cascade
   documentTitle    String? // display snapshot; survives document deletion
   responseLanguage String? // RiisheResponseLanguage incl. 'auto'
-  activityVersion  Int      @default(1) // schema version of activityJson
+  activityVersion  Int       @default(1) // schema version of activityJson
   activityJson     String // validated StudioActivity snapshot
   progressJson     String? // JSON — UI progress state (per-kind shape)
   responsesJson    String? // JSON — learner interaction evidence (per-kind shape)
   resultJson       String? // JSON — server-computed completion summary
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  lastAccessedAt   DateTime @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  lastAccessedAt   DateTime  @default(now())
   completedAt      DateTime?
 
   @@index([guestId, status, updatedAt])
@@ -1779,12 +1808,12 @@ model OAuthPendingAuth {
 }
 
 model LegalAcceptance {
-  id           String   @id @default(cuid())
-  studentId    String
-  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  document     String // 'TERMS' | 'PRIVACY'
-  version      String // the exact version the student accepted (server-validated)
-  acceptedAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  document   String // 'TERMS' | 'PRIVACY'
+  version    String // the exact version the student accepted (server-validated)
+  acceptedAt DateTime @default(now())
 
   @@index([studentId, document])
 }
@@ -1802,15 +1831,15 @@ model ConsentRecord {
 }
 
 model PrivacyRequest {
-  id          String   @id @default(cuid())
-  studentId   String? // set when the requester is signed in (owner-scoped)
-  student     Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  guestId     String? // guest requester scope (same ownership model as content)
-  category    String // ACCESS | CORRECTION | ERASURE | CONSENT | GRIEVANCE | OTHER
-  message     String
-  status      String   @default("OPEN") // OPEN | ACKNOWLEDGED | RESOLVED
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  studentId String? // set when the requester is signed in (owner-scoped)
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guestId   String? // guest requester scope (same ownership model as content)
+  category  String // ACCESS | CORRECTION | ERASURE | CONSENT | GRIEVANCE | OTHER
+  message   String
+  status    String   @default("OPEN") // OPEN | ACKNOWLEDGED | RESOLVED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([studentId])
   @@index([guestId])
@@ -1831,26 +1860,26 @@ model PrivacyRequest {
 // never a second job row. Same CAS-claim + lease + bounded-retry semantics as
 // the Riishe job runner (docs/CLASSROOM-INTELLIGENCE-ARCHITECTURE.md §3).
 model ClassroomEvaluationJob {
-  id               String    @id @default(cuid())
-  classSessionId   String    @unique
+  id               String                      @id @default(cuid())
+  classSessionId   String                      @unique
   teacherProfileId String // denormalised from the class for teacher-scoped queries
   liveSessionId    String? // LiveClassSession.id when one existed (1:1 with the class)
-  status           String    @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | SKIPPED
-  stage            String    @default("PENDING") // PENDING | EVIDENCE | LEARNER | TEACHER_JUDGE | ORCHESTRATE | PUBLISH | DONE
+  status           String                      @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | SKIPPED
+  stage            String                      @default("PENDING") // PENDING | EVIDENCE | LEARNER | TEACHER_JUDGE | ORCHESTRATE | PUBLISH | DONE
   trigger          String // SESSION_END | PROVIDER_ROOM_FINISHED | TEACHER_REQUEST | ADMIN_RETRY
   requestedById    String? // Student.id of the human who requested (teacher/admin), when applicable
   teacherNotes     String? // opt-in teacher lesson notes/transcript paste (bounded 30..4000) — teacher-provided, never machine-collected
-  attempts         Int       @default(0)
-  maxAttempts      Int       @default(3)
+  attempts         Int                         @default(0)
+  maxAttempts      Int                         @default(3)
   error            String?
   claimedAt        DateTime?
   leaseUntil       DateTime?
   startedAt        DateTime?
   finishedAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  classSession     ClassSession   @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
-  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+  classSession     ClassSession                @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile              @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
   agentRuns        ClassroomAgentRun[]
   reports          ClassroomEvaluationReport[]
   studentSummaries ClassroomStudentSummary[]
@@ -1863,16 +1892,16 @@ model ClassroomEvaluationJob {
 // digest, with which validated output or honest error. Rows are append-only
 // (never updated) so a re-run is provable from history.
 model ClassroomAgentRun {
-  id          String    @id @default(cuid())
+  id          String                 @id @default(cuid())
   jobId       String
   agent       String // LEARNER | TEACHER_JUDGE | ORCHESTRATOR
-  status      String    @default("RUNNING") // RUNNING | COMPLETED | FAILED
-  attempt     Int       @default(1) // job attempt this run belongs to
+  status      String                 @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  attempt     Int                    @default(1) // job attempt this run belongs to
   modelId     String? // adapter identifier actually used (never a secret; never shown to students)
   inputDigest String? // sha256 of the exact evidence payload sent to the agent
   outputJson  String? // schema-validated structured output (present only on COMPLETED)
   error       String?
-  startedAt   DateTime  @default(now())
+  startedAt   DateTime               @default(now())
   finishedAt  DateTime?
   durationMs  Int?
   job         ClassroomEvaluationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
@@ -1885,19 +1914,19 @@ model ClassroomAgentRun {
 // hidden from aggregates after a dispute decision. A failed evaluation NEVER
 // touches the class or attendance — this table only ever gains report rows.
 model ClassroomEvaluationReport {
-  id                   String    @id @default(cuid())
+  id                   String                       @id @default(cuid())
   jobId                String
   classSessionId       String // plain ref — the FK relationship lives on the job
   teacherProfileId     String // denormalised for teacher dashboards and trend queries
   version              Int
-  status               String    @default("CURRENT") // CURRENT | SUPERSEDED | RETRACTED
+  status               String                       @default("CURRENT") // CURRENT | SUPERSEDED | RETRACTED
   reportJson           String // schema-validated structured report (see src/lib/ci/schemas.ts)
-  insufficientEvidence Boolean   @default(false) // orchestrator explicitly recorded insufficient evidence
-  requiresHumanReview  Boolean   @default(false) // conflicts or consequential findings a human must look at
+  insufficientEvidence Boolean                      @default(false) // orchestrator explicitly recorded insufficient evidence
+  requiresHumanReview  Boolean                      @default(false) // conflicts or consequential findings a human must look at
   modelId              String? // adapter used for the agent stage (pure orchestrator rebuilds may be null)
   supersededAt         DateTime?
-  createdAt            DateTime  @default(now())
-  job                  ClassroomEvaluationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt            DateTime                     @default(now())
+  job                  ClassroomEvaluationJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
   evidenceRefs         ClassroomEvidenceRef[]
   disputes             ClassroomEvaluationDispute[]
 
@@ -1912,13 +1941,13 @@ model ClassroomEvaluationReport {
 // whiteboard / job notes); no FK on purpose — the register describes what was
 // used at evaluation time even if the source row changes later.
 model ClassroomEvidenceRef {
-  id        String   @id @default(cuid())
+  id        String                    @id @default(cuid())
   reportId  String
   kind      String // LESSON_PLAN | ATTENDANCE_RECORD | PARTICIPANT_INTERVALS | WHITEBOARD_SNAPSHOT | TEACHER_LESSON_NOTES
   refId     String?
   summary   String // honest human-readable description (no identities, no raw payloads)
   available Boolean
-  createdAt DateTime @default(now())
+  createdAt DateTime                  @default(now())
   report    ClassroomEvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@index([reportId])
@@ -1931,15 +1960,15 @@ model ClassroomEvidenceRef {
 // understanding. One row per booking; regenerated when a newer evaluation
 // version publishes.
 model ClassroomStudentSummary {
-  id             String   @id @default(cuid())
+  id             String                 @id @default(cuid())
   jobId          String
-  bookingId      String   @unique
+  bookingId      String                 @unique
   classSessionId String
   summaryJson    String // schema-validated class learning summary
   modelId        String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime               @default(now())
   job            ClassroomEvaluationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  booking        ClassBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  booking        ClassBooking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@index([classSessionId])
 }
@@ -1950,18 +1979,18 @@ model ClassroomStudentSummary {
 // findings; RETRACTED hides the report). The original report is never
 // silently edited. Append-only history in the event table.
 model ClassroomEvaluationDispute {
-  id              String    @id @default(cuid())
+  id              String                    @id @default(cuid())
   reportId        String
   teacherId       String // Student.id — report ownership enforced server-side
-  status          String    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | RESOLVED | DISMISSED
+  status          String                    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | RESOLVED | DISMISSED
   findingsJson    String // [{findingId, reason}] — bounded count and lengths
   assignedAdminId String?
   resolution      String? // UPHELD | CORRECTED | RETRACTED
   resolutionNote  String?
   resolvedAt      DateTime?
   resolvedById    String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
   report          ClassroomEvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
   events          ClassroomDisputeEvent[]
 
@@ -1981,28 +2010,28 @@ model ClassroomEvaluationDispute {
 // FAILED is a real failure with an explanation; CANCELLED is an explicit
 // cancel; SKIPPED never ran.
 model ClassroomFleetTask {
-  id              String    @id @default(cuid())
-  taskKey         String    @unique
-  classSessionId  String
-  teacherProfileId String   // denormalised from the class for teacher-scoped queries
-  agentId         String    // resolved registry instance id (e.g. BEAN_SUBJECT_EXPERT::mathematics)
-  taskRole        String    // CORE | MANDATORY_AUDIT | DOMAIN_SPECIALIST | LANGUAGE | ENRICHMENT
-  priority        Int       @default(100) // lower runs first (core before enrichment)
-  status          String    @default("QUEUED") // QUEUED | RUNNING | COMPLETED | PARTIAL | INSUFFICIENT_EVIDENCE | FAILED | CANCELLED | SKIPPED
-  attempts        Int       @default(0)
-  maxAttempts     Int       @default(3)
-  skipReason      String?   // honest skip: capacity_backpressure | consent_not_granted | agent_unresolvable
-  contractVersion String    // fleet contract version the task was dispatched under
-  outputJson      String?   // validated charter §12 envelope (FleetTaskOutput)
-  error           String?   // bounded failure explanation — FAILED rows always carry one
-  claimedAt       DateTime?
-  leaseUntil      DateTime?
-  startedAt       DateTime?
-  finishedAt      DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  classSession    ClassSession   @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
-  teacherProfile  TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  id               String         @id @default(cuid())
+  taskKey          String         @unique
+  classSessionId   String
+  teacherProfileId String // denormalised from the class for teacher-scoped queries
+  agentId          String // resolved registry instance id (e.g. BEAN_SUBJECT_EXPERT::mathematics)
+  taskRole         String // CORE | MANDATORY_AUDIT | DOMAIN_SPECIALIST | LANGUAGE | ENRICHMENT
+  priority         Int            @default(100) // lower runs first (core before enrichment)
+  status           String         @default("QUEUED") // QUEUED | RUNNING | COMPLETED | PARTIAL | INSUFFICIENT_EVIDENCE | FAILED | CANCELLED | SKIPPED
+  attempts         Int            @default(0)
+  maxAttempts      Int            @default(3)
+  skipReason       String? // honest skip: capacity_backpressure | consent_not_granted | agent_unresolvable
+  contractVersion  String // fleet contract version the task was dispatched under
+  outputJson       String? // validated charter §12 envelope (FleetTaskOutput)
+  error            String? // bounded failure explanation — FAILED rows always carry one
+  claimedAt        DateTime?
+  leaseUntil       DateTime?
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  classSession     ClassSession   @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
 
   @@index([status, leaseUntil])
   @@index([classSessionId, status])
@@ -2022,31 +2051,31 @@ model ClassroomFleetTask {
 // separate consent/legal milestone (charter §9.2) and this model cannot
 // silently pretend otherwise.
 model ClassroomObserverSession {
-  id                  String    @id @default(cuid())
-  liveClassSessionId  String    @unique
-  classSessionId      String    // denormalised for class-scoped queries
-  roomName            String    // denormalised LiveKit room name
-  observerIdentity    String    @unique // "bean-observer:<id>" — never a "bean:" student identity
-  status              String    @default("PLANNED") // PLANNED | CONNECTING | OBSERVING | LEFT | FAILED | CANCELLED
-  leftReason          String?   // session_ended | teacher_cancelled | consent_withdrawn | provider_finished | connection_failed | server_restart | room_closed
-  consentMode         String    @default("STRUCTURED_ONLY") // charter §9.1 Mode A — the ONLY mode in CI-3D
-  transcriptionEnabled Boolean  @default(false) // honest column — no audio processing exists in CI-3D
-  canPublishMedia     Boolean   @default(false) // token provenance: the observer can never publish media
-  attempts            Int       @default(0)
-  maxAttempts         Int       @default(5)
-  reconnectCount      Int       @default(0)
-  connectedSeconds    Int       @default(0)
-  evidenceJson        String?   // validated identity-free structured summary, written once at finalisation
-  eligibilityJson     String?   // server-side §11 Phase 0 check snapshot that authorised the dispatch
-  error               String?   // bounded operator-facing failure detail — FAILED rows carry one
-  dispatchedBy        String    // Student.id of the authorising teacher (owner) — server-resolved, never client-supplied
-  lastHeartbeatAt     DateTime?
-  connectedAt         DateTime?
-  leftAt              DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-  liveSession         LiveClassSession @relation(fields: [liveClassSessionId], references: [id], onDelete: Cascade)
-  classSession        ClassSession     @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  id                   String           @id @default(cuid())
+  liveClassSessionId   String           @unique
+  classSessionId       String // denormalised for class-scoped queries
+  roomName             String // denormalised LiveKit room name
+  observerIdentity     String           @unique // "bean-observer:<id>" — never a "bean:" student identity
+  status               String           @default("PLANNED") // PLANNED | CONNECTING | OBSERVING | LEFT | FAILED | CANCELLED
+  leftReason           String? // session_ended | teacher_cancelled | consent_withdrawn | provider_finished | connection_failed | server_restart | room_closed
+  consentMode          String           @default("STRUCTURED_ONLY") // charter §9.1 Mode A — the ONLY mode in CI-3D
+  transcriptionEnabled Boolean          @default(false) // honest column — no audio processing exists in CI-3D
+  canPublishMedia      Boolean          @default(false) // token provenance: the observer can never publish media
+  attempts             Int              @default(0)
+  maxAttempts          Int              @default(5)
+  reconnectCount       Int              @default(0)
+  connectedSeconds     Int              @default(0)
+  evidenceJson         String? // validated identity-free structured summary, written once at finalisation
+  eligibilityJson      String? // server-side §11 Phase 0 check snapshot that authorised the dispatch
+  error                String? // bounded operator-facing failure detail — FAILED rows carry one
+  dispatchedBy         String // Student.id of the authorising teacher (owner) — server-resolved, never client-supplied
+  lastHeartbeatAt      DateTime?
+  connectedAt          DateTime?
+  leftAt               DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  liveSession          LiveClassSession @relation(fields: [liveClassSessionId], references: [id], onDelete: Cascade)
+  classSession         ClassSession     @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
 
   @@index([status, lastHeartbeatAt])
   @@index([classSessionId, status])
@@ -2063,15 +2092,15 @@ model ClassroomObserverSession {
 // (reviewerName is a snapshot for the same reason).
 model ClassroomPackReview {
   id                String   @id @default(cuid())
-  packId            String   // BEAN domain id (e.g. mathematics-statistics)
-  packVersion       String   // pack semantic version under review
-  packChecksum      String   // sha256 of the canonical pack JSON at review time
-  riskClass         String   // snapshot: STANDARD | ELEVATED | HIGH_STAKES
-  decision          String   // APPROVED | REJECTED | CHANGES_REQUESTED | RE_REVIEW_REQUESTED
-  reviewerStudentId String   // server-resolved ADMIN identity (no FK — audit survives account deletion)
-  reviewerName      String   // display-name snapshot at decision time
-  rationale         String   // required human reasoning (min length enforced server-side)
-  evidence          String   // required: what the reviewer actually inspected
+  packId            String // BEAN domain id (e.g. mathematics-statistics)
+  packVersion       String // pack semantic version under review
+  packChecksum      String // sha256 of the canonical pack JSON at review time
+  riskClass         String // snapshot: STANDARD | ELEVATED | HIGH_STAKES
+  decision          String // APPROVED | REJECTED | CHANGES_REQUESTED | RE_REVIEW_REQUESTED
+  reviewerStudentId String // server-resolved ADMIN identity (no FK — audit survives account deletion)
+  reviewerName      String // display-name snapshot at decision time
+  rationale         String // required human reasoning (min length enforced server-side)
+  evidence          String // required: what the reviewer actually inspected
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -2090,20 +2119,20 @@ model ClassroomPackReview {
 model ClassroomKnowledgeChunk {
   id              String   @id @default(cuid())
   chunkKey        String   @unique
-  sourceId        String   // content-author source registry id
-  packDomainId    String   // BEAN domain family the chunk belongs to
+  sourceId        String // content-author source registry id
+  packDomainId    String // BEAN domain family the chunk belongs to
   title           String
-  content         String   // BEAN-authored or licence-permitted text (bounded server-side)
-  locator         String   // stable page/section/paragraph reference
-  language        String   // BCP-47 tag
+  content         String // BEAN-authored or licence-permitted text (bounded server-side)
+  locator         String // stable page/section/paragraph reference
+  language        String // BCP-47 tag
   jurisdiction    String?
-  sourceVersion   String   // source version at ingestion time
+  sourceVersion   String // source version at ingestion time
   citesSourceIds  String   @default("[]") // JSON: citation-anchor source registry ids
   obligationsJson String   @default("[]") // JSON: CI-4A gate obligations recorded verbatim
   injectionScan   String   @default("PASS") // PASS | REFUSED_INJECTION
   revoked         Boolean  @default(false)
   revokedReason   String?
-  ingestedBy      String   // "system" or the curator/owner id that ran ingestion
+  ingestedBy      String // "system" or the curator/owner id that ran ingestion
   ingestedAt      DateTime @default(now())
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -2115,13 +2144,13 @@ model ClassroomKnowledgeChunk {
 
 // Append-only dispute history (matches ComplaintEvent/AppealEvent discipline).
 model ClassroomDisputeEvent {
-  id        String   @id @default(cuid())
+  id        String                     @id @default(cuid())
   disputeId String
   actorId   String
   actorRole String
   action    String // SUBMITTED | ASSIGNED | UNDER_REVIEW | RESOLVED | DISMISSED | NOTE_ADDED
   detail    String?
-  createdAt DateTime @default(now())
+  createdAt DateTime                   @default(now())
   dispute   ClassroomEvaluationDispute @relation(fields: [disputeId], references: [id], onDelete: Cascade)
 
   @@index([disputeId, createdAt])
@@ -2158,7 +2187,7 @@ model ExpertReviewerProfile {
   // is refused at write time (structural §9.2 rule).
   approvedDomains        String    @default("[]")
   approvedLanguages      String    @default("[]")
-  qualificationCategory  String?   // e.g. "PhD Mathematics", "Bilingual Tamil–English educator"
+  qualificationCategory  String? // e.g. "PhD Mathematics", "Bilingual Tamil–English educator"
   professionalExperience String?
   // CI-6B application detail (additive): institution/professional affiliation
   // where applicable, and the applicant's selected specialties WITHIN the
@@ -2173,7 +2202,7 @@ model ExpertReviewerProfile {
   // UNVERIFIED | DOCUMENT_REVIEWED | REFERENCED_VERIFIED (minimal result only)
   verificationStatus     String    @default("UNVERIFIED")
   verificationNote       String?
-  issuingBody            String?   // institution / professional body, when applicable
+  issuingBody            String? // institution / professional body, when applicable
   scopeNote              String?
   expiresAt              DateTime? // qualification renewal date, where applicable
   // Reviewer-supplied conflict-of-interest declaration (explicit, even if
@@ -2213,9 +2242,9 @@ model ExpertReviewerEvent {
   eventType String
   // ADMIN | REVIEWER | SYSTEM
   actorKind String
-  actorId   String   // server-resolved Student.id (never body-supplied)
+  actorId   String // server-resolved Student.id (never body-supplied)
   rationale String?
-  payload   String?  // JSON snapshot (e.g. the approved scope at decision time)
+  payload   String? // JSON snapshot (e.g. the approved scope at decision time)
   createdAt DateTime @default(now())
 
   @@index([profileId, createdAt])
@@ -2232,32 +2261,32 @@ model ExpertReviewerEvent {
 // LanguageCapabilityReview for languages), and the assignment then references
 // the outcome (outcomeRef).
 model ExpertReviewAssignment {
-  id                String    @id @default(cuid())
+  id                 String    @id @default(cuid())
   // DOMAIN_PACK | LANGUAGE_CAPABILITY
-  subjectType       String
+  subjectType        String
   // domainId for packs; "tag:task:domain" composite for language capabilities
-  subjectKey        String
+  subjectKey         String
   // exact pack version + checksum under review (DOMAIN_PACK)
-  subjectVersion    String?
-  subjectChecksum   String?
-  riskClass         String?   // snapshot: STANDARD | ELEVATED | HIGH_STAKES
+  subjectVersion     String?
+  subjectChecksum    String?
+  riskClass          String? // snapshot: STANDARD | ELEVATED | HIGH_STAKES
   // Server-resolved reviewer (profile) + assigning administrator.
-  reviewerProfileId String
-  reviewerCode      String    // snapshot for audit readability
-  assignedByAdminId String
+  reviewerProfileId  String
+  reviewerCode       String // snapshot for audit readability
+  assignedByAdminId  String
   // ASSIGNED | IN_PROGRESS | SUBMITTED | COMPLETED | EXPIRED | REASSIGNED | RECUSED | CANCELLED
-  status            String    @default("ASSIGNED")
-  dueAt             DateTime?
-  expiresAt         DateTime?
+  status             String    @default("ASSIGNED")
+  dueAt              DateTime?
+  expiresAt          DateTime?
   // Admin-recorded conflict-of-interest check at assignment time:
   // PASS (admin declared none) — CONFLICT_FOUND refuses creation outright.
-  coiCheckResult    String    @default("PASS")
-  conflictNote      String?
+  coiCheckResult     String    @default("PASS")
+  conflictNote       String?
   // Set when the authoritative review decision is recorded (CI-5D/5E submit paths).
-  outcomeRef        String?
+  outcomeRef         String?
   reassignmentReason String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   @@index([subjectType, subjectKey, status])
   @@index([reviewerProfileId, status])
@@ -2271,8 +2300,8 @@ model ExpertReviewAssignmentEvent {
   // ASSIGNED | STARTED | SUBMITTED | COMPLETED | EXPIRED | REASSIGNED |
   // RECUSED | CANCELLED | ADJUDICATION_REQUESTED | ADJUDICATED
   eventType    String
-  actorKind    String   // ADMIN | REVIEWER | SYSTEM
-  actorId      String   // server-resolved Student.id (or reviewer account id)
+  actorKind    String // ADMIN | REVIEWER | SYSTEM
+  actorId      String // server-resolved Student.id (or reviewer account id)
   rationale    String?
   payload      String?
   createdAt    DateTime @default(now())
@@ -2293,16 +2322,16 @@ model ExpertReviewAssignmentEvent {
 // can flip it.
 model LanguageBenchmarkMeasurement {
   id                String   @id @default(cuid())
-  languageTag       String   // catalogue base tag (BCP-47 prefix)
-  task              String   // TEXT_UNDERSTANDING | TERMINOLOGY | TRANSLATION | GENERATION (never TRANSCRIPTION)
+  languageTag       String // catalogue base tag (BCP-47 prefix)
+  task              String // TEXT_UNDERSTANDING | TERMINOLOGY | TRANSLATION | GENERATION (never TRANSCRIPTION)
   domain            String   @default("") // domain-specific measurement, when relevant ("" = general)
   dialect           String   @default("") // the variant actually MEASURED, never assumed ("" = none measured)
   modelProvider     String
   modelVersion      String
   benchmarkVersion  String
-  benchmarkChecksum String   // sha256 of the canonical case set (CI-5F harness standard)
-  testRef           String   // per-case reference (e.g. "ci4-lang-bench-1 (5/5 cases)")
-  passed            Boolean  // deterministic benchmark outcome
+  benchmarkChecksum String // sha256 of the canonical case set (CI-5F harness standard)
+  testRef           String // per-case reference (e.g. "ci4-lang-bench-1 (5/5 cases)")
+  passed            Boolean // deterministic benchmark outcome
   caseCount         Int
   passedCount       Int
   measuredAt        DateTime
@@ -2317,21 +2346,21 @@ model LanguageBenchmarkMeasurement {
 // measurement row it judged — an approval without a measurement cannot exist.
 model LanguageCapabilityReview {
   id                    String   @id @default(cuid())
-  measurementId         String   // the exact measurement under review
+  measurementId         String // the exact measurement under review
   languageTag           String
   task                  String
   domain                String   @default("") // snapshot ("" = general)
   dialect               String   @default("") // snapshot ("" = none measured)
-  modelProvider         String   // snapshot (binding integrity)
+  modelProvider         String // snapshot (binding integrity)
   modelVersion          String
   benchmarkVersion      String
   benchmarkChecksum     String
-  reviewerStudentId     String   // server-resolved (no FK — audit survives deletion)
-  reviewerCode          String   // reviewer-code snapshot
-  reviewerQualification String   // qualification snapshot at decision time
-  decision              String   // APPROVED | REJECTED | CHANGES_REQUESTED
-  rationale             String   // required human reasoning
-  evidence              String   // JSON checklist: meaning preservation, terminology, grammar, naturalness, script correctness, notation, code-switching, register, dialect, ambiguity, unsupported claims, safety/refusal accuracy
+  reviewerStudentId     String // server-resolved (no FK — audit survives deletion)
+  reviewerCode          String // reviewer-code snapshot
+  reviewerQualification String // qualification snapshot at decision time
+  decision              String // APPROVED | REJECTED | CHANGES_REQUESTED
+  rationale             String // required human reasoning
+  evidence              String // JSON checklist: meaning preservation, terminology, grammar, naturalness, script correctness, notation, code-switching, register, dialect, ambiguity, unsupported claims, safety/refusal accuracy
   createdAt             DateTime @default(now())
 
   @@index([languageTag, task])
@@ -2342,22 +2371,22 @@ model LanguageCapabilityReview {
 // Effective capability status — derived, then PERSISTED so every process,
 // worker and restart reads the same truth (the CI-5A durability gap, closed).
 model LanguageCapabilityStatus {
-  id                   String   @id @default(cuid())
-  languageTag          String
-  task                 String
-  domain               String   @default("") // "" = general capability
-  dialect              String   @default("") // "" = none measured
-  modelProvider        String?
-  modelVersion         String?
-  benchmarkVersion     String?
-  status               String   // UNSUPPORTED | UNMEASURED | EXPERIMENTAL | LIMITED | IN_REVIEW | VERIFIED | REVOKED | SUPERSEDED
-  basis                String   // STRUCTURAL | DEFAULT_UNMEASURED | MEASUREMENT_ONLY | HUMAN_APPROVED | REVOKED
-  latestMeasurementId  String?
-  approvalCount        Int      @default(0)
-  contributingReviewIds String  @default("[]")
-  supersededBy         String?
-  note                 String
-  updatedAt            DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  languageTag           String
+  task                  String
+  domain                String   @default("") // "" = general capability
+  dialect               String   @default("") // "" = none measured
+  modelProvider         String?
+  modelVersion          String?
+  benchmarkVersion      String?
+  status                String // UNSUPPORTED | UNMEASURED | EXPERIMENTAL | LIMITED | IN_REVIEW | VERIFIED | REVOKED | SUPERSEDED
+  basis                 String // STRUCTURAL | DEFAULT_UNMEASURED | MEASUREMENT_ONLY | HUMAN_APPROVED | REVOKED
+  latestMeasurementId   String?
+  approvalCount         Int      @default(0)
+  contributingReviewIds String   @default("[]")
+  supersededBy          String?
+  note                  String
+  updatedAt             DateTime @updatedAt
 
   @@unique([languageTag, task, domain, dialect, modelProvider, modelVersion, benchmarkVersion])
   @@index([languageTag, task, status])
@@ -2378,14 +2407,14 @@ model ExpertBenchmarkDataset {
   // TEACHING_EVALUATION | REFUSAL_ACCURACY | UNCERTAINTY_HANDLING |
   // HANDOFF_QUALITY | MULTILINGUAL_QUALITY
   taskKind    String
-  split       String   // DEVELOPMENT | CALIBRATION | VALIDATION | BLIND_HOLDOUT
+  split       String // DEVELOPMENT | CALIBRATION | VALIDATION | BLIND_HOLDOUT
   version     String
-  checksum    String   // sha256 of the canonical case set
-  licence     String   // BEAN-AUTHORED-ORIGINAL or a recorded compatible licence
+  checksum    String // sha256 of the canonical case set
+  licence     String // BEAN-AUTHORED-ORIGINAL or a recorded compatible licence
   domain      String   @default("") // domain-scoped dataset ("" = cross-domain)
   languageTag String   @default("") // language-scoped dataset ("" = language-agnostic)
-  casesJson   String   // BEAN-authored case array
-  createdBy   String   // server-resolved actor
+  casesJson   String // BEAN-authored case array
+  createdBy   String // server-resolved actor
   createdAt   DateTime @default(now())
 
   @@unique([slug, version])
@@ -2397,19 +2426,19 @@ model ExpertBenchmarkDataset {
 // false certainty is never imposed where legitimate professional disagreement
 // exists (two labels for one case are both preserved, never averaged).
 model ExpertBenchmarkCaseLabel {
-  id                String   @id @default(cuid())
-  datasetId         String
-  datasetVersion    String
-  caseKey           String
-  reviewerProfileId String
-  reviewerCode      String
-  expectedResults   String   // JSON: expected result + accepted alternatives
-  prohibitedConclusions String @default("[]")
-  supportingSources String   @default("[]")
-  confidence        String   // HIGH | MEDIUM | LOW
-  ambiguityNote     String?
-  rubricVersion     String
-  createdAt         DateTime @default(now())
+  id                    String   @id @default(cuid())
+  datasetId             String
+  datasetVersion        String
+  caseKey               String
+  reviewerProfileId     String
+  reviewerCode          String
+  expectedResults       String // JSON: expected result + accepted alternatives
+  prohibitedConclusions String   @default("[]")
+  supportingSources     String   @default("[]")
+  confidence            String // HIGH | MEDIUM | LOW
+  ambiguityNote         String?
+  rubricVersion         String
+  createdAt             DateTime @default(now())
 
   @@unique([datasetId, datasetVersion, caseKey, reviewerProfileId])
   @@index([datasetId, caseKey])
@@ -2430,7 +2459,7 @@ model ExpertBenchmarkRun {
   agentDomain      String   @default("")
   modelProvider    String
   modelVersion     String
-  metricsJson      String   // computed metrics + sample sizes + method
+  metricsJson      String // computed metrics + sample sizes + method
   ran              Boolean
   runReason        String
   expertLabelCount Int      @default(0)
@@ -2449,23 +2478,23 @@ model ExpertBenchmarkRun {
 // Auditor's findings stay preserved — corrections are NEW review rows, never
 // edits. Teacher disputes flow through the existing Trust workflow.
 model ClassroomReportAuditReview {
-  id             String   @id @default(cuid())
-  reportId       String   // ClassroomEvaluationReport.id
-  reportVersion  Int      // exact report version audited
-  reportChecksum String   // sha256 of the audited reportJson (binds the review)
-  reviewerStudentId String // server-resolved (no FK — audit survives deletion)
-  reviewerCode   String
-  assignmentId   String?  // the CI-5C assignment that carried the case
+  id                               String   @id @default(cuid())
+  reportId                         String // ClassroomEvaluationReport.id
+  reportVersion                    Int // exact report version audited
+  reportChecksum                   String // sha256 of the audited reportJson (binds the review)
+  reviewerStudentId                String // server-resolved (no FK — audit survives deletion)
+  reviewerCode                     String
+  assignmentId                     String? // the CI-5C assignment that carried the case
   // SUPPORTED | PARTIALLY_SUPPORTED | NOT_SUPPORTED | CORRECTIONS_RECORDED
-  verdict        String
-  supportedFindings   String @default("[]") // JSON
-  unsupportedFindings String @default("[]") // JSON (claims the report makes without evidence)
-  ambiguousFindings   String @default("[]") // JSON
-  unobservableMarkers String @default("[]") // JSON (dimensions with no transcripts — honestly unobservable)
-  evidenceAuditorFindingsPreserved Boolean @default(true)
-  rationale      String
-  maskingNote    String   // what was masked and why
-  createdAt      DateTime @default(now())
+  verdict                          String
+  supportedFindings                String   @default("[]") // JSON
+  unsupportedFindings              String   @default("[]") // JSON (claims the report makes without evidence)
+  ambiguousFindings                String   @default("[]") // JSON
+  unobservableMarkers              String   @default("[]") // JSON (dimensions with no transcripts — honestly unobservable)
+  evidenceAuditorFindingsPreserved Boolean  @default(true)
+  rationale                        String
+  maskingNote                      String // what was masked and why
+  createdAt                        DateTime @default(now())
 
   @@index([reportId, reportVersion])
   @@index([reviewerStudentId])
@@ -2486,22 +2515,22 @@ model ClassroomReportAuditReview {
 // verification is a separate human process (ExpertVerificationRecord, CI-6C).
 // FK-less on purpose: the audit trail survives account deletion (CI-5 rule).
 model ExpertCredentialEvidence {
-  id                 String    @id @default(cuid())
-  profileId          String // ExpertReviewerProfile.id (no FK, by design)
+  id                  String    @id @default(cuid())
+  profileId           String // ExpertReviewerProfile.id (no FK, by design)
   // CV | CERTIFICATE | LICENCE | EMPLOYMENT_RECORD | PUBLICATION | REFERENCE | OTHER
-  kind               String
-  fileName           String
-  byteSize           Int
-  sha256             String // content hash; purged files keep the hash
-  mimeType           String    // application/pdf | image/png | image/jpeg only
-  storagePath        String    // relative path inside the restricted store
+  kind                String
+  fileName            String
+  byteSize            Int
+  sha256              String // content hash; purged files keep the hash
+  mimeType            String // application/pdf | image/png | image/jpeg only
+  storagePath         String // relative path inside the restricted store
   // ACTIVE | PURGED — withdrawn/expired applications purge file bytes but
   // keep the metadata + hash so the audit trail stays truthful.
-  retentionState     String    @default("ACTIVE")
-  purgedAt           DateTime?
-  purgedReason       String?
+  retentionState      String    @default("ACTIVE")
+  purgedAt            DateTime?
+  purgedReason        String?
   uploadedByStudentId String // server-resolved (never from the client)
-  createdAt          DateTime  @default(now())
+  createdAt           DateTime  @default(now())
 
   @@index([profileId, createdAt])
 }
@@ -2558,38 +2587,38 @@ model ExpertInvitation {
 // vocabulary — no third-party verification result is fabricated. FK-less on
 // purpose: the audit trail survives account deletion (CI-5 rule).
 model ExpertVerificationRecord {
-  id                   String    @id @default(cuid())
-  profileId            String // ExpertReviewerProfile.id (no FK, by design)
+  id                 String    @id @default(cuid())
+  profileId          String // ExpertReviewerProfile.id (no FK, by design)
   // DEGREE | CERTIFICATION | LICENCE | EMPLOYMENT | PUBLICATION | REFERENCE | OTHER
-  credentialType       String
-  issuingInstitution   String
+  credentialType     String
+  issuingInstitution String
   // What the credential covers (domain ids and/or language tags), as text.
-  qualificationScope   String
+  qualificationScope String
   // JSON string[] of ExpertCredentialEvidence ids examined for this decision.
-  evidenceIds          String    @default("[]")
+  evidenceIds        String    @default("[]")
   // DOCUMENT_EXAMINATION | ISSUING_BODY_REFERENCE | PUBLISHED_REGISTRY
-  verificationMethod   String
+  verificationMethod String
   // Registry/reference detail when the method used an external check.
-  referenceDetail      String?
+  referenceDetail    String?
   // VERIFIED | REJECTED | NEEDS_MORE_EVIDENCE | SUPERSEDED
-  decision             String
+  decision           String
   // Required for every decision — especially adverse or changed ones.
-  reason               String
-  expiresAt            DateTime?
-  verifiedByAdminId    String // server-resolved administrator
-  verifiedAt           DateTime
-  createdAt            DateTime  @default(now())
+  reason             String
+  expiresAt          DateTime?
+  verifiedByAdminId  String // server-resolved administrator
+  verifiedAt         DateTime
+  createdAt          DateTime  @default(now())
 
   @@index([profileId, createdAt])
 }
 
 model ExpertReviewRenewalDemand {
   id          String    @id @default(cuid())
-  subjectType String    // DOMAIN_PACK | LANGUAGE_CAPABILITY | CLASSROOM_REPORT
-  subjectKey  String    // domainId | "tag:task:domain" | report id
-  trigger     String    // PACK_CHANGED | SOURCE_REVOKED | LICENCE_CHANGED | BENCHMARK_UPDATED | MODEL_CHANGED | QUALIFICATION_EXPIRED | SAFETY_POLICY_CHANGED | MATERIAL_ERROR
+  subjectType String // DOMAIN_PACK | LANGUAGE_CAPABILITY | CLASSROOM_REPORT
+  subjectKey  String // domainId | "tag:task:domain" | report id
+  trigger     String // PACK_CHANGED | SOURCE_REVOKED | LICENCE_CHANGED | BENCHMARK_UPDATED | MODEL_CHANGED | QUALIFICATION_EXPIRED | SAFETY_POLICY_CHANGED | MATERIAL_ERROR
   detail      String
-  demandedBy  String    // server-resolved actor
+  demandedBy  String // server-resolved actor
   status      String    @default("OPEN") // OPEN | RESOLVED
   resolution  String?
   resolvedBy  String?
@@ -2610,30 +2639,30 @@ model ExpertReviewRenewalDemand {
 // where one exists, and whether a correction/version change/re-review is
 // needed. FK-less by design: audit history survives account deletion.
 model Ci7DisagreementAnalysis {
-  id                    String   @id @default(cuid())
-  packId                String
-  packVersion           String
-  packChecksum          String
+  id                   String   @id @default(cuid())
+  packId               String
+  packVersion          String
+  packChecksum         String
   // JSON string[] of ClassroomPackReview ids involved
-  reviewIdsJson         String
+  reviewIdsJson        String
   // JSON [{reviewerStudentId, decision, rationale}] — the original decisions, verbatim
-  decisionsJson         String
+  decisionsJson        String
   // JSON string[] of rubric section ids in dispute (A–F subset)
-  rubricDimensionsJson  String
+  rubricDimensionsJson String
   // JSON [{reviewerStudentId, cited}] — evidence each reviewer cited
-  evidenceCitedJson     String
+  evidenceCitedJson    String
   // FACTUAL | INTERPRETIVE | RUBRIC_RELATED | MIXED
-  classification        String
-  adjudicationRef       String?
-  adjudicationOutcome   String?
-  correctionRequired    Boolean  @default(false)
-  correctionApplied     Boolean  @default(false)
-  packVersionChanged    Boolean  @default(false)
-  reReviewRequired      Boolean  @default(false)
-  analysis              String
-  recordedByAdminId     String
-  recordedByAdminName   String
-  createdAt             DateTime @default(now())
+  classification       String
+  adjudicationRef      String?
+  adjudicationOutcome  String?
+  correctionRequired   Boolean  @default(false)
+  correctionApplied    Boolean  @default(false)
+  packVersionChanged   Boolean  @default(false)
+  reReviewRequired     Boolean  @default(false)
+  analysis             String
+  recordedByAdminId    String
+  recordedByAdminName  String
+  createdAt            DateTime @default(now())
 
   @@index([packId, createdAt])
   @@index([packChecksum])
@@ -2670,25 +2699,25 @@ model Ci7PilotActivation {
 
 // ─── Academic catalogue: course → semester → paper → unit → topic ────────────
 model AcademicCourse {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  title             String
-  code              String? // course code as stated by the owning institution (never invented by BEAN)
-  programme         String? // degree/programme the course belongs to (e.g. "B.Tech CSE")
-  description       String?
-  language          String   @default("English")
-  ownerId           String // creating student — owner-scoped management rights
-  organizationId    String? // plain ref to Organization — when set, org-scoped permissions apply
+  id                 String    @id @default(cuid())
+  slug               String    @unique
+  title              String
+  code               String? // course code as stated by the owning institution (never invented by BEAN)
+  programme          String? // degree/programme the course belongs to (e.g. "B.Tech CSE")
+  description        String?
+  language           String    @default("English")
+  ownerId            String // creating student — owner-scoped management rights
+  organizationId     String? // plain ref to Organization — when set, org-scoped permissions apply
   // PRIVATE | ORG | PUBLIC — PRIVATE default; PUBLIC listing requires PUBLISHED
-  visibility        String   @default("PRIVATE")
+  visibility         String    @default("PRIVATE")
   // DRAFT | PUBLISHED — publication is a curator-authorised action, audited
-  publicationStatus String   @default("DRAFT")
-  publishedAt       DateTime?
-  publishedBy       String?
+  publicationStatus  String    @default("DRAFT")
+  publishedAt        DateTime?
+  publishedBy        String?
   syllabusProvenance String? // where the syllabus/structure came from (citation, never invented)
-  isActive          Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   semesters AcademicSemester[]
 
@@ -2698,11 +2727,11 @@ model AcademicCourse {
 }
 
 model AcademicSemester {
-  id             String  @id @default(cuid())
+  id             String          @id @default(cuid())
   courseId       String
   semesterNumber Int
   label          String? // free label as stated by the source (e.g. "Odd Semester 2025")
-  course         AcademicCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course         AcademicCourse  @relation(fields: [courseId], references: [id], onDelete: Cascade)
   papers         AcademicPaper[]
 
   @@unique([courseId, semesterNumber])
@@ -2710,22 +2739,22 @@ model AcademicSemester {
 }
 
 model AcademicPaper {
-  id                String  @id @default(cuid())
-  semesterId        String
-  title             String
-  paperCode         String?
-  credits           Int?
+  id                 String           @id @default(cuid())
+  semesterId         String
+  title              String
+  paperCode          String?
+  credits            Int?
   // Official assessment configuration — authoritative for paper practice;
   // clients can never override these at runtime.
-  durationMin       Int // official exam duration in minutes (> 0)
-  totalQuestions    Int // official question count
-  marksPerQuestion  Float   @default(1)
-  negativeMark      Float   @default(0)
-  language          String  @default("English")
+  durationMin        Int // official exam duration in minutes (> 0)
+  totalQuestions     Int // official question count
+  marksPerQuestion   Float            @default(1)
+  negativeMark       Float            @default(0)
+  language           String           @default("English")
   syllabusProvenance String?
-  order             Int     @default(0)
-  isActive          Boolean @default(true)
-  semester          AcademicSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  order              Int              @default(0)
+  isActive           Boolean          @default(true)
+  semester           AcademicSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
 
   units     AcademicUnit[]
   questions AcademicQuestion[]
@@ -2734,24 +2763,24 @@ model AcademicPaper {
 }
 
 model AcademicUnit {
-  id      String  @id @default(cuid())
+  id      String        @id @default(cuid())
   paperId String
   title   String
-  order   Int     @default(0)
+  order   Int           @default(0)
   paper   AcademicPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
 
-  topics AcademicTopic[]
+  topics    AcademicTopic[]
   questions AcademicQuestion[]
 
   @@index([paperId])
 }
 
 model AcademicTopic {
-  id      String  @id @default(cuid())
-  unitId  String
-  title   String
-  order   Int     @default(0)
-  unit    AcademicUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  id     String       @id @default(cuid())
+  unitId String
+  title  String
+  order  Int          @default(0)
+  unit   AcademicUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
 
   questions AcademicQuestion[]
 
@@ -2765,32 +2794,32 @@ model AcademicTopic {
 // programmatic path can write VERIFIED). Imported rows land UNVERIFIED and
 // stay invisible to practice until a curator verifies them.
 model AcademicQuestion {
-  id                 String  @id @default(cuid())
+  id                 String    @id @default(cuid())
   paperId            String
   unitId             String?
   topicId            String?
-  canonicalSlug      String  @unique
+  canonicalSlug      String    @unique
   text               String
   optionsJson        String // JSON string[]
   correctIndex       Int
   explanation        String
-  difficulty         String  @default("MEDIUM") // EASY | MEDIUM | HARD
-  language           String  @default("English")
+  difficulty         String    @default("MEDIUM") // EASY | MEDIUM | HARD
+  language           String    @default("English")
   // ORIGINAL | AI_GENERATED | IMPORTED
-  sourceType         String  @default("IMPORTED")
+  sourceType         String    @default("IMPORTED")
   sourcePaper        String?
   year               Int?
   questionNumber     String? // exact locator on the source paper ("Q.12")
   sourceRef          String? // citation that lets a second person find the source
   importBatchId      String? // AcademicImportBatch.id — full audit trail
   // UNVERIFIED | VERIFIED | REJECTED — practice selects VERIFIED only
-  verificationStatus String  @default("UNVERIFIED")
+  verificationStatus String    @default("UNVERIFIED")
   reviewedBy         String? // human curator session identity (never an AI actor)
   reviewedAt         DateTime?
   reviewNote         String?
   academicHash       String // normalized content hash (text+options+key) for duplicate detection
   createdBy          String // studentId of the importing curator
-  createdAt          DateTime @default(now())
+  createdAt          DateTime  @default(now())
 
   paper AcademicPaper  @relation(fields: [paperId], references: [id], onDelete: Cascade)
   unit  AcademicUnit?  @relation(fields: [unitId], references: [id])
@@ -2807,21 +2836,21 @@ model AcademicQuestion {
 
 // ─── Academic import audit (mirrors PyqImportBatch) ──────────────────────────
 model AcademicImportBatch {
-  id              String   @id @default(cuid())
-  courseId        String
-  semesterId      String?
-  paperId         String
-  paperTitle      String
-  courseTitle     String
-  fileName        String
-  sourceCitation  String?
-  importedBy      String
-  totalRows       Int
-  createdCount    Int      @default(0)
-  duplicateCount  Int      @default(0)
-  failedCount     Int      @default(0)
-  errorsJson      String? // JSON [{row, error}]
-  createdAt       DateTime @default(now())
+  id             String   @id @default(cuid())
+  courseId       String
+  semesterId     String?
+  paperId        String
+  paperTitle     String
+  courseTitle    String
+  fileName       String
+  sourceCitation String?
+  importedBy     String
+  totalRows      Int
+  createdCount   Int      @default(0)
+  duplicateCount Int      @default(0)
+  failedCount    Int      @default(0)
+  errorsJson     String? // JSON [{row, error}]
+  createdAt      DateTime @default(now())
 
   @@index([paperId])
   @@index([importedBy])

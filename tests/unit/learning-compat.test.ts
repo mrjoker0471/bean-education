@@ -25,12 +25,14 @@ const state = {
   pyqCandidates: new Map<string, Record<string, unknown>>(),
   // Phase 3F: Studio activity records (claim / export / delete flows).
   studioActivities: new Map<string, Record<string, unknown>>(),
+  // LEARNING-INTELLIGENCE-FOUNDATION-1: academic mastery (claim / export / delete flows).
+  academicMastery: new Map<string, Record<string, unknown>>(),
   files: [] as { storedPath: string }[],
 }
 
 function resetState() {
   state.student = null
-  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities'] as const) {
+  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery'] as const) {
     ;(state as unknown as Record<string, Map<string, Record<string, unknown>>>)[key].clear()
   }
   state.files = []
@@ -87,6 +89,7 @@ const fakeDb = {
   riisheChatTurn: { ...stampableModel('chatTurns'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('chatTurns').findMany({ where }) },
   studyGoal: { ...stampableModel('goals'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('goals').findMany({ where }) },
   topicMastery: { ...stampableModel('mastery'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('mastery').findMany({ where }) },
+  academicTopicMastery: { ...stampableModel('academicMastery'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('academicMastery').findMany({ where }) },
   studyPlanTask: { ...stampableModel('planTasks'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('planTasks').findMany({ where }) },
   revisionScheduleItem: { ...stampableModel('revision'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('revision').findMany({ where }) },
   mistakeRecord: { ...stampableModel('mistakes'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('mistakes').findMany({ where }) },
@@ -169,6 +172,8 @@ function seedGuestRows() {
   mapOf('revision').set('r1', { id: 'r1', ...g, topicId: 't1', topicName: 'Kinematics', intervalDays: 1, nextDueAt: new Date(), lastReviewedAt: new Date() })
   mapOf('mistakes').set('k1', { id: 'k1', ...g, attemptId: 'a1', questionId: 'q1', snapshotJson: '{}', category: 'UNCLASSIFIED', createdAt: new Date() })
   mapOf('actions').set('la1', { id: 'la1', ...g, actionKey: 'REVIEW_DUE:t1', type: 'REVIEW_DUE', status: 'DISMISSED', resolvedAt: new Date(), snoozedUntil: null, outcomeJson: null, updatedAt: new Date() })
+  // LEARNING-INTELLIGENCE-FOUNDATION-1: academic mastery joins the same lifecycle.
+  mapOf('academicMastery').set('am1', { id: 'am1', ...g, academicTopicId: 'at1', topicName: 'Linked lists', status: 'DEVELOPING', accuracy: 70, computedAt: new Date(), lastActivityAt: new Date() })
   // Another student's rows must never be touched by this guest's claim.
   mapOf('mastery').set('m2', { id: 'm2', guestId: GUEST, studentId: 'someone-else', topicId: 't2', topicName: 'X', status: 'STRONG', accuracy: 90, computedAt: new Date(), lastActivityAt: new Date() })
 }
@@ -185,8 +190,8 @@ describe('claim-guest — learning rows join the claim', () => {
     const res = await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.claims.learningRows).toBe(5) // m1, p1, r1, k1, la1 — NOT m2
-    for (const [name, id] of [['mastery', 'm1'], ['planTasks', 'p1'], ['revision', 'r1'], ['mistakes', 'k1'], ['actions', 'la1']] as const) {
+    expect(dto.claims.learningRows).toBe(6) // m1, p1, r1, k1, la1, am1 — NOT m2
+    for (const [name, id] of [['mastery', 'm1'], ['planTasks', 'p1'], ['revision', 'r1'], ['mistakes', 'k1'], ['actions', 'la1'], ['academicMastery', 'am1']] as const) {
       expect(mapOf(name).get(id)!.studentId).toBe(STUDENT.id)
       expect(mapOf(name).get(id)!.guestId).toBe(GUEST) // guestId is never rewritten
     }
@@ -202,7 +207,7 @@ describe('claim-guest — learning rows join the claim', () => {
 })
 
 describe('privacy export — learning state is included', () => {
-  it('carries a learning section with all five kinds after claim', async () => {
+  it('carries a learning section with all kinds (exam + academic) after claim', async () => {
     await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     const res = await exportRoute.GET(req('http://x/api/auth/account/export'))
     expect(res.status).toBe(200)
@@ -213,6 +218,8 @@ describe('privacy export — learning state is included', () => {
     expect(payload.learning.mistakes.length).toBe(1)
     expect(payload.learning.actions.length).toBe(1)
     expect(payload.learning.actions[0].actionKey).toBe('REVIEW_DUE:t1')
+    expect(payload.learning.academicMastery.length).toBe(1)
+    expect(payload.learning.academicMastery[0].topicName).toBe('Linked lists')
   })
 
   it('guests without an account get 401 (no anonymous export)', async () => {
@@ -227,7 +234,7 @@ describe('account deletion — learning rows are purged', () => {
     await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     const res = await deleteRoute.POST(req('http://x/api/auth/account/delete', 'POST', { confirm: 'DELETE' }))
     expect(res.status).toBe(200)
-    for (const name of ['planTasks', 'revision', 'mistakes', 'actions'] as const) {
+    for (const name of ['planTasks', 'revision', 'mistakes', 'actions', 'academicMastery'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
     // Only m2 survives — it belongs to another student and must never be touched.
@@ -239,8 +246,8 @@ describe('account deletion — learning rows are purged', () => {
     const res = await guestPurgeRoute.DELETE(req('http://x/api/account', 'DELETE', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.deleted.learningRows).toBe(6) // 5 unclaimed + m2 (other student's row keeps guestId too)
-    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions'] as const) {
+    expect(dto.deleted.learningRows).toBe(7) // 6 unclaimed + m2 (other student's row keeps guestId too)
+    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'academicMastery'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
   })

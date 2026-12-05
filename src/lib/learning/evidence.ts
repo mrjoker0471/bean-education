@@ -15,6 +15,7 @@
 import { db } from '@/lib/db'
 import { safeParse } from '@/lib/serialize'
 import { recomputeTopicMastery } from './mastery'
+import { recomputeAcademicTopicMastery } from './academic-mastery'
 import { recordMistakes } from './mistakes'
 import { applyRevisionOutcome } from './revision'
 
@@ -42,11 +43,28 @@ export async function recordAttemptEvidence(attemptId: string): Promise<Evidence
     const perTopic = safeParse<Record<string, { name: string; correct: number; total: number }>>(attempt.perTopicJson ?? '{}', {})
     const answers = safeParse<Record<string, number>>(attempt.answersJson ?? '{}', {})
 
-    // ── 1. Mastery recompute (catalogue topics only) ──
-    const touchedTopicIds = Object.keys(perTopic).filter(isCatalogueTopicId)
-    if (touchedTopicIds.length > 0) {
-      const mastery = await recomputeTopicMastery(attempt.guestId, touchedTopicIds)
-      result.masteryTopics = mastery.updated
+    // ── 1. Mastery recompute ──
+    // Two catalogues, two tables, one deterministic semantics each:
+    //   • source = 'BANK'     → exam catalogue topics → TopicMastery (Phase 3B)
+    //   • source = 'ACADEMIC' → academic catalogue topics → AcademicTopicMastery
+    //     (LEARNING-INTELLIGENCE-FOUNDATION-1; perTopic keys are AcademicTopic ids)
+    //   • source = 'RIISHE'   → `t:` free-text labels stay with the weak-areas
+    //     system; they never become mastery of any kind.
+    if (attempt.source === 'ACADEMIC') {
+      const touchedAcademicTopicIds = Object.keys(perTopic).filter(isCatalogueTopicId)
+      if (touchedAcademicTopicIds.length > 0) {
+        const academicMastery = await recomputeAcademicTopicMastery(attempt.guestId, touchedAcademicTopicIds)
+        result.masteryTopics = academicMastery.updated
+      }
+      // The mistake ledger and the spaced-revision ladder are exam-catalogue
+      // features today (they key on exam Topic ids and VERIFIED exam questions,
+      // so ACADEMIC attempts no-op below). They stay honest gaps, not fake data.
+    } else {
+      const touchedTopicIds = Object.keys(perTopic).filter(isCatalogueTopicId)
+      if (touchedTopicIds.length > 0) {
+        const mastery = await recomputeTopicMastery(attempt.guestId, touchedTopicIds)
+        result.masteryTopics = mastery.updated
+      }
     }
 
     // ── 2. Mistake records (bank + Riishe wrong answers) ──
@@ -64,11 +82,12 @@ export async function recordAttemptEvidence(attemptId: string): Promise<Evidence
     // revision to at most +1 day until a SUCCESS clears the flag. A grounded
     // Riishe misconception explanation would set the same flag — Riishe
     // topics are `t:`-scoped today, so the repeat-gap path is the live one.
+    const examTopicKeys = Object.keys(perTopic).filter(isCatalogueTopicId)
     const signalTopicIds = new Set<string>(
-      touchedTopicIds.length > 0 && result.mistakes > 0
+      examTopicKeys.length > 0 && result.mistakes > 0
         ? (
             await db.mistakeRecord.findMany({
-              where: { attemptId: attempt.id, topicId: { in: touchedTopicIds }, category: 'REPEAT_GAP' },
+              where: { attemptId: attempt.id, topicId: { in: examTopicKeys }, category: 'REPEAT_GAP' },
               select: { topicId: true },
             })
           ).map(m => m.topicId).filter((id): id is string => !!id)

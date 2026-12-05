@@ -187,6 +187,9 @@ const fakeDb = {
   learningAction: crudFor('learningAction', () => [], () => undefined),
   // Phase 3F: Studio activity records join the claim / export / delete flows.
   riisheStudioActivity: crudFor('riisheStudioActivity', () => [], () => undefined),
+  // LEARNING-INTELLIGENCE-FOUNDATION-1: the claim/export/delete flows now include
+  // academic mastery — stub it so the shared transaction stays on its happy path.
+  academicTopicMastery: crudFor('academicTopicMastery', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')
