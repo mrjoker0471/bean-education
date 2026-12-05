@@ -2068,10 +2068,13 @@
    "pushVerifiedAt": "2026-12-05T02:29:33Z",
    "pr": {
     "number": 90,
-    "state": "OPEN",
+    "state": "MERGED",
     "url": "https://github.com/mrjoker0471/bean-education/pull/90",
     "headSha": "fd35f89796c278dad52fd32b11f662b151d9fbd9",
     "baseSha": "6248de3c8f2ae2ecdf84e968856990a0a200fe0e",
+    "mergedAt": "2026-12-05T02:24:16Z",
+    "mergedBy": "mrjoker0471",
+    "mergeCommitSha": "f6572a0a1246169a89377095f6a30a0818d905da",
     "title": "LEARNING-INTELLIGENCE-FOUNDATION-1 \u2014 Unified Evidence-Based Learning Graph"
    },
    "ci": [
@@ -2084,15 +2087,25 @@
      "runId": "47467283837",
      "conclusion": "SUCCESS",
      "subject": "BEAN Education CI (pull_request event) on PR #90 head fd35f89796c278dad52fd32b11f662b151d9fbd9"
+    },
+    {
+     "runId": "47467323903",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge main CI on f6572a0a1246169a89377095f6a30a0818d905da"
+    },
+    {
+     "runId": "47467909920",
+     "conclusion": "SUCCESS",
+     "subject": "CI on publication-records commit 902be6c888fa582cd4d9d1868ece92cd9bf55d7a (push event)"
     }
    ],
-   "finalMainSha": null,
-   "syncStatus": "PENDING",
-   "status": "OPEN_REVIEW",
+   "finalMainSha": "f6572a0a1246169a89377095f6a30a0818d905da",
+   "syncStatus": "SYNCHRONIZED",
+   "status": "COMPLETE",
    "evidence": "docs/LEARNING-INTELLIGENCE-FOUNDATION-1.md (implementation record), docs/LEARNING-INTELLIGENCE-FOUNDATION-1-AUDIT.md (audit + dated correction), docs/BEAN-EDUCATION-2031-STRATEGY.md (durable 2031 strategy), src/lib/learning/graph.ts + graph-dto.ts + graph-service.ts + academic-mastery.ts, src/app/api/learning/graph/ (2 read routes), src/components/bean/learning/knowledge-map.tsx + status-meta.ts, prisma/migrations/20261204090000_learning_intelligence_foundation_1/, scripts/seed-learning-graph-qa.ts (labelled QA fixture), tests/unit/learning-graph*.test.* (5 new suites), docs/screenshots/learning-intelligence-foundation-1/ (12 browser screenshots); publication evidence: push + ls-remote verification + PR #90 + CI runs 47467231163/47467283837 SUCCESS on head fd35f89796c278dad52fd32b11f662b151d9fbd9",
    "ciNote": "Run IDs fetched from the GitHub Actions API for the exact head SHA after both runs completed; the quality check includes the full suite, lint, tsc and the authoritative production build.",
-   "updatedAt": "2026-12-05T02:29:33Z",
-   "statusNote": "Published 2026-12-05: branch pushed (normal fast-forward over live main 6248de3c8f2ae2ecdf84e968856990a0a200fe0e), remote head independently verified via git ls-remote, PR #90 OPEN and UNMERGED awaiting owner review. Becomes COMPLETE only after owner merge + post-merge verification (merge commit ancestor checks, post-merge main CI, branch-health gate)."
+   "updatedAt": "2026-12-05T02:35:42Z",
+   "statusNote": "Owner merged PR #90 at 2026-12-05T02:24:16Z (merged_by mrjoker0471). Post-merge verification: merge commit f6572a0a1246169a89377095f6a30a0818d905da = live main (ls-remote + fetch verified); all nine milestone commits (931a6cf..fd35f89) ancestors of main (merge-base verified); post-merge main CI run 47467323903 SUCCESS on f6572a0a1246169a89377095f6a30a0818d905da; ledger/roadmap accuracy recorded in the same records commit; branch reconciled onto post-merge main via ordinary merge (f517c6dc59ef6ae6fc4c03d5fe7d918d964f1ca6, no rebase/force). Branch is ahead-only: records commits (902be6c888fa582cd4d9d1868ece92cd9bf55d7a + reconciliation merge) carried by the OPEN finalization PR per the established pattern (cf. #86, #89)."
   }
  ],
  "branchReconciliation": {
