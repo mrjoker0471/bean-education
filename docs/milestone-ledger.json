@@ -2216,7 +2216,252 @@
     "method": "per-branch: fresh git ls-remote census -> ahead/behind vs live main (git rev-list counts; ahead=0 proves the tip is an ancestor of main) -> ONE ordinary multi-ref fast-forward push over HTTPS (Model A credential helper; SSH shim broken) of the main SHA 02702024 to 61 branch refs (non-force; never main) -> fresh git ls-remote verification of every changed remote SHA.",
     "pinnedMainNote": "Live main at reconciliation time: 02702024b82a15e03f3059d5581292797b4212a7 (owner-merged PR #93, merge 2026-12-05T05:08:18Z; carries the LDT1 closeout records commit db83203). Census: 63 remote heads = main + 62 branches; 61 fast-forward candidates (ahead=0, ancestry-proven) advanced in one ordinary non-force bulk push; feat/proof-of-mastery-and-ability-1 excluded (ahead-only with its milestone + records commits, PR #94 in review); independent verification 61/61 exactly at 02702024, 0 mismatches. ZERO unique commits anywhere — nothing overwritten.",
     "priorRoundNote": "Prior rounds: 2026-12-05T04:39:04Z advanced 60 branches to main 6f86a3cfe8c0df25b83a98d99f46301069d811e0 (LDT1 closeout round; full record preserved in the git history of this file); 2026-12-05T02:46–02:52Z (CP-17/CP-18) advanced 59 branches to 5f88fa4; earlier rounds 2026-12-03T04:30:00Z to 54b8aa5 and 2026-12-03T02:20:00Z to 1a0a1ae (full records preserved in the git history of this file).",
-    "branchesUpdated": [],
+    "branchesUpdated": [
+      {
+        "branch": "chore/bean-education-branch-sync-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/brand-redesign-ledger-sync",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/ci3-ledger-merge-record",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/ci4-completion-ledger",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/ci5-completion-ledger",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/exam-content-1-completion-ledger",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/git-branch-hygiene",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "chore/phase3h-ledger-reconciliation",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/academic-product-milestone-closeout",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/academic-screenshot-count-fix",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/api-surface-governance-1-closeout",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/ci7-transport-verification-recovery",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/db-foundation-1-g0-phase1-closeout",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/db-foundation-1-plan",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/ops-publication-closeout-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/real-content-readiness-audit",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "docs/upload-foundation-1-closeout",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/api-surface-governance-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-auth-age-legal-consent-ux",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-auth-institution-ux",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-agent-fleet",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-ci2",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-ci4",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-ci5",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-ci6",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-classroom-intelligence-ci7",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-education-academic-catalog-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-education-exam-content-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-education-exam-lock-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-education-ops-1-staging-baseline",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-education-ops-2-backup-recovery",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-institution-career-phase-7",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-learn-phase-2a",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-learn-phase-2b",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-legal-pages-redesign",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-live-classroom-phase-5",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-personal-learning-intelligence",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-phase7-ui-completion",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-premium-brand-ui-redesign",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-public-experience-auth-legal",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3a-deep-research",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3c-advanced-tutor",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3d-conversation-continuity",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3e-interactive-learning-studio",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3f-learning-continuity",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3g-next-milestone",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-riishe-phase3h-history-retention",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-teach-marketplace",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/bean-trust-quality-phase-6",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/learning-digital-twin-1",
+        "oldSha": "db8320307e455d6f44007fc0985f52b076aa8af1"
+      },
+      {
+        "branch": "feat/learning-intelligence-foundation-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/list-filter-experience-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/ops-auth-github-app",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/ops-publishing-toolkit",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/ops2-b2-s3-remote-readiness",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/product-feature-consolidation-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "feat/upload-foundation-1",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "fix/bean-education-ops-2-restore-path-symlink-safety",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "fix/bean-education-phase3b-hardening",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      },
+      {
+        "branch": "fix/branch-health-runtime-compat",
+        "oldSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0"
+      }
+    ],
     "fastForwardSyncedCount": 61,
     "ordinaryMergeReconciled": [],
     "finalGate": "62 branches after the round: 61 in sync exactly at 02702024, 1 ahead-only (feat/proof-of-mastery-and-ability-1 — milestone + records commits, PR #94 OPEN/UNMERGED awaiting owner review), 0 fast-forward candidates, 0 divergent, 0 unprovable — no branch behind origin/main."
