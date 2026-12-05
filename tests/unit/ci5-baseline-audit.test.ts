@@ -39,9 +39,9 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 42 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1 + list-filter-experience-1 + learning-intelligence-foundation-1 + learning-digital-twin-1)', () => {
-    expect(ledger.milestones.length).toBe(42)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(42)
+  test('ledger has 43 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1 + list-filter-experience-1 + learning-intelligence-foundation-1 + learning-digital-twin-1 + proof-of-mastery-and-ability-1)', () => {
+    expect(ledger.milestones.length).toBe(43)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(43)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
