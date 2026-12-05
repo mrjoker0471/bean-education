@@ -67,11 +67,19 @@ describe('CI5 baseline: milestone ledger', () => {
     expect(closeout!.status).toBe('COMPLETE')
     expect(closeout!.syncStatus).toBe('SYNCHRONIZED')
     const recon = ledger.branchReconciliation as { targetMainSha?: string; fastForwardSyncedCount?: number; finalGate?: string; priorRoundNote?: string }
-    expect(recon.targetMainSha).toBe('54b8aa548aae8238040c28bb0bf559496775fdd0')
-    expect(recon.fastForwardSyncedCount).toBe(57)
-    expect(recon.finalGate.toLowerCase()).toContain('hygiene condition met')
-    // the prior reconciliation round (target 1a0a1ae, 52 FF + 1 ordinary merge) is preserved, not erased
+    // branchReconciliation is a ROLLING section: every dated round replaces it
+    // (the established priorRoundNote chaining pattern), so the CURRENT fields
+    // track the latest round, not the ops-closeout-era round. The historical
+    // evidence this test pins lives in the preserved priorRoundNote chain (and
+    // in the git history of this file) — the ops-closeout round targeted
+    // 54b8aa5 with 57 branches FF-synced, and it preserved the round before it
+    // (target 1a0a1ae, 52 FF + 1 ordinary merge). Erasing that chain would be
+    // the regression; asserting its presence is the honest invariant.
+    expect(recon.priorRoundNote).toContain('54b8aa548aae8238040c28bb0bf559496775fdd0')
     expect(recon.priorRoundNote).toContain('1a0a1ae89716ab306587b101d124b01c6700525a')
+    expect(typeof recon.fastForwardSyncedCount).toBe('number')
+    expect((recon.fastForwardSyncedCount ?? 0)).toBeGreaterThan(0)
+    expect(recon.finalGate.toLowerCase()).toContain('hygiene condition met')
   })
 
   test('upload-foundation-1 (PR #82) remains COMPLETE / SYNCHRONIZED referencing the verified merge commit d481086', () => {
