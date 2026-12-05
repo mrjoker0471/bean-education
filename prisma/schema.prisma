@@ -1605,6 +1605,48 @@ model AcademicTopicMastery {
   @@index([studentId, status])
 }
 
+// ─── LEARNING-DIGITAL-TWIN-1: verified twin snapshots ──────────────────────────
+// One verified Learning Digital Twin snapshot per (learner, domain, scope).
+// The twin STATE itself is deterministic derived state — recomputed fresh from
+// the existing mastery tables through the existing graph engines on every read;
+// this row exists ONLY so the product can answer "what changed since the
+// previous verified state?" and prove reproducibility (same source evidence +
+// same algorithm version ⇒ the same canonical state and the same fingerprint).
+//
+// Honesty rules:
+//   • `version` increments ONLY when `stateFingerprint` genuinely changes — an
+//     identical recomputation writes NOTHING (idempotent, no version churn).
+//   • `stateJson` is the canonical JSON of the deterministic state. Volatile
+//     metadata (computation time) lives OUTSIDE it, so the fingerprint covers
+//     exactly what the algorithm defines — never wall-clock time.
+//   • `changeSummaryJson` records the field-level diff at the moment this
+//     snapshot superseded its predecessor — factual transitions only, no
+//     invented progress.
+//   • Derived state with a full rollback story: the row can be dropped and
+//     recomputed from TopicMastery / AcademicTopicMastery (which are themselves
+//     recomputable from immutable Attempt rows) at any time. Dropping it loses
+//     nothing that is not re-derivable.
+model LearningTwinSnapshot {
+  id                   String   @id @default(cuid())
+  guestId              String
+  studentId            String?
+  domain               String // EXAM | ACADEMIC — the twin never mixes domains
+  scopeKey             String // exam slug (EXAM) | course slug (ACADEMIC)
+  scopeLabel           String // display snapshot at computation time
+  twinSchemaVersion    Int // twin state schema version recorded with the snapshot
+  twinAlgorithmVersion Int // twin computation algorithm version recorded with the snapshot
+  version              Int      @default(1) // increments only when the fingerprint changes
+  stateJson            String // canonical JSON of the deterministic twin state
+  stateFingerprint     String // sha256 over the canonical state JSON
+  previousFingerprint  String? // fingerprint this snapshot superseded (null for v1)
+  changeSummaryJson    String? // field-level diff recorded at transition time
+  computedAt           DateTime @default(now()) @updatedAt
+
+  @@unique([guestId, domain, scopeKey])
+  @@index([guestId, domain])
+  @@index([studentId, domain])
+}
+
 // One task on a personal day plan. Completed / Skipped / Deferred rows are
 // history and are NEVER rewritten or deleted by regeneration — only PLANNED
 // rows are ever replaced.

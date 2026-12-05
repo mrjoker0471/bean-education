@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -62,6 +62,9 @@ export async function POST(req: NextRequest) {
 // LEARNING-INTELLIGENCE-FOUNDATION-1: academic topic mastery joins the claim
 // like every other learner-owned table (same dual-ownership convention).
 db.academicTopicMastery.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// LEARNING-DIGITAL-TWIN-1: verified twin snapshots join the claim like every
+// other learner-owned table (same dual-ownership convention).
+db.learningTwinSnapshot.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -70,7 +73,7 @@ db.academicTopicMastery.updateMany({ where: { guestId, studentId: null }, data: 
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count,
         studioActivities: studioActivities.count,
       },
     })
