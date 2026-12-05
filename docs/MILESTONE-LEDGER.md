@@ -151,4 +151,53 @@ Verified facts recorded in the JSON the same day (append-only ciNote addendum):
 
 | Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | #90 (MERGED by owner 2026-12-05T02:24:16Z at head fd35f89; records carried by OPEN finalization PR) | `f6572a0` | COMPLETE (post-merge verification: all nine commits ancestors of main f6572a0a1246169a89377095f6a30a0818d905da; post-merge main CI 47467323903 SUCCESS; records commits 902be6c + reconciliation merge f517c6d ahead-only via finalization PR) |
 
+## Dated correction — 2026-12-05 (LEARNING-DIGITAL-TWIN-1 closeout reconciliation)
+
+Owner directive, Part 1 (append-only; nothing erased — prior values preserved in
+git history and in commit `8abc063`'s version of the JSON ledger). Verified
+facts recorded through the GitHub API, `git fetch`/`git ls-remote` and
+`git merge-base --is-ancestor` in the same session:
+
+- **PR #92** (`feat/learning-digital-twin-1` → `main`) was **merged by the
+  repository owner account (`mrjoker0471`) at `2026-12-05T04:27:52Z`**, merge
+  commit `6f86a3cfe8c0df25b83a98d99f46301069d811e0` (parents `5f88fa4` +
+  `8abc063`) = live main (fetch + `git ls-remote` verified). Feature head:
+  `8abc0636061920b125c2ae2c5a4a43d492434809`; base: `5f88fa47`.
+- **CI (all five runs GitHub-API verified SUCCESS, `status=completed`):**
+  `47477040447` (push) + `47477105698` (pull_request) on head `4392e730`;
+  `47477590104` (push) + `47477594827` (pull_request) on head `8abc063`;
+  post-merge main CI `47478782285` on `6f86a3cf` (was IN PROGRESS at the
+  owner's last check; recorded here from its API conclusion, not assumed).
+- **Ancestry:** all eight milestone commits (`60f98ba`, `15ab5fd`, `ba19a86`,
+  `4b965e9`, `e3b3407`, `6666eba`, `4392e73`, `8abc063`) proven ancestors of
+  live main.
+- **Ledger corrections (dated, append-only):** `status` `PR_OPEN` →
+  `COMPLETE`; `pr.state` `OPEN` → `MERGED` (+ mergedAt/mergedBy/
+  mergeCommitSha/headSha/baseSha); `remoteFeatureSha` `4392e730` → `8abc063`
+  (the stale value was correct when the publication-records commit `8abc063`
+  wrote it — that commit rode the same PR and recorded the state at its commit
+  time; corrected in the post-merge round per the established LIF1 pattern);
+  `commits` extended with the two records commits; `ci` extended to all five
+  real runs; `finalMainSha` = `6f86a3cf`; `syncStatus` honestly `AHEAD_ONLY`
+  (only the dated closeout-records commit, carried by the open records-only
+  finalization PR, cf. #86/#89/#91).
+- **Prior-milestone stale phrase corrected (CP-18 deferred item):** the LI
+  entry's ciNote phrase "records commits … carried by the OPEN finalization
+  PR" is superseded by a dated addendum — finalization PR #91 was merged by
+  the owner at `2026-12-05T02:43:53Z` (merge commit `5f88fa4`).
+- **Branch reconciliation round 2026-12-05T04:39:04Z → main `6f86a3cf`:**
+  fresh census 62 remote heads (main + 61 branches); 61 fast-forward
+  candidates (ahead=0, ancestry-proven); 60 branches advanced in ONE ordinary
+  non-force multi-ref push over HTTPS (SSH push shim broken in this sandbox);
+  independent `git ls-remote` verification 60/60 exactly at `6f86a3cf`,
+  0 mismatches; zero unique commits anywhere. Full record in the JSON ledger's
+  `branchReconciliation` section (prior rounds preserved via
+  `priorRoundNote`).
+
+| Milestone (2026-12-05) | Branch | PRs | Final merge commit | Status |
+|---|---|---|---|---|
+| Learning Digital Twin 1 | feat/learning-digital-twin-1 | #92 (MERGED by owner 2026-12-05T04:27:52Z at head 8abc063) + records-only finalization PR (OPEN, precedent #86/#89/#91) | `6f86a3c` | COMPLETE (post-merge verification: all eight commits ancestors of main 6f86a3cfe8c0df25b83a98d99f46301069d811e0; post-merge main CI 47478782285 SUCCESS; five CI runs total all SUCCESS; closeout-records commit ahead-only via the finalization PR) |
+
+| Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | #90 (MERGED by owner 2026-12-05T02:24:16Z at head fd35f89; records carried by OPEN finalization PR) | `f6572a0` | COMPLETE (post-merge verification: all nine commits ancestors of main f6572a0a1246169a89377095f6a30a0818d905da; post-merge main CI 47467323903 SUCCESS; records commits 902be6c + reconciliation merge f517c6d ahead-only via finalization PR) |
+
 | Proof-of-Mastery and Ability 1 | feat/proof-of-mastery-and-ability-1 | #94 (OPEN/UNMERGED — owner review; platform auto-created at push time, title/body set to the milestone record; exactly one PR) | — | IN PROGRESS → PR_OPEN (publication records committed on the branch; implementation commits 82dea8d…301af9c over verified main 6f86a3cfe8c0df25b83a98d99f46301069d811e0; CI 47485146775 + 47486115427 SUCCESS on heads 014e8ec / 301af9c; post-merge verification round completes the record per the established LIF1/LDT1 pattern) |
