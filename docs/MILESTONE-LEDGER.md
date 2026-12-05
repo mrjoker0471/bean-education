@@ -149,4 +149,4 @@ Verified facts recorded in the JSON the same day (append-only ciNote addendum):
 | API-Surface-Governance-1 | feat/api-surface-governance-1 | #84 + #85 | `54b8aa5` | COMPLETE (per ledger JSON) |
 | LIST-FILTER-EXPERIENCE-1 | feat/list-filter-experience-1 | #87 + #88 + #89 | `6248de3` | COMPLETE (corrected 2026-12-04 — see dated correction above) |
 
-| Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | (opened at publication) | (pending owner merge) | IN_PROGRESS (graph + academic mastery + Knowledge Map implemented; ledger updated at publication per the established maintenance pattern — this entry's own SHAs cannot be self-recorded before push) |
+| Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | #90 (MERGED by owner 2026-12-05T02:24:16Z at head fd35f89; records carried by OPEN finalization PR) | `f6572a0` | COMPLETE (post-merge verification: all nine commits ancestors of main f6572a0a1246169a89377095f6a30a0818d905da; post-merge main CI 47467323903 SUCCESS; records commits 902be6c + reconciliation merge f517c6d ahead-only via finalization PR) |

@@ -105,3 +105,14 @@ Per-request cost is bounded and flat: 4 catalogue queries + 5–6 learner-state 
 4. Prerequisite/similarity edges remain architecture-reserved: no curriculum source carries them, so none are generated or shown.
 5. CI-run re-verification of the preceding LIST-FILTER closeout correction was blocked by the sandbox (unauthenticated GitHub API rate limit; the auth secret facility was not injected this session) — recorded with explicit provenance in the ledger JSON and re-verified when the facility became available (see the ledger).
 6. The 2031 sequence this foundation enables — Learning Digital Twin, Proof-of-Mastery, teacher and institution intelligence — is documented (without claiming any of it exists yet) in `docs/BEAN-EDUCATION-2031-STRATEGY.md`.
+
+
+## 8. Publication record (2026-12-05)
+
+- Authorization: the owner's one-time GitHub device-flow authorization (official RFC 8628 flow, `repo` scope, account `mrjoker0471`) bridged into the established secure credential facility (`~/.config/bean-git/gh-token`, mode 600, never displayed or stored in the repository). No new GitHub App was created; the fail-closed helper remained armed until the facility verified ACTIVE (identity model A, push permission verified via the GitHub API).
+- Push: the existing nine milestone commits (`931a6cf` → `fd35f89`) were pushed to `feat/learning-intelligence-foundation-1` as a normal fast-forward (no force, no history rewrite) over live main `6248de3c8f2ae2ecdf84e968856990a0a200fe0e` — the milestone was NOT rebuilt; it was restored from the verified durable bundle (SHA-256 `2000ecc460f9a116b9e4b753f175b3967dfb34dee00964affe7b6300b8dbf245`) whose checksum matched the checkpoint manifest byte-for-byte.
+- Independent remote verification: `git ls-remote` returned exactly `fd35f89796c278dad52fd32b11f662b151d9fbd9` for the branch after the push.
+- Pull request: [#90 — LEARNING-INTELLIGENCE-FOUNDATION-1 — Unified Evidence-Based Learning Graph](https://github.com/mrjoker0471/bean-education/pull/90) — base `main`, **OPEN and UNMERGED** for owner approval (state verified via the GitHub API: `open`, `merged: false`).
+- CI: two runs on the exact head SHA completed SUCCESS — `47467231163` (push event) and `47467283837` (pull_request event); the `quality` check covers the full suite, lint, tsc and the authoritative production build. Run IDs recorded from the GitHub Actions API, not assumed.
+- Ledger: `docs/milestone-ledger.json` entry set to `OPEN_REVIEW` with pr.state `OPEN`, the two CI run IDs, and this publication record; `docs/MILESTONE-LEDGER.md` table row updated in the same records commit. The milestone becomes COMPLETE only after owner merge and post-merge verification.
+- Durable checkpoint: a new verified bundle of the publication head was created after the records commit (see `/home/sync/bean-education-checkpoints/MANIFEST.txt`, CP-17).
