@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -117,6 +117,14 @@ export async function GET(_req: NextRequest) {
         where: { studentId: student.id },
         orderBy: { computedAt: 'desc' },
         select: { domain: true, scopeKey: true, scopeLabel: true, twinSchemaVersion: true, twinAlgorithmVersion: true, version: true, stateJson: true, stateFingerprint: true, previousFingerprint: true, computedAt: true },
+      }),
+      // PROOF-OF-MASTERY-AND-ABILITY-1: proof records export with the rest of
+      // the learner's state (frozen claim + integrity hash + lifecycle status —
+      // verification links are hashes, never exported raw).
+      db.learningProof.findMany({
+        where: { studentId: student.id },
+        orderBy: { issuedAt: 'desc' },
+        select: { domain: true, nodeId: true, nodeLabel: true, scopeKey: true, scopeLabel: true, kind: true, status: true, proofSchemaVersion: true, eligibilityAlgorithmVersion: true, claimJson: true, contentHash: true, evidenceComputedAt: true, issuedAt: true, revokedAt: true, supersededByProofId: true, sharedAt: true },
       }),
       // Phase 3F: Studio activity history exports with everything else —
       // kind/topic/status context plus the learner evidence (snapshots are
@@ -338,6 +346,24 @@ export async function GET(_req: NextRequest) {
         responseLanguage: c.responseLanguage,
       })),
       learning: {
+        proofs: proofRows.map(p => ({
+          domain: p.domain,
+          nodeId: p.nodeId,
+          nodeLabel: p.nodeLabel,
+          scopeKey: p.scopeKey,
+          scopeLabel: p.scopeLabel,
+          kind: p.kind,
+          status: p.status,
+          proofSchemaVersion: p.proofSchemaVersion,
+          eligibilityAlgorithmVersion: p.eligibilityAlgorithmVersion,
+          contentHash: p.contentHash,
+          claim: jsonish(p.claimJson),
+          evidenceComputedAt: p.evidenceComputedAt.toISOString(),
+          issuedAt: p.issuedAt.toISOString(),
+          revokedAt: p.revokedAt ? p.revokedAt.toISOString() : null,
+          supersededByProofId: p.supersededByProofId,
+          sharedAt: p.sharedAt ? p.sharedAt.toISOString() : null,
+        })),
         twinSnapshots: twinSnapshotRows.map(ts => ({
           domain: ts.domain,
           scopeKey: ts.scopeKey,

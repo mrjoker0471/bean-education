@@ -2927,3 +2927,53 @@ model AcademicAuditEvent {
 
   @@index([courseId, createdAt])
 }
+
+// ─── Learning proofs (PROOF-OF-MASTERY-AND-ABILITY-1) ────────────────────────
+// Immutable, evidence-backed proof records: a learner's verifiable statement
+// that they demonstrated a specific capability on a specific curriculum node,
+// derived ONLY from the existing deterministic mastery engines and immutable
+// Attempt evidence. The claim content (claimJson) and its integrity hash
+// (contentHash = sha256 over the canonical claim JSON) are immutable after
+// issuance; only lifecycle fields (status, revocation, supersession, sharing
+// consent) ever change. Nothing here invents credentials, scores or abilities:
+// v1 supports exactly one capability kind (TOPIC_MASTERY_STRONG) whose
+// eligibility rule is the existing STRONG mastery band semantics.
+//
+// Single-active enforcement: `activeKey` holds 'guestId:domain:nodeId:kind'
+// while the record is ACTIVE and becomes NULL on REVOKED/SUPERSEDED, so the
+// unique index guarantees at most one ACTIVE proof per (learner, node, kind)
+// while keeping unlimited history rows. Ownership follows the established dual
+// convention (guestId working identity + claim-guest studentId stamping).
+model LearningProof {
+  id                          String    @id @default(cuid())
+  guestId                     String
+  studentId                   String?
+  domain                      String
+  nodeId                      String
+  /** Internal catalogue resolution aid (topic table id) — never exposed in claims/artifacts. */
+  topicRefId                  String
+  nodeLabel                   String
+  scopeKey                    String
+  scopeLabel                  String
+  kind                        String
+  // ACTIVE | REVOKED | SUPERSEDED
+  status                      String    @default("ACTIVE")
+  proofSchemaVersion          Int
+  eligibilityAlgorithmVersion Int
+  claimJson                   String
+  contentHash                 String
+  evidenceComputedAt          DateTime
+  issuedAt                    DateTime  @default(now())
+  revokedAt                   DateTime?
+  supersededByProofId         String?
+  // Explicit learner consent before any sharing is possible; null = private.
+  sharedAt                    DateTime?
+  verifyTokenHash             String?
+  reviewRecommendedAfter      DateTime?
+  activeKey                   String?
+
+  @@unique([activeKey])
+  @@index([guestId, status])
+  @@index([studentId, status])
+  @@index([verifyTokenHash])
+}

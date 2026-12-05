@@ -29,12 +29,14 @@ const state = {
   academicMastery: new Map<string, Record<string, unknown>>(),
   // LEARNING-DIGITAL-TWIN-1: verified twin snapshots (claim / export / delete flows).
   twinSnapshots: new Map<string, Record<string, unknown>>(),
+  // PROOF-OF-MASTERY-AND-ABILITY-1: proof records (claim / export / delete flows).
+  proofs: new Map<string, Record<string, unknown>>(),
   files: [] as { storedPath: string }[],
 }
 
 function resetState() {
   state.student = null
-  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots'] as const) {
+  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots', 'proofs'] as const) {
     ;(state as unknown as Record<string, Map<string, Record<string, unknown>>>)[key].clear()
   }
   state.files = []
@@ -93,6 +95,7 @@ const fakeDb = {
   topicMastery: { ...stampableModel('mastery'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('mastery').findMany({ where }) },
   academicTopicMastery: { ...stampableModel('academicMastery'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('academicMastery').findMany({ where }) },
   learningTwinSnapshot: { ...stampableModel('twinSnapshots'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('twinSnapshots').findMany({ where }) },
+  learningProof: { ...stampableModel('proofs'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('proofs').findMany({ where }) },
   studyPlanTask: { ...stampableModel('planTasks'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('planTasks').findMany({ where }) },
   revisionScheduleItem: { ...stampableModel('revision'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('revision').findMany({ where }) },
   mistakeRecord: { ...stampableModel('mistakes'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('mistakes').findMany({ where }) },
@@ -179,6 +182,8 @@ function seedGuestRows() {
   mapOf('academicMastery').set('am1', { id: 'am1', ...g, academicTopicId: 'at1', topicName: 'Linked lists', status: 'DEVELOPING', accuracy: 70, computedAt: new Date(), lastActivityAt: new Date() })
   // LEARNING-DIGITAL-TWIN-1: verified twin snapshots join the same lifecycle.
   mapOf('twinSnapshots').set('ts1', { id: 'ts1', ...g, domain: 'EXAM', scopeKey: 'qa-exam', scopeLabel: 'QA Exam', twinSchemaVersion: 1, twinAlgorithmVersion: 1, version: 1, stateJson: '{}', stateFingerprint: 'fp-1', previousFingerprint: null, changeSummaryJson: null, computedAt: new Date() })
+  // PROOF-OF-MASTERY-AND-ABILITY-1: proof records join the same lifecycle.
+  mapOf('proofs').set('pr1', { id: 'pr1', ...g, domain: 'EXAM', nodeId: 'exam:qa:main:physics:mechanics:t1', topicRefId: 't1', nodeLabel: 'Kinematics', scopeKey: 'qa-exam', scopeLabel: 'QA Exam', kind: 'TOPIC_MASTERY_STRONG', status: 'ACTIVE', proofSchemaVersion: 1, eligibilityAlgorithmVersion: 1, claimJson: '{}', contentHash: 'c'.repeat(64), evidenceComputedAt: new Date(), issuedAt: new Date(), revokedAt: null, supersededByProofId: null, sharedAt: null, verifyTokenHash: null, reviewRecommendedAfter: new Date(), activeKey: `${GUEST}:EXAM:...:t1` })
   // Another student's rows must never be touched by this guest's claim.
   mapOf('mastery').set('m2', { id: 'm2', guestId: GUEST, studentId: 'someone-else', topicId: 't2', topicName: 'X', status: 'STRONG', accuracy: 90, computedAt: new Date(), lastActivityAt: new Date() })
 }
@@ -195,8 +200,8 @@ describe('claim-guest — learning rows join the claim', () => {
     const res = await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.claims.learningRows).toBe(7) // m1, p1, r1, k1, la1, am1, ts1 — NOT m2
-    for (const [name, id] of [['mastery', 'm1'], ['planTasks', 'p1'], ['revision', 'r1'], ['mistakes', 'k1'], ['actions', 'la1'], ['academicMastery', 'am1'], ['twinSnapshots', 'ts1']] as const) {
+    expect(dto.claims.learningRows).toBe(8) // m1, p1, r1, k1, la1, am1, ts1, pr1 — NOT m2
+    for (const [name, id] of [['mastery', 'm1'], ['planTasks', 'p1'], ['revision', 'r1'], ['mistakes', 'k1'], ['actions', 'la1'], ['academicMastery', 'am1'], ['twinSnapshots', 'ts1'], ['proofs', 'pr1']] as const) {
       expect(mapOf(name).get(id)!.studentId).toBe(STUDENT.id)
       expect(mapOf(name).get(id)!.guestId).toBe(GUEST) // guestId is never rewritten
     }
@@ -228,6 +233,9 @@ describe('privacy export — learning state is included', () => {
     expect(payload.learning.twinSnapshots.length).toBe(1)
     expect(payload.learning.twinSnapshots[0].scopeKey).toBe('qa-exam')
     expect(payload.learning.twinSnapshots[0].stateFingerprint).toBe('fp-1')
+    expect(payload.learning.proofs.length).toBe(1)
+    expect(payload.learning.proofs[0].kind).toBe('TOPIC_MASTERY_STRONG')
+    expect(payload.learning.proofs[0].contentHash).toBe('c'.repeat(64))
   })
 
   it('guests without an account get 401 (no anonymous export)', async () => {
@@ -242,7 +250,7 @@ describe('account deletion — learning rows are purged', () => {
     await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     const res = await deleteRoute.POST(req('http://x/api/auth/account/delete', 'POST', { confirm: 'DELETE' }))
     expect(res.status).toBe(200)
-    for (const name of ['planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots'] as const) {
+    for (const name of ['planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
     // Only m2 survives — it belongs to another student and must never be touched.
@@ -254,8 +262,8 @@ describe('account deletion — learning rows are purged', () => {
     const res = await guestPurgeRoute.DELETE(req('http://x/api/account', 'DELETE', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.deleted.learningRows).toBe(8) // 7 unclaimed + m2 (other student's row keeps guestId too)
-    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots'] as const) {
+    expect(dto.deleted.learningRows).toBe(9) // 8 unclaimed + m2 (other student's row keeps guestId too)
+    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
   })

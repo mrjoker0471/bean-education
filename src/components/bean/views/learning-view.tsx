@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/bean/empty-state'
 import { STATUS_META } from '@/components/bean/learning/status-meta'
 import { KnowledgeMapSection } from '@/components/bean/learning/knowledge-map'
 import { TwinSection } from '@/components/bean/learning/learning-twin'
+import { ProofsSection } from '@/components/bean/learning/learning-proofs'
 import { useAppStore } from '@/lib/store'
 import { api, learnerTimezone } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -261,6 +262,9 @@ function LearningData({ onRetry }: { onRetry: () => void }) {
 
       {/* ── Learning Digital Twin: the verified, versioned learner state ── */}
       <TwinSection guestId={guestId} />
+
+      {/* ── Proofs of mastery: evidence-backed, private-by-default records ── */}
+      <ProofsSection guestId={guestId} />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* ── Left column ── */}

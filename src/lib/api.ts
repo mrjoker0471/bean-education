@@ -150,6 +150,7 @@ import type {
 } from './learning/dto'
 import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
 import type { LearningTwinResponseDTO } from './learning/twin-dto'
+import type { LearningProofsResponseDTO, ProofArtifactDTO, ProofRecordDTO } from './learning/proof-dto'
 import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
@@ -1400,5 +1401,33 @@ export const api = {
     if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
     if (opts.tz) qs.set('tz', opts.tz)
     return jsonFetch<LearningTwinResponseDTO>(`/api/learning/twin?${qs.toString()}`)
+  },
+  // ─── Learning proofs (PROOF-OF-MASTERY-AND-ABILITY-1) ──────────────────
+  learningProofs: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {
+    const qs = new URLSearchParams({ guestId })
+    if (opts.domain) qs.set('domain', opts.domain)
+    if (opts.examSlug) qs.set('examSlug', opts.examSlug)
+    if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
+    if (opts.tz) qs.set('tz', opts.tz)
+    return jsonFetch<LearningProofsResponseDTO>(`/api/learning/proofs?${qs.toString()}`)
+  },
+  issueLearningProof: (guestId: string, body: { domain: 'EXAM' | 'ACADEMIC'; nodeId: string; kind: string }) =>
+    jsonFetch<{ proof: ProofRecordDTO }>('/api/learning/proofs', {
+      method: 'POST',
+      body: JSON.stringify({ guestId, ...body }),
+    }),
+  revokeLearningProof: (guestId: string, proofId: string) =>
+    jsonFetch<{ proof: ProofRecordDTO }>(`/api/learning/proofs/${encodeURIComponent(proofId)}/revoke`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId }),
+    }),
+  shareLearningProof: (guestId: string, proofId: string, enable: boolean) =>
+    jsonFetch<{ proof: ProofRecordDTO; verificationUrl: string | null }>(`/api/learning/proofs/${encodeURIComponent(proofId)}/share`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId, enable }),
+    }),
+  learningProofArtifact: (guestId: string, proofId: string) => {
+    const qs = new URLSearchParams({ guestId })
+    return jsonFetch<ProofArtifactDTO>(`/api/learning/proofs/${encodeURIComponent(proofId)}/artifact?${qs.toString()}`)
   },
 }
