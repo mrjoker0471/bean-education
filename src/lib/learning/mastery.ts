@@ -31,10 +31,12 @@ import { db } from '@/lib/db'
 import { safeParse } from '@/lib/serialize'
 import { isValidAnswerIndex } from '@/lib/answer-index'
 import type { MasteryStatus, TopicMasteryDTO } from './dto'
+import { MIN_EVIDENCE_QUESTIONS, STRONG_THRESHOLD, DEVELOPING_THRESHOLD } from './mastery-semantics'
 
-export const MIN_EVIDENCE_QUESTIONS = 5
-export const STRONG_THRESHOLD = 80
-export const DEVELOPING_THRESHOLD = 60
+// The mastery thresholds are pinned in ./mastery-semantics (the single source
+// of truth, shared with the DB-free Learning Digital Twin engine). They are
+// re-exported here unchanged — same values, same API, exactly one definition.
+export { MIN_EVIDENCE_QUESTIONS, STRONG_THRESHOLD, DEVELOPING_THRESHOLD }
 
 /** Resolved per-question facts the evidence builder needs (bank topics only). */
 export interface ScoredQuestionMeta {

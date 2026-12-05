@@ -149,6 +149,7 @@ import type {
   ActionsResponseDTO,
 } from './learning/dto'
 import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
+import type { LearningTwinResponseDTO } from './learning/twin-dto'
 import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
@@ -1390,5 +1391,14 @@ export const api = {
     const qs = new URLSearchParams({ guestId })
     if (tz) qs.set('tz', tz)
     return jsonFetch<{ detail: GraphTopicDetailDTO }>(`/api/learning/graph/topic/${encodeURIComponent(nodeId)}?${qs.toString()}`)
+  },
+  // ─── Learning Digital Twin (LEARNING-DIGITAL-TWIN-1) ──────────────────────
+  learningTwin: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {
+    const qs = new URLSearchParams({ guestId })
+    if (opts.domain) qs.set('domain', opts.domain)
+    if (opts.examSlug) qs.set('examSlug', opts.examSlug)
+    if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
+    if (opts.tz) qs.set('tz', opts.tz)
+    return jsonFetch<LearningTwinResponseDTO>(`/api/learning/twin?${qs.toString()}`)
   },
 }
