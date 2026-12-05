@@ -2120,20 +2120,31 @@
         "e3b34071f7331bc0f6888566ee9f41cbaca96e49",
         "6666eba7962d407f434d36f9836245f2f8c1ba1d"
       ],
-      "remoteFeatureSha": null,
-      "pushVerifiedAt": null,
+      "remoteFeatureSha": "4392e73031bc09e5c8308abd0e10165b47c1cb3f",
+      "pushVerifiedAt": "2026-12-05T05:35:00Z",
       "pr": {
-        "number": null,
-        "state": "NOT_CREATED",
-        "url": "https://github.com/mrjoker0471/bean-education/compare/main...feat/learning-digital-twin-1"
+        "number": 92,
+        "state": "OPEN",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/92"
       },
-      "ci": [],
+      "ci": [
+        {
+          "runId": "47477040447",
+          "conclusion": "SUCCESS",
+          "subject": "PR #92 head 4392e730 — BEAN Education CI"
+        },
+        {
+          "runId": "47477105698",
+          "conclusion": "SUCCESS",
+          "subject": "PR #92 head 4392e730 — BEAN Education CI"
+        }
+      ],
       "finalMainSha": null,
-      "syncStatus": "PENDING",
-      "status": "IN_PROGRESS",
+      "syncStatus": "AHEAD_ONLY",
+      "status": "PR_OPEN",
       "evidence": "docs/LEARNING-DIGITAL-TWIN-1.md (implementation record with audit findings and architecture decisions), docs/DEVELOPMENT_ROADMAP.md (twin paragraph), docs/api-surface-registry.json (twin route + the two LIF1 graph routes registered), src/lib/learning/twin.ts + twin-dto.ts + twin-service.ts + mastery-semantics.ts, src/app/api/learning/twin/route.ts, src/components/bean/learning/learning-twin.tsx, prisma/migrations/20261205090000_learning_digital_twin_1/, scripts/seed-learning-twin-qa.ts (labelled QA fixture) + scripts/verify-learning-twin-browser.sh, docs/screenshots/learning-digital-twin-1/ (11 browser screenshots), tests/unit/learning-twin-*.test.* (5 new suites)",
-      "ciNote": "Branch cut from verified main 5f88fa4 (the owner-merged LIF1 finalization; git fetch + local rev-parse verified 2026-12-05). The persistent BEAN GitHub authentication facility is ACTIVE in this session (bean-auth-status: identity model A, authenticated as mrjoker0471, repo write permission true) — the push, ls-remote verification, the single PR and the PR-head CI verification execute in this same interaction per the owner's event-driven policy (no scheduled jobs). During development the sandbox worktree was repeatedly force-reset to the harness main branch by the environment; all six milestone commits were re-anchored onto the feature branch from the verified remote-main base and their content re-verified (exactly 6 commits over 5f88fa4, registry/roadmap content confirmed).",
-      "updatedAt": "2026-12-05T04:30:00Z"
+      "ciNote": "Publication executed in the same interaction (event-driven, zero scheduled jobs). Persistent BEAN GitHub authentication facility ACTIVE (bean-auth-status: identity model A, authenticated as mrjoker0471, repo write true). Ordinary non-force push verified independently: git ls-remote shows refs/heads/feat/learning-digital-twin-1 = 4392e73031bc09e5c8308abd0e10165b47c1cb3f (byte-exact with local), main unchanged at 5f88fa470ed266e545f509a72769824ed5bc8c88. Exactly one PR opened: #92, state OPEN/UNMERGED — owner review and merge are the owner's action alone. PR-head CI verified via the GitHub API: runs 47477040447 and 47477105698 both completed/SUCCESS on head 4392e730. This records commit rides the same PR; the fresh CI run it triggers is reconciled in the post-merge verification round (the established LIF1 pattern), which also verifies merge-commit ancestry and re-runs bun scripts/branch-health.mjs --gate learning-digital-twin-1. The durable git bundle checkpoint is created at this publication head and recorded in the append-only MANIFEST. During development the sandbox repeatedly force-reset the primary worktree to harness main; all milestone commits were re-anchored on the feature branch from verified remote main and content-verified (7 commits over 5f88fa4; publication executed from a dedicated secondary worktree /home/z/bean-work/ldt1-publish which the resetter does not touch).",
+      "updatedAt": "2026-12-05T05:40:00Z"
     }
   ],
   "branchReconciliation": {
