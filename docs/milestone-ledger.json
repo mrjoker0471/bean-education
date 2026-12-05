@@ -2103,8 +2103,8 @@
       "syncStatus": "SYNCHRONIZED",
       "status": "COMPLETE",
       "evidence": "docs/LEARNING-INTELLIGENCE-FOUNDATION-1.md (implementation record), docs/LEARNING-INTELLIGENCE-FOUNDATION-1-AUDIT.md (audit + dated correction), docs/BEAN-EDUCATION-2031-STRATEGY.md (durable 2031 strategy), src/lib/learning/graph.ts + graph-dto.ts + graph-service.ts + academic-mastery.ts, src/app/api/learning/graph/ (2 read routes), src/components/bean/learning/knowledge-map.tsx + status-meta.ts, prisma/migrations/20261204090000_learning_intelligence_foundation_1/, scripts/seed-learning-graph-qa.ts (labelled QA fixture), tests/unit/learning-graph*.test.* (5 new suites), docs/screenshots/learning-intelligence-foundation-1/ (12 browser screenshots); publication evidence: push + ls-remote verification + PR #90 + CI runs 47467231163/47467283837 SUCCESS on head fd35f89796c278dad52fd32b11f662b151d9fbd9",
-      "ciNote": "Run IDs fetched from the GitHub Actions API for the exact head SHA after both runs completed; the quality check includes the full suite, lint, tsc and the authoritative production build.",
-      "updatedAt": "2026-12-05T02:35:42Z",
+      "ciNote": "Run IDs fetched from the GitHub Actions API for the exact head SHA after both runs completed; the quality check includes the full suite, lint, tsc and the authoritative production build. DATED ADDENDUM (2026-12-05T04:39:04Z, append-only correction): finalization PR #91 was merged by the owner at 2026-12-05T02:43:53Z — merge commit 5f88fa470ed266e545f509a72769824ed5bc8c88 = live main after that merge; the earlier phrase “records commits … carried by the OPEN finalization PR” described a state that no longer holds and is superseded by this addendum (historical text preserved in git history per the repo dated-correction pattern; post-merge main CI after the #91 merge verified SUCCESS — runs 47469254059 and 47469573075; branch IN SYNC at main per the CP-18 final census 61/61).",
+      "updatedAt": "2026-12-05T04:39:04Z",
       "statusNote": "Owner merged PR #90 at 2026-12-05T02:24:16Z (merged_by mrjoker0471). Post-merge verification: merge commit f6572a0a1246169a89377095f6a30a0818d905da = live main (ls-remote + fetch verified); all nine milestone commits (931a6cf..fd35f89) ancestors of main (merge-base verified); post-merge main CI run 47467323903 SUCCESS on f6572a0a1246169a89377095f6a30a0818d905da; ledger/roadmap accuracy recorded in the same records commit; branch reconciled onto post-merge main via ordinary merge (f517c6dc59ef6ae6fc4c03d5fe7d918d964f1ca6, no rebase/force). Branch is ahead-only: records commits (902be6c888fa582cd4d9d1868ece92cd9bf55d7a + reconciliation merge) carried by the OPEN finalization PR per the established pattern (cf. #86, #89)."
     },
     {
@@ -2118,14 +2118,22 @@
         "ba19a869196d2a2f916b0b5832bb8d9779a5b63c",
         "4b965e9e95547bf8c045efad7c328c7485e6a399",
         "e3b34071f7331bc0f6888566ee9f41cbaca96e49",
-        "6666eba7962d407f434d36f9836245f2f8c1ba1d"
+        "6666eba7962d407f434d36f9836245f2f8c1ba1d",
+        "4392e73031bc09e5c8308abd0e10165b47c1cb3f",
+        "8abc0636061920b125c2ae2c5a4a43d492434809"
       ],
-      "remoteFeatureSha": "4392e73031bc09e5c8308abd0e10165b47c1cb3f",
+      "remoteFeatureSha": "8abc0636061920b125c2ae2c5a4a43d492434809",
       "pushVerifiedAt": "2026-12-05T05:35:00Z",
       "pr": {
         "number": 92,
-        "state": "OPEN",
-        "url": "https://github.com/mrjoker0471/bean-education/pull/92"
+        "state": "MERGED",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/92",
+        "headSha": "8abc0636061920b125c2ae2c5a4a43d492434809",
+        "baseSha": "5f88fa470ed266e545f509a72769824ed5bc8c88",
+        "mergedAt": "2026-12-05T04:27:52Z",
+        "mergedBy": "mrjoker0471",
+        "mergeCommitSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0",
+        "title": "LEARNING-DIGITAL-TWIN-1 — the Learning Digital Twin: verified, versioned learner state"
       },
       "ci": [
         {
@@ -2137,255 +2145,283 @@
           "runId": "47477105698",
           "conclusion": "SUCCESS",
           "subject": "PR #92 head 4392e730 — BEAN Education CI"
+        },
+        {
+          "runId": "47477590104",
+          "conclusion": "SUCCESS",
+          "subject": "PR #92 head 8abc063 — BEAN Education CI (push event)"
+        },
+        {
+          "runId": "47477594827",
+          "conclusion": "SUCCESS",
+          "subject": "PR #92 head 8abc063 — BEAN Education CI (pull_request event)"
+        },
+        {
+          "runId": "47478782285",
+          "conclusion": "SUCCESS",
+          "subject": "post-merge main CI on 6f86a3cfe8c0df25b83a98d99f46301069d811e0"
         }
       ],
-      "finalMainSha": null,
+      "finalMainSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0",
       "syncStatus": "AHEAD_ONLY",
-      "status": "PR_OPEN",
+      "status": "COMPLETE",
       "evidence": "docs/LEARNING-DIGITAL-TWIN-1.md (implementation record with audit findings and architecture decisions), docs/DEVELOPMENT_ROADMAP.md (twin paragraph), docs/api-surface-registry.json (twin route + the two LIF1 graph routes registered), src/lib/learning/twin.ts + twin-dto.ts + twin-service.ts + mastery-semantics.ts, src/app/api/learning/twin/route.ts, src/components/bean/learning/learning-twin.tsx, prisma/migrations/20261205090000_learning_digital_twin_1/, scripts/seed-learning-twin-qa.ts (labelled QA fixture) + scripts/verify-learning-twin-browser.sh, docs/screenshots/learning-digital-twin-1/ (11 browser screenshots), tests/unit/learning-twin-*.test.* (5 new suites)",
       "ciNote": "Publication executed in the same interaction (event-driven, zero scheduled jobs). Persistent BEAN GitHub authentication facility ACTIVE (bean-auth-status: identity model A, authenticated as mrjoker0471, repo write true). Ordinary non-force push verified independently: git ls-remote shows refs/heads/feat/learning-digital-twin-1 = 4392e73031bc09e5c8308abd0e10165b47c1cb3f (byte-exact with local), main unchanged at 5f88fa470ed266e545f509a72769824ed5bc8c88. Exactly one PR opened: #92, state OPEN/UNMERGED — owner review and merge are the owner's action alone. PR-head CI verified via the GitHub API: runs 47477040447 and 47477105698 both completed/SUCCESS on head 4392e730. This records commit rides the same PR; the fresh CI run it triggers is reconciled in the post-merge verification round (the established LIF1 pattern), which also verifies merge-commit ancestry and re-runs bun scripts/branch-health.mjs --gate learning-digital-twin-1. The durable git bundle checkpoint is created at this publication head and recorded in the append-only MANIFEST. During development the sandbox repeatedly force-reset the primary worktree to harness main; all milestone commits were re-anchored on the feature branch from verified remote main and content-verified (7 commits over 5f88fa4; publication executed from a dedicated secondary worktree /home/z/bean-work/ldt1-publish which the resetter does not touch).",
-      "updatedAt": "2026-12-05T05:40:00Z"
+      "updatedAt": "2026-12-05T04:39:04Z",
+      "statusNote": "Owner merged PR #92 at 2026-12-05T04:27:52Z (merged_by the repository owner account mrjoker0471). Post-merge verification (2026-12-05): merge commit 6f86a3cfe8c0df25b83a98d99f46301069d811e0 = live main (git fetch + ls-remote verified); all eight milestone commits (60f98ba..8abc063) proven ancestors of main (git merge-base --is-ancestor); post-merge main CI run 47478782285 completed SUCCESS on 6f86a3cf (GitHub API verified — it was IN PROGRESS at the owner's last check; conclusion recorded from the API, not assumed). DATED APPEND-ONLY RECONCILIATION (this note; nothing erased — prior values remain verbatim in git history and in commit 8abc063's version of this file): the entry recorded status PR_OPEN and remoteFeatureSha 4392e73031bc09e5c8308abd0e10165b47c1cb3f with two CI runs on that head because the publication-records commit 8abc0636 rode the same PR and recorded the publication state as it stood at its commit time; the verified final facts are: remoteFeatureSha corrected 4392e730 → 8abc0636061920b125c2ae2c5a4a43d492434809 (the merged PR head), status corrected PR_OPEN → COMPLETE, pr.state corrected OPEN → MERGED with mergedAt/mergedBy/mergeCommitSha, commits list extended with the two records commits (4392e730, 8abc0636), CI runs 47477590104 (push) and 47477594827 (pull_request) SUCCESS verified on head 8abc063 in addition to the two runs on 4392e730 (all four real), finalMainSha 6f86a3cfe8c0df25b83a98d99f46301069d811e0. syncStatus honestly AHEAD_ONLY: the branch carries only the dated closeout-records commit ahead of main, carried by the open records-only finalization PR (established pattern cf. #86, #89, #91); it becomes IN SYNC when the owner merges that PR and the branch is fast-forwarded to the merge main in the next records opportunity."
     }
   ],
   "branchReconciliation": {
-    "date": "2026-12-03T04:30:00Z",
-    "targetMainSha": "54b8aa548aae8238040c28bb0bf559496775fdd0",
-    "trigger": "API-SURFACE-GOVERNANCE-1 final closeout (owner directive): the former 56/56 synchronization result targeted the previous main deddaa2; a fresh census was regenerated after PRs #84/#85 merged.",
-    "method": "per-branch: fresh git ls-remote census -> git merge-base --is-ancestor ancestry proof for every tip -> ordinary fast-forward push of the main SHA 54b8aa5 (non-force, never main) -> fresh git ls-remote verification of every changed remote SHA -> node scripts/branch-health.mjs gate",
-    "pinnedMainNote": "Live main at reconciliation time: 54b8aa5 (owner-merged PR #85, merge 2026-12-03T04:20:12Z; contains PR #84 merge b63e01c). Census: 58 remote heads = main + 57 feature branches; 56 branches stale at deddaa237c7a4dc0a2547d49bf6faba00ebb3143 (0 ahead / 11 behind) + feat/api-surface-governance-1 at 23782d0b3b28a7b5effaae0ced6404a755f64c71 (0 ahead / 1 behind). ZERO unique commits anywhere (57/57 ancestry-proven before any push) - nothing overwritten.",
-    "priorRoundNote": "Prior reconciliation round 2026-12-03T02:20:00Z to 1a0a1ae89716ab306587b101d124b01c6700525a: 52 fast-forward-synced + feat/ops2-b2-s3-remote-readiness ordinary-merged via 711c413 (full record preserved in the ops-publication-closeout-1 milestone entry, docs/OPS-PUBLICATION-CLOSEOUT-1.md and git history of this file).",
+    "date": "2026-12-05T04:39:04Z",
+    "targetMainSha": "6f86a3cfe8c0df25b83a98d99f46301069d811e0",
+    "trigger": "LEARNING-DIGITAL-TWIN-1 closeout (owner directive Part 1 step 6): fresh reconciliation round after PR #92 merged — main advanced 5f88fa470ed266e545f509a72769824ed5bc8c88 → 6f86a3cfe8c0df25b83a98d99f46301069d811e0 by the eight merged milestone commits.",
+    "method": "per-branch: fresh git ls-remote census -> ahead/behind vs live main (git rev-list counts; ahead=0 proves the tip is an ancestor of main) -> ONE ordinary multi-ref fast-forward push over HTTPS (Model A credential helper; the sandbox SSH push shim is broken — /home/z/sshshim/sshshim.mjs Module not found) of the main SHA 6f86a3c to 60 branch refs (non-force; never main) -> fresh git ls-remote verification of every changed remote SHA.",
+    "pinnedMainNote": "Live main at reconciliation time: 6f86a3cfe8c0df25b83a98d99f46301069d811e0 (owner-merged PR #92, merge 2026-12-05T04:27:52Z; post-merge main CI 47478782285 SUCCESS). Census: 62 remote heads = main + 61 feature branches; 61 fast-forward candidates (ahead=0, ancestry-proven), including feat/learning-digital-twin-1 at 8abc0636061920b125c2ae2c5a4a43d492434809 (the merged milestone head, excluded from the bulk push because its closeout-records commit rides on top of main). 60 branches advanced in one ordinary non-force bulk push; independent ls-remote verification 60/60 exactly at 6f86a3cf, 0 mismatches. ZERO unique commits anywhere — nothing overwritten, no history rewritten.",
+    "priorRoundNote": "Prior rounds: 2026-12-05T02:46–02:52Z (checkpoints CP-17/CP-18) advanced 59 branches to main 5f88fa470ed266e545f509a72769824ed5bc8c88 (final census 61/61 exactly at main, 0 mismatches); earlier round 2026-12-03T04:30:00Z to 54b8aa548aae8238040c28bb0bf559496775fdd0 and round 2026-12-03T02:20:00Z to 1a0a1ae89716ab306587b101d124b01c6700525a (full records preserved in the git history of this file).",
     "branchesUpdated": [
       {
-        "branch": "feat/api-surface-governance-1",
-        "oldSha": "23782d0b3b28a7b5effaae0ced6404a755f64c71"
-      },
-      {
         "branch": "chore/bean-education-branch-sync-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/brand-redesign-ledger-sync",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/ci3-ledger-merge-record",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/ci4-completion-ledger",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/ci5-completion-ledger",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/exam-content-1-completion-ledger",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/git-branch-hygiene",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "chore/phase3h-ledger-reconciliation",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/academic-product-milestone-closeout",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/academic-screenshot-count-fix",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
+      },
+      {
+        "branch": "docs/api-surface-governance-1-closeout",
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/ci7-transport-verification-recovery",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/db-foundation-1-g0-phase1-closeout",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/db-foundation-1-plan",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/ops-publication-closeout-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/real-content-readiness-audit",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "docs/upload-foundation-1-closeout",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
+      },
+      {
+        "branch": "feat/api-surface-governance-1",
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-auth-age-legal-consent-ux",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-auth-institution-ux",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-agent-fleet",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci2",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci4",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci5",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci6",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci7",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-education-academic-catalog-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-education-exam-content-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-education-exam-lock-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-education-ops-1-staging-baseline",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-education-ops-2-backup-recovery",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-institution-career-phase-7",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-learn-phase-2a",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-learn-phase-2b",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-legal-pages-redesign",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-live-classroom-phase-5",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-personal-learning-intelligence",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-phase7-ui-completion",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-premium-brand-ui-redesign",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-public-experience-auth-legal",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3a-deep-research",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3c-advanced-tutor",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3d-conversation-continuity",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3e-interactive-learning-studio",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3f-learning-continuity",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3g-next-milestone",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-riishe-phase3h-history-retention",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-teach-marketplace",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/bean-trust-quality-phase-6",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
+      },
+      {
+        "branch": "feat/learning-intelligence-foundation-1",
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
+      },
+      {
+        "branch": "feat/list-filter-experience-1",
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/ops-auth-github-app",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/ops-publishing-toolkit",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/ops2-b2-s3-remote-readiness",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/product-feature-consolidation-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "feat/upload-foundation-1",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "fix/bean-education-ops-2-restore-path-symlink-safety",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "fix/bean-education-phase3b-hardening",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       },
       {
         "branch": "fix/branch-health-runtime-compat",
-        "oldSha": "deddaa237c7a4dc0a2547d49bf6faba00ebb3143"
+        "oldSha": "5f88fa470ed266e545f509a72769824ed5bc8c88"
       }
     ],
-    "fastForwardSyncedCount": 57,
+    "fastForwardSyncedCount": 60,
     "ordinaryMergeReconciled": [],
-    "finalGate": "57 feature branches: 57 in sync, 0 ahead-only, 0 fast-forward candidates, 0 divergent, 0 unprovable - no branch behind origin/main; hygiene condition met"
+    "finalGate": "61 feature branches after the round: 60 in sync exactly at 6f86a3cf, 1 ahead-only (feat/learning-digital-twin-1 — only its dated closeout-records commit, awaiting the open records-only finalization PR), 0 fast-forward candidates, 0 divergent, 0 unprovable — no branch behind origin/main; hygiene condition met."
   }
 }

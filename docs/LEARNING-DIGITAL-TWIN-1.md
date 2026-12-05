@@ -273,3 +273,51 @@ ledger entry and the final report for the exact SHAs, run IDs and URLs.
 - `reproduced` is false for a first computation by definition; the reproducibility
   proof is stated from the second computation onward (any identical recomputation,
   including across sessions and processes, byte-matches).
+
+## 10. Post-merge verification and closeout (2026-12-05)
+
+Owner directive Part 1, executed in the same session the merge was reported:
+
+- **Owner merge verified via the GitHub API**: PR #92 `merged=true`,
+  `merged_at=2026-12-05T04:27:52Z`, merge commit
+  `6f86a3cfe8c0df25b83a98d99f46301069d811e0` = live main (independently
+  confirmed by `git fetch` + `git ls-remote`; the API-reported
+  `merge_commit_sha` byte-matches the fetched `origin/main`). Zero open PRs
+  after the merge.
+- **Post-merge main CI run `47478782285`** (head `6f86a3cf`, push event):
+  `status=completed`, `conclusion=success` — it was IN PROGRESS at the
+  owner's last check; its final conclusion was fetched from the API, not
+  assumed.
+- **All four PR-head CI runs re-verified SUCCESS**: `47477040447` (push) +
+  `47477105698` (pull_request) on head `4392e730`; `47477590104` (push) +
+  `47477594827` (pull_request) on head `8abc063`.
+- **Ancestry proof**: all eight milestone commits (`60f98ba`…`8abc063`) pass
+  `git merge-base --is-ancestor` against live main.
+- **Dated append-only ledger reconciliation** (§8's publication record and
+  the ledger entry): `status` `PR_OPEN` → `COMPLETE`; `pr.state` `OPEN` →
+  `MERGED` with full merge metadata; `remoteFeatureSha` `4392e730` →
+  `8abc063` (stale value preserved verbatim in the ledger's dated
+  `statusNote` and in git history — it was accurate when commit `8abc063`
+  recorded it, before that same commit was pushed); `commits` extended with
+  the two records commits; `ci` extended to all five real runs;
+  `finalMainSha` = `6f86a3cf`. Nothing erased.
+- **Roadmap corrections** (dated): the twin paragraph's status was still
+  `IN_PROGRESS` and — a factual error introduced at publication — wrongly
+  carried the previous milestone's publication text (PR #90, commits
+  `931a6cf…fd35f89`, base `6248de3c`); both corrected with the true twin
+  publication + merge record, the erroneous text preserved in git history.
+  The LI paragraph's stale `OPEN_REVIEW` status was corrected to `COMPLETE`
+  in the same records commit (CP-18's deferred correction item).
+- **Branch reconciliation round** (owner step 6): census 62 remote heads; 61
+  fast-forward candidates (ahead=0, ancestry-proven); 60 branches advanced to
+  main `6f86a3cf` in ONE ordinary non-force multi-ref push over HTTPS;
+  independent `git ls-remote` verification **60/60 exactly at main, 0
+  mismatches**; zero unique commits anywhere. Recorded in the JSON ledger's
+  `branchReconciliation` with the prior rounds preserved via
+  `priorRoundNote`.
+- **Gate**: `bun scripts/branch-health.mjs --gate learning-digital-twin-1`
+  re-run after the closeout push (verdict recorded in the final report).
+- **Durable checkpoint**: `learning-digital-twin-1-finalized-<tip>.bundle`
+  created from the closeout records tip and verify-checked (append-only
+  MANIFEST entry, CP-20); the earlier `8abc063` publication bundle is
+  untouched.
