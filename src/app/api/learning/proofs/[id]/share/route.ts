@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guestIdFromQuery, guestIdSchema, assertLearningOwner, rateLimited } from '@/lib/learning/scope'
+import { guestIdSchema, assertLearningOwner, rateLimited } from '@/lib/learning/scope'
 import { sameOrigin } from '@/lib/auth'
 import { setProofSharing } from '@/lib/learning/proof-service'
 
@@ -20,17 +20,24 @@ export const runtime = 'nodejs'
 // directory exists anywhere. The verification link reveals only claim facts
 // and evidence numbers — never attempts, never answers, never identities.
 
-const shareBodySchema = z.object({ enable: z.boolean() })
+const shareBodySchema = z.object({ guestId: guestIdSchema, enable: z.boolean() })
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
     if (!sameOrigin(req)) {
       return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
     }
-    const guestId = guestIdFromQuery(req)
-    if (!guestId || !guestIdSchema.safeParse(guestId).success) {
-      return NextResponse.json({ error: 'A valid guestId is required.' }, { status: 400 })
+    let raw: unknown = null
+    try {
+      raw = await req.json()
+    } catch {
+      raw = null
     }
+    const parsed = shareBodySchema.safeParse(raw ?? {})
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'A valid guestId and enable (boolean) are required.' }, { status: 400 })
+    }
+    const { guestId, enable } = parsed.data
     const owner = await assertLearningOwner(guestId)
     if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status })
 
@@ -41,17 +48,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
     if (rateLimited(`proof-share:${guestId}`, 30, 60_000)) {
       return NextResponse.json({ error: 'Too many sharing updates. Try again shortly.' }, { status: 429 })
-    }
-
-    let raw: unknown = null
-    try {
-      raw = await req.json()
-    } catch {
-      raw = null
-    }
-    const parsed = shareBodySchema.safeParse(raw ?? {})
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'enable (boolean) is required.' }, { status: 400 })
     }
 
     const result = await setProofSharing(guestId, id, parsed.data.enable, new Date())

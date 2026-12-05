@@ -30,6 +30,7 @@ export const runtime = 'nodejs'
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-_]{0,127}$/
 
 const issueBodySchema = z.object({
+  guestId: guestIdSchema,
   domain: z.enum(['EXAM', 'ACADEMIC']),
   nodeId: z.string().min(8).max(200),
   kind: z.string().min(1).max(64),
@@ -83,17 +84,6 @@ export async function POST(req: NextRequest) {
     if (!sameOrigin(req)) {
       return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
     }
-    const guestId = guestIdFromQuery(req)
-    if (!guestId || !guestIdSchema.safeParse(guestId).success) {
-      return NextResponse.json({ error: 'A valid guestId is required.' }, { status: 400 })
-    }
-    const owner = await assertLearningOwner(guestId)
-    if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status })
-
-    if (rateLimited(`proof-issue:${guestId}`, 20, 60_000)) {
-      return NextResponse.json({ error: 'Too many proof requests. Try again shortly.' }, { status: 429 })
-    }
-
     let raw: unknown = null
     try {
       raw = await req.json()
@@ -102,9 +92,15 @@ export async function POST(req: NextRequest) {
     }
     const parsed = issueBodySchema.safeParse(raw ?? {})
     if (!parsed.success) {
-      return NextResponse.json({ error: 'domain, nodeId and kind are required.' }, { status: 400 })
+      return NextResponse.json({ error: 'guestId, domain, nodeId and kind are required.' }, { status: 400 })
     }
-    const { domain, nodeId, kind } = parsed.data
+    const { guestId, domain, nodeId, kind } = parsed.data
+    const owner = await assertLearningOwner(guestId)
+    if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status })
+
+    if (rateLimited(`proof-issue:${guestId}`, 20, 60_000)) {
+      return NextResponse.json({ error: 'Too many proof requests. Try again shortly.' }, { status: 429 })
+    }
 
     const academicViewer = domain === 'ACADEMIC' ? await resolveAcademicViewer() : undefined
 

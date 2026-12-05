@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guestIdFromQuery, guestIdSchema, assertLearningOwner, rateLimited } from '@/lib/learning/scope'
+import { guestIdSchema, assertLearningOwner, rateLimited } from '@/lib/learning/scope'
 import { sameOrigin } from '@/lib/auth'
 import { revokeLearningProof } from '@/lib/learning/proof-service'
 
@@ -15,17 +15,24 @@ export const runtime = 'nodejs'
 // ACTIVE proof can be revoked (revoking a superseded/revoked record is an
 // honest 409, not a silent no-op).
 
-const revokeBodySchema = z.object({})
+const revokeBodySchema = z.object({ guestId: guestIdSchema })
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
     if (!sameOrigin(req)) {
       return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
     }
-    const guestId = guestIdFromQuery(req)
-    if (!guestId || !guestIdSchema.safeParse(guestId).success) {
+    let raw: unknown = null
+    try {
+      raw = await req.json()
+    } catch {
+      raw = null
+    }
+    const parsed = revokeBodySchema.safeParse(raw ?? {})
+    if (!parsed.success) {
       return NextResponse.json({ error: 'A valid guestId is required.' }, { status: 400 })
     }
+    const { guestId } = parsed.data
     const owner = await assertLearningOwner(guestId)
     if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status })
 
@@ -36,17 +43,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
     if (rateLimited(`proof-revoke:${guestId}`, 30, 60_000)) {
       return NextResponse.json({ error: 'Too many proof updates. Try again shortly.' }, { status: 429 })
-    }
-
-    let raw: unknown = null
-    try {
-      raw = await req.json()
-    } catch {
-      raw = null
-    }
-    const parsed = revokeBodySchema.safeParse(raw ?? {})
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
     }
 
     const result = await revokeLearningProof(guestId, id, new Date())

@@ -365,15 +365,15 @@ describe('GET /api/learning/proofs — validation, ownership, no-store', () => {
 describe('POST /api/learning/proofs — server-side eligibility only', () => {
   it('rejects cross-origin POSTs, invalid guestIds and malformed bodies', async () => {
     // Cross-site: the request targets http://x but the Origin is another site.
-    expect((await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }, 'http://evil'))).status).toBe(403)
+    expect((await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }, 'http://evil'))).status).toBe(403)
     expect((await proofsPOST(postReq(`http://x/api/learning/proofs`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))).status).toBe(400)
-    expect((await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM' }))).status).toBe(400)
+    expect((await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM' }))).status).toBe(400)
   })
 
   it('refuses an ineligible topic with 422 + the specific honest reasons (never fabricates a proof)', async () => {
     seedStrongEvidence()
     // dynamics has only UNVERIFIED questions → not assessable.
-    const res = await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: 'exam:route-exam:main:physics:mechanics:dynamics', kind: 'TOPIC_MASTERY_STRONG' }))
+    const res = await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: 'exam:route-exam:main:physics:mechanics:dynamics', kind: 'TOPIC_MASTERY_STRONG' }))
     expect(res.status).toBe(422)
     const body = await res.json()
     expect(Array.isArray(body.missingRequirements)).toBe(true)
@@ -383,7 +383,7 @@ describe('POST /api/learning/proofs — server-side eligibility only', () => {
 
   it('issues a genuinely earned proof server-side with no-store and honest privacy defaults', async () => {
     seedStrongEvidence()
-    const res = await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
+    const res = await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()
@@ -396,9 +396,9 @@ describe('POST /api/learning/proofs — server-side eligibility only', () => {
 
   it('409s an identical active claim with zero new rows (zero duplicate versions)', async () => {
     seedStrongEvidence()
-    const first = await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
+    const first = await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
     expect(first.status).toBe(200)
-    const second = await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
+    const second = await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
     expect(second.status).toBe(409)
     const body = await second.json()
     expect(typeof body.error).toBe('string')
@@ -407,15 +407,15 @@ describe('POST /api/learning/proofs — server-side eligibility only', () => {
 
   it('404s an unknown node and rejects unsupported kinds with 422', async () => {
     seedStrongEvidence()
-    expect((await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: 'exam:route-exam:main:physics:ghost:nope', kind: 'TOPIC_MASTERY_STRONG' }))).status).toBe(404)
-    expect((await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'EXAM_CHAMPION' }))).status).toBe(422)
+    expect((await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: 'exam:route-exam:main:physics:ghost:nope', kind: 'TOPIC_MASTERY_STRONG' }))).status).toBe(404)
+    expect((await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'EXAM_CHAMPION' }))).status).toBe(422)
   })
 })
 
 describe('lifecycle routes — revoke, share, artifact', () => {
   async function issueActive(): Promise<string> {
     seedStrongEvidence()
-    const res = await proofsPOST(postReq(`http://x/api/learning/proofs?guestId=${GUEST_UNCLAIMED}`, { domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
+    const res = await proofsPOST(postReq(`http://x/api/learning/proofs`, { guestId: GUEST_UNCLAIMED, domain: 'EXAM', nodeId: STRONG_NODE, kind: 'TOPIC_MASTERY_STRONG' }))
     expect(res.status).toBe(200)
     const body = await res.json()
     return body.proof.proofId as string
@@ -426,22 +426,22 @@ describe('lifecycle routes — revoke, share, artifact', () => {
     // Foreign claimant → 403 (ownership before any state change).
     sessionStudent = { id: 'student-stranger' }
     for (const a of state.attempts) a.studentId = 'student-claimant' // make the guest claimed by someone else
-    const foreign = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke?guestId=${GUEST_UNCLAIMED}`, {}), { params: Promise.resolve({ id }) })
+    const foreign = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke`, { guestId: GUEST_UNCLAIMED }), { params: Promise.resolve({ id }) })
     expect(foreign.status).toBe(403)
     sessionStudent = null
     for (const a of state.attempts) a.studentId = undefined
 
-    const ok = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke?guestId=${GUEST_UNCLAIMED}`, {}), { params: Promise.resolve({ id }) })
+    const ok = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke`, { guestId: GUEST_UNCLAIMED }), { params: Promise.resolve({ id }) })
     expect(ok.status).toBe(200)
-    const again = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke?guestId=${GUEST_UNCLAIMED}`, {}), { params: Promise.resolve({ id }) })
+    const again = await revokePOST(postReq(`http://x/api/learning/proofs/${id}/revoke`, { guestId: GUEST_UNCLAIMED }), { params: Promise.resolve({ id }) })
     expect(again.status).toBe(409)
-    const missing = await revokePOST(postReq(`http://x/api/learning/proofs/pf-ghost/revoke?guestId=${GUEST_UNCLAIMED}`, {}), { params: Promise.resolve({ id: 'pf-ghost' }) })
+    const missing = await revokePOST(postReq(`http://x/api/learning/proofs/pf-ghost/revoke`, { guestId: GUEST_UNCLAIMED }), { params: Promise.resolve({ id: 'pf-ghost' }) })
     expect(missing.status).toBe(404)
   })
 
   it('returns the verification link exactly once; disabling kills it; enabling rotates it', async () => {
     const id = await issueActive()
-    const enable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share?guestId=${GUEST_UNCLAIMED}`, { enable: true }), { params: Promise.resolve({ id }) })
+    const enable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share`, { guestId: GUEST_UNCLAIMED, enable: true }), { params: Promise.resolve({ id }) })
     expect(enable.status).toBe(200)
     const enableBody = await enable.json()
     expect(enableBody.verificationUrl).toMatch(/^\/api\/learning\/proofs\/verify\?code=[A-Za-z0-9_-]+$/)
@@ -453,14 +453,14 @@ describe('lifecycle routes — revoke, share, artifact', () => {
     expect(verifyRes.headers.get('cache-control')).toBe('no-store')
 
     // Disabling withdraws consent — the link is dead (honest 404, no data).
-    const disable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share?guestId=${GUEST_UNCLAIMED}`, { enable: false }), { params: Promise.resolve({ id }) })
+    const disable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share`, { guestId: GUEST_UNCLAIMED, enable: false }), { params: Promise.resolve({ id }) })
     expect(disable.status).toBe(200)
     expect((await disable.json()).verificationUrl).toBeNull()
     const dead = await verifyGET(req(`http://x/api/learning/proofs/verify?code=${code}`))
     expect(dead.status).toBe(404)
 
     // Re-enabling rotates the code — the old one stays dead.
-    const rotate = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share?guestId=${GUEST_UNCLAIMED}`, { enable: true }), { params: Promise.resolve({ id }) })
+    const rotate = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share`, { guestId: GUEST_UNCLAIMED, enable: true }), { params: Promise.resolve({ id }) })
     const rotateBody = await rotate.json()
     expect(rotateBody.verificationUrl).not.toBe(enableBody.verificationUrl)
     expect((await verifyGET(req(`http://x/api/learning/proofs/verify?code=${code}`))).status).toBe(404)
@@ -477,7 +477,7 @@ describe('lifecycle routes — revoke, share, artifact', () => {
 
   it('verification reveals only claim facts — never attempts, answers or identities', async () => {
     const id = await issueActive()
-    const enable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share?guestId=${GUEST_UNCLAIMED}`, { enable: true }), { params: Promise.resolve({ id }) })
+    const enable = await sharePOST(postReq(`http://x/api/learning/proofs/${id}/share`, { guestId: GUEST_UNCLAIMED, enable: true }), { params: Promise.resolve({ id }) })
     const code = (await (await enable).json()).verificationUrl.split('code=')[1]
     const res = await verifyGET(req(`http://x/api/learning/proofs/verify?code=${code}`))
     const body = await res.json()
