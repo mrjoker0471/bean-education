@@ -2252,7 +2252,8 @@
         "931f6b910bf930117a01b67305246ef7f18374c2",
         "c10a24b07ded00b9d31d0897f73e04d60d47d85e",
         "57d1abb0cba7ebb570e681a91d7b0143ff573dc6",
-        "4f85270f89b642556b2968d1df9b831bc3166d58"
+        "4f85270f89b642556b2968d1df9b831bc3166d58",
+        "9c70561050b04eb908ba6193ca1bee066e103dcc"
       ],
       "remoteFeatureSha": "",
       "pushVerifiedAt": "",
@@ -2313,8 +2314,8 @@
         "validation": "bun test --isolate 2668/0 (184 files) after pin updates; lint clean; tsc clean; production build green (16 pre-existing baseline warnings); migration deploy + zero drift proven on isolated DBs"
       },
       "ciNote": "IN_PROGRESS — publication pending; this entry is updated in the same interaction as the push (event-driven, zero scheduled jobs).",
-      "updatedAt": "2026-12-07T10:20:00Z",
-      "statusNote": "Dated publication-blocked disclosure (2026-12-07, session of record): implementation, full validation and browser evidence are COMPLETE on the local feature branch (tip 4f85270f89b642556b2968d1df9b831bc3166d58, 16 commits over verified main 8595abce1b3768e409001ab5cb2493effe3187a3, first commit 6b14d211). PUBLICATION IS BLOCKED — the durable BEAN GitHub authentication facility is NOT PRESENT in this sandbox session (bean-auth-status: /run/secrets/github_app_private_key absent, /run/secrets/github_app_id absent, no token file, no env credential; git push --dry-run fails with 'could not read Username' — the fail-closed bean-git-credential helper correctly refuses, and no credential was invented, imported or stored). This is a genuine loss of the authorization material caused by the platform sandbox reset, which the standing directive anticipates (\"No daily login unless genuine revocation or loss of authorization occurs\"). The durable checkpoint bundle PROTECTS THE COMPLETE WORK at /home/sync/bean-education-checkpoints/riishe-personal-learning-intelligence-1-implementation-4f85270.bundle (sha256 recorded in MANIFEST.txt). Nothing is merged, nothing is forced, zero scheduled jobs. When the owner restores the secret facility, publication completes in ONE interaction: ordinary fast-forward push → independent ls-remote verification → exactly one PR → CI run-ID verification → ledger PR/CI/finalMainSha dated reconciliation → bundle refresh → branch-health gate PASS."
+      "updatedAt": "2026-12-07T10:30:00Z",
+      "statusNote": "Dated publication-blocked disclosure (2026-12-07, session of record): implementation, full validation and browser evidence are COMPLETE on the local feature branch (tip 9c70561050b04eb908ba6193ca1bee066e103dcc, 17 commits over verified main 8595abce1b3768e409001ab5cb2493effe3187a3, first commit 6b14d211). PUBLICATION IS BLOCKED — the durable BEAN GitHub authentication facility is NOT PRESENT in this sandbox session (bean-auth-status: /run/secrets/github_app_private_key absent, /run/secrets/github_app_id absent, no token file, no env credential; git push --dry-run fails with 'could not read Username' — the fail-closed bean-git-credential helper correctly refuses, and no credential was invented, imported or stored). This is a genuine loss of the authorization material caused by the platform sandbox reset, which the standing directive anticipates (\"No daily login unless genuine revocation or loss of authorization occurs\"). The durable checkpoint bundle PROTECTS THE COMPLETE WORK at /home/sync/bean-education-checkpoints/riishe-personal-learning-intelligence-1-implementation-9c70561.bundle (sha256 recorded in MANIFEST.txt). Nothing is merged, nothing is forced, zero scheduled jobs. When the owner restores the secret facility, publication completes in ONE interaction: ordinary fast-forward push → independent ls-remote verification → exactly one PR → CI run-ID verification → ledger PR/CI/finalMainSha dated reconciliation → bundle refresh → branch-health gate PASS."
     }
   ],
   "branchReconciliation": {
