@@ -153,6 +153,7 @@ import type { LearningTwinResponseDTO } from './learning/twin-dto'
 import type { LearningProofsResponseDTO, ProofArtifactDTO, ProofRecordDTO } from './learning/proof-dto'
 import type {
   DocumentMappingDTO,
+  DocumentMappingsForDocumentResponseDTO,
   DocumentMappingsResponseDTO,
   SuggestDocumentMappingsResponseDTO,
 } from './learning/document-mapping-dto'
@@ -1436,14 +1437,17 @@ export const api = {
     return jsonFetch<ProofArtifactDTO>(`/api/learning/proofs/${encodeURIComponent(proofId)}/artifact?${qs.toString()}`)
   },
   // ─── RIISHE Personal Learning Intelligence — document mappings ──────────
-  documentMappings: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string; documentId?: string } = {}) => {
+  documentMappings: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {
     const qs = new URLSearchParams({ guestId })
-    if (opts.documentId) qs.set('documentId', opts.documentId)
     if (opts.domain) qs.set('domain', opts.domain)
     if (opts.examSlug) qs.set('examSlug', opts.examSlug)
     if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
     if (opts.tz) qs.set('tz', opts.tz)
     return jsonFetch<DocumentMappingsResponseDTO>(`/api/learning/documents/mappings?${qs.toString()}`)
+  },
+  documentMappingsForDocument: (guestId: string, documentId: string) => {
+    const qs = new URLSearchParams({ guestId, documentId })
+    return jsonFetch<DocumentMappingsForDocumentResponseDTO>(`/api/learning/documents/mappings?${qs.toString()}`)
   },
   createDocumentMapping: (guestId: string, body: { documentId: string; nodeId: string; evidenceKind: 'PAGE' | 'SECTION' | 'TOPIC_LABEL' | 'DOCUMENT'; pages?: number[]; locator?: string; note?: string }) =>
     jsonFetch<{ mapping: DocumentMappingDTO }>('/api/learning/documents/mappings', {
