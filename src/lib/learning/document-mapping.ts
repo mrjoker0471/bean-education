@@ -186,13 +186,13 @@ export const SUGGESTION_MIN_SCORE = 0.5
  * guarantees live in the service (stable sort by score desc, then label asc).
  */
 export function scoreCandidate(docTopic: SuggestionSourceTopic, catalogueLabel: string): { score: number; matchedOn: string } {
-  const docTokens = new Set<string>([
-    ...tokenizeLabel(docTopic.name),
-    ...(docTopic.subtopics ?? []).flatMap(s => tokenizeLabel(s)),
-    ...(docTopic.aliases ?? []).flatMap(a => tokenizeLabel(a)),
-  ])
   const catTokens = new Set<string>(tokenizeLabel(catalogueLabel))
-  const direct = jaccard(docTokens, catTokens)
+  // Direct score uses the topic's own name (and aliases as alternate names) —
+  // pooling subtopics into the direct score would dilute exact name matches.
+  let direct = jaccard(new Set<string>(tokenizeLabel(docTopic.name)), catTokens)
+  for (const alias of docTopic.aliases ?? []) {
+    direct = Math.max(direct, jaccard(new Set<string>(tokenizeLabel(alias)), catTokens))
+  }
   // Subtopic containment: an analysed subtopic matching the catalogue label
   // exactly is a strong signal even when the section title is broader.
   let contained = 0
