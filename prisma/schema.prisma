@@ -2977,3 +2977,71 @@ model LearningProof {
   @@index([studentId, status])
   @@index([verifyTokenHash])
 }
+
+// RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 — verified document→curriculum mapping.
+// Connects an actual learner-owned RIISHE document to an actual curriculum
+// concept through explicit, recorded human confirmation/verification. A
+// mapping suggestion is NEVER a verified mapping: origin records how the row
+// was created, and confirmation (owner) and verification (authorized curator
+// under the existing permission model) are separate recorded acts — an owner
+// assertion never becomes curator verification. Document reading, upload,
+// extraction and RIISHE conversations are not mastery evidence, and mapping
+// activity never changes mastery or Proof-of-Mastery eligibility: this table
+// holds learning context only.
+model DocumentTopicMapping {
+  id          String @id @default(cuid())
+  guestId     String
+  studentId   String?
+  domain      String // EXAM | ACADEMIC — the two curriculum domains stay separate
+  // Plain reference — no FK, no cascade. Documents hard-delete; mappings
+  // survive as history and are detected stale (DOCUMENT_DELETED), exactly the
+  // FK-less convention TopicMastery uses to survive catalogue edits.
+  documentId          String
+  documentTitle       String // display snapshot; survives document deletion (studio precedent)
+  documentContentHash String // sha256 of the document bytes at mapping time — staleness anchor
+  // Domain-qualified graph node identity (exam:…:topicSlug / academic:…:topicId).
+  // Only topic-depth nodes are mapping targets.
+  nodeId      String
+  targetRefId String // resolved catalogue topic id at mapping time — staleness anchor
+  targetLabel String // display snapshot at mapping time
+  scopeKey    String // exam slug (EXAM) | course slug (ACADEMIC)
+  scopeLabel  String // display snapshot at mapping time
+  // SUGGESTED | OWNER_CONFIRMED | CURATOR_VERIFIED | REJECTED | REVOKED | STALE
+  status String @default("SUGGESTED")
+  origin String // RIISHE_SUGGESTION | OWNER — a suggestion is explicitly unverified
+  suggestedBy String? // provenance of a system suggestion, e.g. RIISHE_TOPIC_LABEL_MATCH
+  originNote  String? // human-readable provenance recorded at creation
+  // Source evidence: the exact page/section/label supporting the mapping,
+  // plus a bounded digest of the supporting excerpt at mapping time.
+  evidenceKind       String // PAGE | SECTION | TOPIC_LABEL | DOCUMENT
+  evidencePagesJson  String? // JSON number[] — supporting 1-based pages
+  evidenceLocator    String? // section/toc locator or t:<label> reference
+  evidenceTextDigest String? // sha256 of the bounded supporting excerpt at mapping time
+  // Human confirmation (owner) and curator verification are separate recorded
+  // acts — never conflated, never inferred from each other.
+  confirmedAt          DateTime?
+  confirmedByStudentId String?
+  verifiedAt           DateTime?
+  verifiedByStudentId  String?
+  rejectedAt           DateTime?
+  rejectReason         String?
+  revokedAt            DateTime?
+  revokedReason        String?
+  revokedByStudentId   String?
+  // System-detected invalidity — never a human verdict, never silent reinterpretation.
+  staleReason       String? // DOCUMENT_DELETED | DOCUMENT_CONTENT_CHANGED | TARGET_UNRESOLVED | TARGET_CHANGED
+  staleFormerStatus String? // the status held before staleness was detected
+  staleCheckedAt    DateTime?
+  supersedesMappingId String? // remapping chain — a new mapping may name the one it corrects
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // Nullable unique key enforcing at most one LIVE mapping per
+  // (owner, document, target) — null on REJECTED/REVOKED/STALE so history
+  // rows accumulate (the LearningProof pattern).
+  activeKey String?
+
+  @@unique([activeKey])
+  @@index([guestId, status])
+  @@index([studentId, status])
+  @@index([documentId])
+}

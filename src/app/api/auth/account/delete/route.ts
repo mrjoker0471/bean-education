@@ -20,7 +20,7 @@ export async function GET() {
   const [
     documents, attempts, chatTurns, goals, studio, research, researchCandidates,
     tests, mastery, planTasks, revisionItems, mistakes, actions, explanations,
-    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs,
+    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings,
   ] = await Promise.all([
     db.studyDocument.count({ where: { studentId: sid } }),
     db.attempt.count({ where: { studentId: sid } }),
@@ -52,6 +52,7 @@ export async function GET() {
     db.privacyRequest.count({ where: { studentId: sid } }),
     db.learningTwinSnapshot.count({ where: { studentId: sid } }),
     db.learningProof.count({ where: { studentId: sid } }),
+    db.documentTopicMapping.count({ where: { studentId: sid } }),
   ])
 
   const account = await db.student.findUnique({
@@ -71,7 +72,7 @@ export async function GET() {
         { key: 'studio', label: 'Learning Studio activities', count: studio },
         { key: 'research', label: 'Riishe research sessions and PYQ candidates', count: research + researchCandidates },
         { key: 'tests', label: 'Riishe practice sets', count: tests },
-        { key: 'learning', label: 'Mastery, plans, revision, mistakes, actions and proofs', count: mastery + planTasks + revisionItems + mistakes + actions + goals + twinSnapshots + proofs },
+        { key: 'learning', label: 'Mastery, plans, revision, mistakes, actions, proofs and document mappings', count: mastery + planTasks + revisionItems + mistakes + actions + goals + twinSnapshots + proofs + documentMappings },
         { key: 'teach', label: 'Bookings, reviews, complaints and appeals', count: bookings + reviews + complaints + appeals },
         { key: 'institution', label: 'Institution memberships and submissions', count: memberships + submissions },
         { key: 'career', label: 'Career applications (profile is deleted with the account)', count: careerRows },
@@ -164,6 +165,9 @@ export async function POST(req: NextRequest) {
       await tx.learningTwinSnapshot.deleteMany({ where: { studentId: student.id } })
       // PROOF-OF-MASTERY-AND-ABILITY-1: proof records are learner state too.
       await tx.learningProof.deleteMany({ where: { studentId: student.id } })
+      // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings are learner
+      // state too — deleted before the documents they reference (plain refs).
+      await tx.documentTopicMapping.deleteMany({ where: { studentId: student.id } })
       // Phase 3F: Studio activity records (snapshots + learner evidence) are
       // self-contained rows — deleting them leaves no orphaned responses.
       await tx.riisheStudioActivity.deleteMany({ where: { studentId: student.id } })

@@ -57,6 +57,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/hooks/use-toast'
+import { DocumentCurriculumPanel } from '@/components/bean/riishe-document-curriculum-panel'
 import { cn } from '@/lib/utils'
 import {
   AlertTriangle,
@@ -458,7 +459,7 @@ function StepCard({ n, icon: Icon, title, text }: { n: string; icon: typeof Uplo
 
 // ═══════════════════════ WORKSPACE ═══════════════════════
 
-type WorkspaceTab = 'material' | 'analysis' | 'tests'
+type WorkspaceTab = 'material' | 'analysis' | 'tests' | 'curriculum'
 
 function RiisheWorkspace({ docId, initialPage }: { docId: string; initialPage?: number }) {
   const guestId = useAppStore(s => s.guestId)
@@ -749,6 +750,9 @@ function RiisheWorkspace({ docId, initialPage }: { docId: string; initialPage?: 
           <TabsTrigger value="tests" className="flex-1 whitespace-nowrap px-4 sm:flex-none sm:px-5">
             Tests
           </TabsTrigger>
+          <TabsTrigger value="curriculum" className="flex-1 whitespace-nowrap px-4 sm:flex-none sm:px-5">
+            Curriculum
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="material" className="mt-4">
@@ -767,6 +771,10 @@ function RiisheWorkspace({ docId, initialPage }: { docId: string; initialPage?: 
 
         <TabsContent value="tests" className="mt-4">
           <TestsPanel doc={doc} guestId={guestId} onDocRefresh={refresh} />
+        </TabsContent>
+
+        <TabsContent value="curriculum" className="mt-4">
+          <DocumentCurriculumPanel guestId={guestId} documentId={doc.id} documentStatus={doc.status} />
         </TabsContent>
       </Tabs>
 

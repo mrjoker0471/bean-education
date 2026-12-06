@@ -20,6 +20,7 @@ import { STATUS_META } from '@/components/bean/learning/status-meta'
 import { KnowledgeMapSection } from '@/components/bean/learning/knowledge-map'
 import { TwinSection } from '@/components/bean/learning/learning-twin'
 import { ProofsSection } from '@/components/bean/learning/learning-proofs'
+import { DocumentMappingsSection } from '@/components/bean/learning/document-mappings'
 import { useAppStore } from '@/lib/store'
 import { api, learnerTimezone } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -265,6 +266,9 @@ function LearningData({ onRetry }: { onRetry: () => void }) {
 
       {/* ── Proofs of mastery: evidence-backed, private-by-default records ── */}
       <ProofsSection guestId={guestId} />
+
+      {/* ── RIISHE Personal Learning Intelligence: verified document→curriculum mappings ── */}
+      <DocumentMappingsSection guestId={guestId} />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* ── Left column ── */}

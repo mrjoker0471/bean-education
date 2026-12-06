@@ -2230,6 +2230,92 @@
       "ciNote": "Publication executed in the same interaction (event-driven, zero scheduled jobs). Persistent BEAN GitHub authentication facility ACTIVE from session start (bean-auth-status: identity model A, authenticated mrjoker0471, repo write true). Ordinary non-force pushes over HTTPS (the SSH push shim is broken in this sandbox — documented in CP-19); ls-remote INDEPENDENTLY VERIFIED at every push. Exactly ONE PR exists: #94 (base main, head feat/proof-of-mastery-and-ability-1); the platform auto-created it at push time (2026-12-05T05:48:01Z) with an auto-generated title and the PR title/body were set to this milestone record immediately after via the REST API (number, base and head unchanged). Publication-facts disclosure (honest sequence): (1) the browser-verification round caught the POST routes reading the guest identity from the query while the client sends it in the body (every client POST 400) — fixed in commit 301af9cf (guestId-in-body, the established learning-POST pattern) BEFORE any PR review; the intermediate head 014e8ecf was pushed with the pre-fix routes and its CI run 47485146775 completed SUCCESS, then run 47486115427 completed SUCCESS on head 301af9cf (both GitHub-API verified on their exact head SHAs); the 12 browser screenshots were captured from the fixed code. (2) While this milestone was in flight the OWNER merged PR #93 (the LDT1 closeout records) at 2026-12-05T05:08:18Z — main advanced 6f86a3cf → 02702024; this branch was reconciled via the ordinary merge 0d35227 (no rebase/force; #93's authoritative records kept verbatim — LDT1 entry COMPLETE with its dated reconciliation, the LI dated addendum, the branchReconciliation round to 6f86a3cf, the roadmap corrections — and this milestone's records re-applied on top). (3) A fresh reconciliation round advanced 61 branches to 02702024 (ancestry-proven ahead=0; one ordinary non-force multi-ref push; independent ls-remote verification 61/61 exactly at main, 0 mismatches; this branch excluded — ahead-only with its records). This records commit rides the same PR; the fresh CI runs it triggers are reconciled in the post-merge verification round (the established LIF1/LDT1 pattern), which also verifies merge-commit ancestry, the owner-merge facts and re-runs bun scripts/branch-health.mjs --gate proof-of-mastery-and-ability-1. The durable git bundle checkpoint is created at this records head and recorded in the append-only MANIFEST. REGRESSION DISCLOSURE + FIX (recorded with full provenance): the post-merge main CI run 47482263717 on 02702024 FAILED (step: Tests) — the LDT1 closeout records commit db83203 (carried to main by PR #93) replaced the ROLLING branchReconciliation section while tests/unit/ci5-baseline-audit.test.ts still pinned that section's then-current fields (target 54b8aa5 / count 57). The section is a dated rolling record by design (priorRoundNote chaining), so the honest fix — commit 58e426ca9cb2dd3916b64293e41f7648f7c7d1e7 on this branch, riding PR #94 (this ciNote's first recording captured the parent HEAD 9b22b6134 by capture-order error — a dated correction: 9b22b61 is the reconciliation-records commit, NOT the fix; corrected here, nothing erased) — pins the HISTORICAL evidence through the preserved priorRoundNote chain (now carrying the full SHAs 54b8aa5 / 1a0a1ae) and keeps the hygiene-condition invariant, instead of freezing rolling fields. Nothing historical was erased: the prior rounds' full records remain in this file's git history and in the append-only checkpoint MANIFEST.",
       "updatedAt": "2026-12-05T06:35:00Z",
       "statusNote": "Owner merged PR #94 at 2026-12-05T06:09:24Z (merged_by mrjoker0471). Post-merge verification (2026-12-05): merge commit 7dfe26f6532a5a0790fdbf7efee30a04c035655c = live main (git fetch + ls-remote verified); all twelve in-flight commits (82dea8dd…8cf26edf) proven ancestors of main (git merge-base --is-ancestor); post-merge main CI run 47487459508 completed SUCCESS on 7dfe26f (GitHub API verified) — it also proves the CI5-pin regression fix works on main (the suite that failed on 02702024 in run 47482263717 passes). DATED APPEND-ONLY RECONCILIATION (this note; nothing erased — prior values remain verbatim in git history): the entry recorded status PR_OPEN and remoteFeatureSha 301af9cf with two CI runs because the publication-records chain rode the same PR and recorded the state as it stood at each commit time (including the mid-flight events disclosed in ciNote: the platform auto-created PR #94, the owner merged PR #93 while this milestone was in flight, the guestId-in-body fix, and the CI5 rolling-section regression fix); the verified final facts are: pr.state OPEN → MERGED with mergedAt/mergedBy/mergeCommitSha/headSha (8cf26edf), status PR_OPEN → COMPLETE, CI runs extended to all five real runs (47485146775 + 47486115427 on the interim heads, 47487386673 (push) and 47487390906 (pull_request) SUCCESS on the merged head 8cf26edf, post-merge main 47487459508 SUCCESS), finalMainSha 7dfe26f6532a5a0790fdbf7efee30a04c035655c, syncStatus SYNCHRONIZED (the branch was fast-forwarded to main after the merge — ordinary --ff-only, no rebase/force). The records commits of this post-merge round (ledger/roadmap/MD updates + the third reconciliation round advancing 61 branches to 7dfe26f) ride the records-only finalization PR per the established pattern (cf. #86, #89, #91, #93); they are NOT added to the milestone commits array (no stranded-claim ambiguity)."
+    },
+    {
+      "id": "riishe-personal-learning-intelligence-1",
+      "title": "RIISHE Personal Learning Intelligence — verified document-to-curriculum mapping (audit-first implementation over verified main 8595abce: one additive table DocumentTopicMapping with SUGGESTED/OWNER_CONFIRMED/CURATOR_VERIFIED/REJECTED/REVOKED/STALE truth states, deterministic suggestions born unverified over the existing analysisJson, owner confirmation and curator verification recorded as separate acts, content-hash + target-refId staleness anchors with former-status-preserving transitions, remap-as-supersession, FK-less document references surviving hard deletion, dual-ownership lifecycle integration at claim/export/delete/purge, Curriculum tab in the RIISHE workspace + Study material mappings section in the #/learning hub below Proofs, zero writes to mastery/proof tables — document activity is never mastery evidence)",
+      "branch": "feat/riishe-personal-learning-intelligence-1",
+      "baseMainSha": "8595abce1b3768e409001ab5cb2493effe3187a3",
+      "commits": [
+        "6b14d211856ae206faebfa890154f5d916ee2a26",
+        "8a1ed93a559ae3719e5cad02db76eb4b74616942",
+        "c0b14cd9ec2985d0b3b3db19c4797b88ce0089cd",
+        "283033c557837c541cef05625d9e2f2bf1ad5ded",
+        "a9fdc7bf29151488e9099d662f9805217d042d18",
+        "aeb95a7ee54a693f1a5918305acad5d64a59136f",
+        "434b69c161fd8eb03852d1d8780e9dff055f3189",
+        "e9a04c8a126c5ef3eb4e8d5ed9e74cf044c1c350",
+        "54f457e0dc334de660b8e9ded1544c0d5f282118",
+        "0b67322465f9f16e7ae0daa027fcacb3e160c930",
+        "2dfa5ce7d7d35bf2440d6aea2a1472bde035e47b",
+        "8e8f5081cdf55ee227529812fcabe195646730a7",
+        "931f6b910bf930117a01b67305246ef7f18374c2",
+        "c10a24b07ded00b9d31d0897f73e04d60d47d85e",
+        "57d1abb0cba7ebb570e681a91d7b0143ff573dc6",
+        "4f85270f89b642556b2968d1df9b831bc3166d58",
+        "9c70561050b04eb908ba6193ca1bee066e103dcc"
+      ],
+      "remoteFeatureSha": "",
+      "pushVerifiedAt": "",
+      "pr": {
+        "number": null,
+        "state": "OPEN",
+        "url": "",
+        "headSha": "",
+        "baseSha": "8595abce1b3768e409001ab5cb2493effe3187a3",
+        "mergedAt": null,
+        "mergedBy": null,
+        "mergeCommitSha": null,
+        "title": ""
+      },
+      "ci": [],
+      "finalMainSha": "",
+      "syncStatus": "PENDING",
+      "status": "IN_PROGRESS",
+      "evidence": {
+        "implementationRecord": "docs/RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1.md",
+        "migration": "prisma/migrations/20261207090000_riishe_personal_learning_intelligence_1/migration.sql",
+        "engine": [
+          "src/lib/learning/document-mapping.ts",
+          "src/lib/learning/document-mapping-dto.ts",
+          "src/lib/learning/document-mapping-service.ts"
+        ],
+        "routes": [
+          "src/app/api/learning/documents/mappings/route.ts",
+          "src/app/api/learning/documents/mappings/suggest/route.ts",
+          "src/app/api/learning/documents/mappings/[id]/confirm/route.ts",
+          "src/app/api/learning/documents/mappings/[id]/verify/route.ts",
+          "src/app/api/learning/documents/mappings/[id]/reject/route.ts",
+          "src/app/api/learning/documents/mappings/[id]/revoke/route.ts",
+          "src/app/api/learning/documents/mappings/[id]/remap/route.ts"
+        ],
+        "ui": [
+          "src/components/bean/learning/document-mappings.tsx",
+          "src/components/bean/riishe-document-curriculum-panel.tsx",
+          "src/components/bean/views/learning-view.tsx",
+          "src/components/bean/views/riishe-view.tsx"
+        ],
+        "lifecycle": [
+          "src/app/api/auth/claim-guest/route.ts",
+          "src/app/api/auth/account/export/route.ts",
+          "src/app/api/auth/account/delete/route.ts",
+          "src/app/api/account/route.ts",
+          "src/app/api/materials/[id]/route.ts"
+        ],
+        "tests": [
+          "tests/unit/learning-document-mapping-core.test.ts",
+          "tests/unit/learning-document-mapping-service.test.ts",
+          "tests/unit/learning-document-mapping-routes.test.ts",
+          "tests/unit/learning-document-mapping-migration.test.ts",
+          "tests/unit/learning-mapping-a11y.test.tsx"
+        ],
+        "screenshots": "docs/qa/riishe-personal-learning-intelligence-1/ (desktop + mobile, disposable QA fixtures)",
+        "registry": "docs/api-surface-registry.json (+7 route entries)",
+        "validation": "bun test --isolate 2668/0 (184 files) after pin updates; lint clean; tsc clean; production build green (16 pre-existing baseline warnings); migration deploy + zero drift proven on isolated DBs"
+      },
+      "ciNote": "IN_PROGRESS — publication pending; this entry is updated in the same interaction as the push (event-driven, zero scheduled jobs).",
+      "updatedAt": "2026-12-07T10:30:00Z",
+      "statusNote": "Dated publication-blocked disclosure (2026-12-07, session of record): implementation, full validation and browser evidence are COMPLETE on the local feature branch (recorded chain through 9c70561050b04eb908ba6193ca1bee066e103dcc (17 commits, tip tracked in MANIFEST.txt) over verified main 8595abce1b3768e409001ab5cb2493effe3187a3, first commit 6b14d211). Bookkeeping convention (established LDT1/POMA pattern): the ledger `commits` chain lists every implementation, test, evidence and disclosure commit through 9c70561050b04eb908ba6193ca1bee066e103dcc; the ledger-record commit itself rides on top and the authoritative branch tip at checkpoint time is recorded in MANIFEST.txt (bundle filename carries the tip). PUBLICATION IS BLOCKED — the durable BEAN GitHub authentication facility is NOT PRESENT in this sandbox session (bean-auth-status: /run/secrets/github_app_private_key absent, /run/secrets/github_app_id absent, no token file, no env credential; git push --dry-run fails with 'could not read Username' — the fail-closed bean-git-credential helper correctly refuses, and no credential was invented, imported or stored). This is a genuine loss of the authorization material caused by the platform sandbox reset, which the standing directive anticipates (\"No daily login unless genuine revocation or loss of authorization occurs\"). The durable checkpoint bundle PROTECTS THE COMPLETE WORK at /home/sync/bean-education-checkpoints/riishe-personal-learning-intelligence-1-implementation-9c70561.bundle (sha256 recorded in MANIFEST.txt). Nothing is merged, nothing is forced, zero scheduled jobs. When the owner restores the secret facility, publication completes in ONE interaction: ordinary fast-forward push → independent ls-remote verification → exactly one PR → CI run-ID verification → ledger PR/CI/finalMainSha dated reconciliation → bundle refresh → branch-health gate PASS."
     }
   ],
   "branchReconciliation": {
