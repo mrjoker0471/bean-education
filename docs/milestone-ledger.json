@@ -2236,7 +2236,24 @@
       "title": "RIISHE Personal Learning Intelligence — verified document-to-curriculum mapping (audit-first implementation over verified main 8595abce: one additive table DocumentTopicMapping with SUGGESTED/OWNER_CONFIRMED/CURATOR_VERIFIED/REJECTED/REVOKED/STALE truth states, deterministic suggestions born unverified over the existing analysisJson, owner confirmation and curator verification recorded as separate acts, content-hash + target-refId staleness anchors with former-status-preserving transitions, remap-as-supersession, FK-less document references surviving hard deletion, dual-ownership lifecycle integration at claim/export/delete/purge, Curriculum tab in the RIISHE workspace + Study material mappings section in the #/learning hub below Proofs, zero writes to mastery/proof tables — document activity is never mastery evidence)",
       "branch": "feat/riishe-personal-learning-intelligence-1",
       "baseMainSha": "8595abce1b3768e409001ab5cb2493effe3187a3",
-      "commits": [],
+      "commits": [
+        "6b14d211856ae206faebfa890154f5d916ee2a26",
+        "8a1ed93a559ae3719e5cad02db76eb4b74616942",
+        "c0b14cd9ec2985d0b3b3db19c4797b88ce0089cd",
+        "283033c557837c541cef05625d9e2f2bf1ad5ded",
+        "a9fdc7bf29151488e9099d662f9805217d042d18",
+        "aeb95a7ee54a693f1a5918305acad5d64a59136f",
+        "434b69c161fd8eb03852d1d8780e9dff055f3189",
+        "e9a04c8a126c5ef3eb4e8d5ed9e74cf044c1c350",
+        "54f457e0dc334de660b8e9ded1544c0d5f282118",
+        "0b67322465f9f16e7ae0daa027fcacb3e160c930",
+        "2dfa5ce7d7d35bf2440d6aea2a1472bde035e47b",
+        "8e8f5081cdf55ee227529812fcabe195646730a7",
+        "931f6b910bf930117a01b67305246ef7f18374c2",
+        "c10a24b07ded00b9d31d0897f73e04d60d47d85e",
+        "57d1abb0cba7ebb570e681a91d7b0143ff573dc6",
+        "4f85270f89b642556b2968d1df9b831bc3166d58"
+      ],
       "remoteFeatureSha": "",
       "pushVerifiedAt": "",
       "pr": {
@@ -2296,8 +2313,8 @@
         "validation": "bun test --isolate 2668/0 (184 files) after pin updates; lint clean; tsc clean; production build green (16 pre-existing baseline warnings); migration deploy + zero drift proven on isolated DBs"
       },
       "ciNote": "IN_PROGRESS — publication pending; this entry is updated in the same interaction as the push (event-driven, zero scheduled jobs).",
-      "updatedAt": "2026-12-07T09:30:00Z",
-      "statusNote": "Entry created before publication with the implementation facts; publication facts (remote SHA, PR, CI runs, final main) are appended by dated updates in the same interaction."
+      "updatedAt": "2026-12-07T10:20:00Z",
+      "statusNote": "Dated publication-blocked disclosure (2026-12-07, session of record): implementation, full validation and browser evidence are COMPLETE on the local feature branch (tip 4f85270f89b642556b2968d1df9b831bc3166d58, 16 commits over verified main 8595abce1b3768e409001ab5cb2493effe3187a3, first commit 6b14d211). PUBLICATION IS BLOCKED — the durable BEAN GitHub authentication facility is NOT PRESENT in this sandbox session (bean-auth-status: /run/secrets/github_app_private_key absent, /run/secrets/github_app_id absent, no token file, no env credential; git push --dry-run fails with 'could not read Username' — the fail-closed bean-git-credential helper correctly refuses, and no credential was invented, imported or stored). This is a genuine loss of the authorization material caused by the platform sandbox reset, which the standing directive anticipates (\"No daily login unless genuine revocation or loss of authorization occurs\"). The durable checkpoint bundle PROTECTS THE COMPLETE WORK at /home/sync/bean-education-checkpoints/riishe-personal-learning-intelligence-1-implementation-4f85270.bundle (sha256 recorded in MANIFEST.txt). Nothing is merged, nothing is forced, zero scheduled jobs. When the owner restores the secret facility, publication completes in ONE interaction: ordinary fast-forward push → independent ls-remote verification → exactly one PR → CI run-ID verification → ledger PR/CI/finalMainSha dated reconciliation → bundle refresh → branch-health gate PASS."
     }
   ],
   "branchReconciliation": {
