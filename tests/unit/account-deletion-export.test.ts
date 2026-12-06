@@ -123,7 +123,7 @@ describe('POST /api/auth/account/delete — safe deletion workflow', () => {
     expect(data.ok).toBe(true)
     // Honest result: the note never claims everything (including backups) is erased.
     expect(data.note).toContain('retention')
-    for (const table of ['researchSession', 'researchPyqCandidate', 'oAuthIdentity', 'session', 'student']) {
+    for (const table of ['documentTopicMapping', 'researchSession', 'researchPyqCandidate', 'oAuthIdentity', 'session', 'student']) {
       expect(state.deletedTables).toContain(table)
     }
   })
@@ -165,6 +165,7 @@ describe('GET /api/auth/account/export — export v2 coverage', () => {
 
   it('queries every required personal-data domain', () => {
     for (const model of [
+      'db.documentTopicMapping.findMany',
       'db.researchSession.findMany',
       'db.researchPyqCandidate.findMany',
       'db.teacherProfile.findUnique',
