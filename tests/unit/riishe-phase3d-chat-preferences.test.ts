@@ -196,6 +196,9 @@ const fakeDb = {
   // PROOF-OF-MASTERY-AND-ABILITY-1: proof records join the same flows — stub
   // them so the shared transaction stays on its happy path.
   learningProof: crudFor('learningProof', () => [], () => undefined),
+  // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings join the claim
+  // like every other learner-owned table.
+  documentTopicMapping: crudFor('documentTopicMapping', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')
