@@ -201,3 +201,56 @@ facts recorded through the GitHub API, `git fetch`/`git ls-remote` and
 | Learning Intelligence Foundation 1 | feat/learning-intelligence-foundation-1 | #90 (MERGED by owner 2026-12-05T02:24:16Z at head fd35f89; records carried by OPEN finalization PR) | `f6572a0` | COMPLETE (post-merge verification: all nine commits ancestors of main f6572a0a1246169a89377095f6a30a0818d905da; post-merge main CI 47467323903 SUCCESS; records commits 902be6c + reconciliation merge f517c6d ahead-only via finalization PR) |
 
 | Proof-of-Mastery and Ability 1 | feat/proof-of-mastery-and-ability-1 | #94 (MERGED by owner 2026-12-05T06:09:24Z at head 8cf26ed; platform auto-created at push time, title/body set to the milestone record; exactly one PR) | `7dfe26f` | COMPLETE (post-merge verification: all twelve in-flight commits ancestors of main 7dfe26f6532a5a0790fdbf7efee30a04c035655c; post-merge main CI 47487459508 SUCCESS; five CI runs total all SUCCESS incl. the CI5-fix proof; dated append-only reconciliation PR_OPEN → COMPLETE in the ledger; post-merge records ride the records-only finalization PR per the established pattern) |
+
+## Dated closeout — 2026-12-06 (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 publication reconciliation)
+
+- **Facility restored via the directive's genuine-loss path:** the durable BEAN GitHub
+  authentication facility was absent after the platform sandbox reset (the 2026-12-07
+  publication-blocked disclosure). The owner authorized a fresh ONE-TIME GitHub
+  device-flow login under the established Model A path (`scripts/ops/auth` architecture;
+  `/home/sync/bean-toolkit` mirror re-staged with `STAGE.sh`). Official device flow
+  (https://github.com/login/device), user code presented in-session; no password, token
+  or private key passed through chat; the token was captured by the local poller directly
+  into `~/.config/bean-git/gh-token` (mode 600) and is never displayed. `bean-auth-status`
+  EXIT 0 BEFORE any Git write: facility ACTIVE, Model A, `mrjoker0471`, push permission
+  true. The dead SSH push shim was replaced by the HTTPS push URL so the fail-closed
+  `bean-git-credential` helper serves the token.
+- **Checkpoint restored, not rebuilt:** the durable bundle
+  `riishe-personal-learning-intelligence-1-implementation-e0691b9.bundle` was verified
+  (sha256 `bfc94de6…438` matched the MANIFEST record; `git bundle verify` OK with
+  complete history; restore-drill clone reproduced HEAD `e0691b9` exactly, fsck clean).
+- **Publication:** ordinary non-force push landed the branch at remote SHA
+  `e0691b9020190da4311c53145d4cb0dc49655a55` (ls-remote independently verified;
+  `pushVerifiedAt` corroborated by push-event CI run `47597481995` createdAt
+  `2026-12-06T02:17:50Z`). While the publication checklist was in flight the OWNER
+  created PR #96 and MERGED it at `2026-12-06T02:18:10Z` (merge commit
+  `bae551293492d4a883bd3b7afddadc41bf4bd57c` = live main; `e0691b9` ancestry-proven).
+  The automation's own PR-create attempt correctly returned "No commits between main
+  and feat/…" because the merge had already landed — exactly ONE PR exists (#96),
+  created and merged by the owner; the automation performed NO merge.
+- **CI (all GitHub-API verified on exact head SHAs):** `47597481995` (push) +
+  `47597504408` (pull_request) SUCCESS on `e0691b9`; post-merge main `47597511891`
+  SUCCESS on `bae55129`.
+- **Ledger reconciled (dated, append-only):** RPLI1 entry `IN_PROGRESS → COMPLETE`;
+  `pr` → #96 MERGED (mergedAt/mergedBy/mergeCommitSha/headSha); `ci` → all three real
+  runs; `finalMainSha` = `bae55129`; `syncStatus` SYNCHRONIZED. The prior
+  publication-blocked disclosure remains verbatim in git history — nothing erased.
+- **GATE-DRIVEN DATED CORRECTION:** the first records commit `6ac0188` wrote the branch
+  state before the reconciliation merge (the first gate run correctly FAILED with
+  DIVERGENT + moved-past-verified-push-SHA blocks — preserved in the session record);
+  the ordinary reconcile merge `b9633046` (parents `6ac0188` + `bae55129`, zero content
+  changes — main's tree is content-identical to the records base `e0691b9`) and the
+  dated correction commit `f354a58` fixed the recorded state; prior values preserved.
+- **Branch reconciliation round 2026-12-06 → main `bae55129`:** census 64 remote heads
+  (main + 63 branches); all 63 ancestry-proven FF candidates (branches sat at
+  `8595abc`); 62 branches advanced in ONE ordinary non-force multi-ref HTTPS push
+  (feat/riishe-personal-learning-intelligence-1 excluded — its records chain makes it
+  ahead-only riding the records-only finalization PR #97); independent ls-remote
+  verification 62/62 exactly at `bae55129`, 0 mismatches; zero unique commits anywhere.
+- **GATE:** `bun scripts/branch-health.mjs --gate riishe-personal-learning-intelligence-1`
+  → VERDICT PASS (exit 0) — "every machine-checkable publication requirement is
+  satisfied"; notes only (ahead-only records chain riding open finalization PR #97).
+
+| Milestone (2026-12-06) | Branch | PRs | Final merge commit | Status |
+|---|---|---|---|---|
+| Riishe Personal Learning Intelligence 1 | feat/riishe-personal-learning-intelligence-1 | #96 (created AND merged by the owner 2026-12-06T02:18:10Z at head e0691b9; exactly one PR — the automation's PR-create attempt after the merge correctly returned "No commits between", disclosing the owner merge) + records-only finalization PR #97 (OPEN, precedent #86/#89/#91/#93/#95) | `bae55129` | COMPLETE (post-merge verification: all 17 recorded commits ancestors of main bae551293492d4a883bd3b7afddadc41bf4bd57c; CI 47597481995 + 47597504408 SUCCESS on e0691b9, post-merge main 47597511891 SUCCESS; dated append-only ledger reconciliation IN_PROGRESS → COMPLETE with the facility-restoration disclosure; branch reconciliation round 62/62 at bae55129, 0 mismatches; gate PASS) |
