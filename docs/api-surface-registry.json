@@ -2882,6 +2882,82 @@
         "src/lib/api.ts"
       ],
       "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/suggest",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/[id]/confirm",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/[id]/verify",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": false,
+      "callers": [],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/[id]/reject",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/[id]/revoke",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
+    },
+    {
+      "route": "/api/learning/documents/mappings/[id]/remap",
+      "methods": [
+        "POST"
+      ],
+      "internalCaller": true,
+      "callers": [
+        "src/lib/api.ts"
+      ],
+      "governanceSurface": false
     }
   ]
 }
