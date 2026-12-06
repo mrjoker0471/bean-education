@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRunRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -72,6 +72,9 @@ db.learningProof.updateMany({ where: { guestId, studentId: null }, data: { stude
 // mappings join the claim like every other learner-owned table — their
 // confirmation/verification/staleness history stays with the learner.
 db.documentTopicMapping.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// SIMULATION-UNIVERSE-1: scenario run history joins the claim the same way —
+// completed outcomes and recorded decisions stay with the learner.
+db.simulationRun.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -80,7 +83,7 @@ db.documentTopicMapping.updateMany({ where: { guestId, studentId: null }, data: 
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count + simulationRunRows.count,
         studioActivities: studioActivities.count,
       },
     })

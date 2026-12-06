@@ -158,6 +158,14 @@ import type {
   SuggestDocumentMappingsResponseDTO,
 } from './learning/document-mapping-dto'
 import type {
+  ScenarioDetailDTO,
+  ScenarioRunBeginDTO,
+  ScenarioRunListDTO,
+  ScenarioRunStateDTO,
+  ScenarioOutcomeDTO,
+  DecisionCommittedDTO,
+} from './simulation/dto'
+import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
   OrgAnnouncementUpdateInput,
@@ -1478,5 +1486,49 @@ export const api = {
     jsonFetch<{ mapping: DocumentMappingDTO }>(`/api/learning/documents/mappings/${encodeURIComponent(mappingId)}/remap`, {
       method: 'POST',
       body: JSON.stringify({ guestId, ...body }),
+    }),
+
+  // ─── Simulation Universe (SIMULATION-UNIVERSE-1) ─────────────────────────
+  simulationsList: () =>
+    jsonFetch<{ scenarios: import('./simulation/dto').ScenarioSummaryDTO[] }>('/api/simulations'),
+
+  simulationDetail: (scenarioId: string) =>
+    jsonFetch<ScenarioDetailDTO>(`/api/simulations/${encodeURIComponent(scenarioId)}`),
+
+  simulationBeginRun: (scenarioId: string, guestId: string) =>
+    jsonFetch<ScenarioRunBeginDTO>(`/api/simulations/${encodeURIComponent(scenarioId)}/runs`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId }),
+    }),
+
+  simulationRuns: (guestId: string) =>
+    jsonFetch<ScenarioRunListDTO>(`/api/simulations/runs?guestId=${encodeURIComponent(guestId)}`),
+
+  simulationRunState: (runId: string, guestId: string) =>
+    jsonFetch<{ state: ScenarioRunStateDTO; scenarioTitle: string }>(
+      `/api/simulations/runs/${encodeURIComponent(runId)}?guestId=${encodeURIComponent(guestId)}`,
+    ),
+
+  simulationRecordDecision: (runId: string, guestId: string, decisionId: string, optionId: string) =>
+    jsonFetch<DecisionCommittedDTO>(`/api/simulations/runs/${encodeURIComponent(runId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ guestId, decisionId, optionId }),
+    }),
+
+  simulationSubmitRun: (runId: string, guestId: string) =>
+    jsonFetch<{ outcome: ScenarioOutcomeDTO; duplicate: boolean }>(
+      `/api/simulations/runs/${encodeURIComponent(runId)}/submit`,
+      { method: 'POST', body: JSON.stringify({ guestId }) },
+    ),
+
+  simulationRunResult: (runId: string, guestId: string) =>
+    jsonFetch<ScenarioOutcomeDTO>(
+      `/api/simulations/runs/${encodeURIComponent(runId)}/result?guestId=${encodeURIComponent(guestId)}`,
+    ),
+
+  simulationAbandonRun: (runId: string, guestId: string) =>
+    jsonFetch<{ abandoned: true }>(`/api/simulations/runs/${encodeURIComponent(runId)}/abandon`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId }),
     }),
 }

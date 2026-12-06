@@ -35,7 +35,7 @@ export async function DELETE(req: NextRequest) {
       select: { id: true },
     })
 
-    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, academicMasteryDeleted, twinSnapshotsDeleted, proofsDeleted, documentMappingsDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
+    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, academicMasteryDeleted, twinSnapshotsDeleted, proofsDeleted, documentMappingsDeleted, simulationRunsDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
       db.riisheExplanation.deleteMany({ where: { attemptId: { in: attemptIds.map(a => a.id) } } }),
       db.riisheChatTurn.deleteMany({ where: { guestId } }),
       // Phase 3B: learning rows reference attempts by plain FKs — purge them
@@ -54,6 +54,8 @@ export async function DELETE(req: NextRequest) {
       // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings erase with
       // the guest scope (before the documents they reference by plain ref).
       db.documentTopicMapping.deleteMany({ where: { guestId } }),
+      // SIMULATION-UNIVERSE-1: scenario run history erases with the guest scope.
+      db.simulationRun.deleteMany({ where: { guestId } }),
       // Phase 3F: Studio activity records (self-contained rows — no orphans).
       db.riisheStudioActivity.deleteMany({ where: { guestId } }),
       // Deep-research rows are guest-owned with a plain studentId claim path.
@@ -73,7 +75,7 @@ export async function DELETE(req: NextRequest) {
         explanations: explanationsDeleted.count,
         chatTurns: chatDeleted.count,
         files: docs.length,
-        learningRows: mistakesDeleted.count + actionsDeleted.count + planDeleted.count + revisionDeleted.count + masteryDeleted.count + academicMasteryDeleted.count + twinSnapshotsDeleted.count + proofsDeleted.count + documentMappingsDeleted.count,
+        learningRows: mistakesDeleted.count + actionsDeleted.count + planDeleted.count + revisionDeleted.count + masteryDeleted.count + academicMasteryDeleted.count + twinSnapshotsDeleted.count + proofsDeleted.count + documentMappingsDeleted.count + simulationRunsDeleted.count,
         studioActivities: studioDeleted.count,
         researchSessions: researchDeleted.count,
         researchCandidates: candidatesDeleted.count,

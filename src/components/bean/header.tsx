@@ -69,6 +69,8 @@ const NAV_ICONS: Record<string, typeof BookOpen> = {
   career: Briefcase,
   catalog: BookOpen,
   academic: GraduationCap,
+  // SIMULATION-UNIVERSE-1 — scenario practice entry point
+  simulations: FlaskConical,
   progress: TrendingUp,
   opportunities: Briefcase,
   materials: FolderOpen,
