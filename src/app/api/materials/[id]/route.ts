@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { z } from 'zod'
 import { enqueueJob, cancelJob, recoverStaleDocuments } from '@/lib/riishe/jobs'
+import { markMappingsStaleForDocumentTx } from '@/lib/learning/document-mapping-service'
 import { deleteStoredFile } from '@/lib/riishe/pipeline'
 import type { DocumentAnalysis } from '@/lib/riishe/types'
 
@@ -174,12 +175,17 @@ export async function DELETE(req: NextRequest, ctx: Ctx) {
     // (already submitted) history but lose the document link; the document's
     // chat turns (previously orphaned) are deleted with it. Cascades remove
     // tests + questions; explanations live on attempts and stay for review history.
-    await db.$transaction([
-      db.attempt.updateMany({ where: { documentId: id }, data: { documentId: null } }),
-      db.riisheTest.deleteMany({ where: { documentId: id } }),
-      db.riisheChatTurn.deleteMany({ where: { documentId: id } }),
-      db.studyDocument.delete({ where: { id } }),
-    ])
+    await db.$transaction(async (tx) => {
+      // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: mappings survive the document
+      // as history — every LIVE mapping is marked stale (DOCUMENT_DELETED,
+      // former status preserved) inside the same transaction, so no live key
+      // can outlive its document.
+      await markMappingsStaleForDocumentTx(tx, id, new Date())
+      await tx.attempt.updateMany({ where: { documentId: id }, data: { documentId: null } })
+      await tx.riisheTest.deleteMany({ where: { documentId: id } })
+      await tx.riisheChatTurn.deleteMany({ where: { documentId: id } })
+      await tx.studyDocument.delete({ where: { id } })
+    })
 
     // File removal last: a failed unlink must not resurrect the row — the
     // orphan sweep (materials GET) collects crash debris later.

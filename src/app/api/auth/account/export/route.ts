@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -125,6 +125,14 @@ export async function GET(_req: NextRequest) {
         where: { studentId: student.id },
         orderBy: { issuedAt: 'desc' },
         select: { domain: true, nodeId: true, nodeLabel: true, scopeKey: true, scopeLabel: true, kind: true, status: true, proofSchemaVersion: true, eligibilityAlgorithmVersion: true, claimJson: true, contentHash: true, evidenceComputedAt: true, issuedAt: true, revokedAt: true, supersededByProofId: true, sharedAt: true },
+      }),
+      // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document→curriculum mappings
+      // export with the rest of the learner's state — truth status, origin
+      // provenance, evidence locators and the full lifecycle history.
+      db.documentTopicMapping.findMany({
+        where: { studentId: student.id },
+        orderBy: { createdAt: 'desc' },
+        select: { domain: true, documentId: true, documentTitle: true, documentContentHash: true, nodeId: true, targetLabel: true, scopeKey: true, scopeLabel: true, status: true, origin: true, suggestedBy: true, originNote: true, evidenceKind: true, evidencePagesJson: true, evidenceLocator: true, evidenceTextDigest: true, createdAt: true, updatedAt: true, confirmedAt: true, verifiedAt: true, rejectedAt: true, rejectReason: true, revokedAt: true, revokedReason: true, staleReason: true, staleFormerStatus: true, supersedesMappingId: true },
       }),
       // Phase 3F: Studio activity history exports with everything else —
       // kind/topic/status context plus the learner evidence (snapshots are
@@ -363,6 +371,32 @@ export async function GET(_req: NextRequest) {
           revokedAt: p.revokedAt ? p.revokedAt.toISOString() : null,
           supersededByProofId: p.supersededByProofId,
           sharedAt: p.sharedAt ? p.sharedAt.toISOString() : null,
+        })),
+        documentMappings: documentMappingRows.map(m => ({
+          domain: m.domain,
+          documentId: m.documentId,
+          documentTitle: m.documentTitle,
+          documentContentHash: m.documentContentHash,
+          nodeId: m.nodeId,
+          targetLabel: m.targetLabel,
+          scopeKey: m.scopeKey,
+          scopeLabel: m.scopeLabel,
+          status: m.status,
+          origin: m.origin,
+          suggestedBy: m.suggestedBy,
+          originNote: m.originNote,
+          evidence: { kind: m.evidenceKind, pages: jsonish(m.evidencePagesJson), locator: m.evidenceLocator, textDigest: m.evidenceTextDigest },
+          createdAt: m.createdAt.toISOString(),
+          updatedAt: m.updatedAt.toISOString(),
+          confirmedAt: m.confirmedAt ? m.confirmedAt.toISOString() : null,
+          verifiedAt: m.verifiedAt ? m.verifiedAt.toISOString() : null,
+          rejectedAt: m.rejectedAt ? m.rejectedAt.toISOString() : null,
+          rejectReason: m.rejectReason,
+          revokedAt: m.revokedAt ? m.revokedAt.toISOString() : null,
+          revokedReason: m.revokedReason,
+          staleReason: m.staleReason,
+          staleFormerStatus: m.staleFormerStatus,
+          supersedesMappingId: m.supersedesMappingId,
         })),
         twinSnapshots: twinSnapshotRows.map(ts => ({
           domain: ts.domain,

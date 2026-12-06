@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -68,6 +68,10 @@ db.learningTwinSnapshot.updateMany({ where: { guestId, studentId: null }, data: 
 // PROOF-OF-MASTERY-AND-ABILITY-1: proof records join the claim the same way —
 // their lifecycle (revocation/supersession history) stays with the learner.
 db.learningProof.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: verified document→curriculum
+// mappings join the claim like every other learner-owned table — their
+// confirmation/verification/staleness history stays with the learner.
+db.documentTopicMapping.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -76,7 +80,7 @@ db.learningProof.updateMany({ where: { guestId, studentId: null }, data: { stude
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count,
         studioActivities: studioActivities.count,
       },
     })
