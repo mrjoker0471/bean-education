@@ -37,6 +37,7 @@ import type {
 } from './graph-dto'
 import type {
   DocumentMappingDTO,
+  DocumentMappingsForDocumentResponseDTO,
   DocumentMappingEvidenceKind,
   DocumentMappingOrigin,
   DocumentMappingStaleReason,
@@ -1092,4 +1093,76 @@ export async function markMappingsStaleForDocumentTx(
     count += 1
   }
   return count
+}
+
+// ─── Per-document list (RIISHE workspace panel) ───────────────────────────────
+
+export type MappingsForDocumentResult =
+  | { ok: true; response: DocumentMappingsForDocumentResponseDTO }
+  | { ok: false; code: 'DOCUMENT_NOT_FOUND' }
+
+/**
+ * Every mapping of ONE owned document (both domains), with the same
+ * deterministic staleness finalization as the scope list. Cross-learner
+ * isolation is structural: the document must belong to the caller.
+ */
+export async function listMappingsForDocument(
+  guestId: string,
+  documentId: string,
+  now = new Date(),
+): Promise<MappingsForDocumentResult> {
+  const doc = await db.studyDocument.findFirst({
+    where: { id: documentId, guestId },
+    select: { id: true, title: true, status: true },
+  })
+  if (!doc) return { ok: false, code: 'DOCUMENT_NOT_FOUND' }
+
+  const rows = (await db.documentTopicMapping.findMany({
+    where: { guestId, documentId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: MAX_MAPPING_PAGE + 1,
+  })) as unknown as MappingRow[]
+  const truncated = rows.length > MAX_MAPPING_PAGE
+  const page = truncated ? rows.slice(0, MAX_MAPPING_PAGE) : rows
+
+  const staleNow = await finalizeStaleness(page, now)
+  const staleById = new Map(staleNow.map(r => [r.id, r]))
+  const effectiveRows = page.map(r => staleById.get(r.id) ?? r)
+
+  const freshness = await freshnessFor(effectiveRows)
+  const mappings: DocumentMappingDTO[] = []
+  for (const row of effectiveRows) {
+    const f = freshness.get(row.id)
+    const target = await resolveMappingTarget(row.domain as 'EXAM' | 'ACADEMIC', row.nodeId)
+    mappings.push(
+      mappingRowToDTO(row, {
+        documentContentMatches: f
+          ? f.documentExists
+            ? f.documentContentHashNow === row.documentContentHash
+            : null
+          : null,
+        targetResolved: row.status === 'STALE' ? target !== null && target.refId === row.targetRefId : target !== null,
+        targetChainLabel: target ? target.chainLabel : null,
+      }),
+    )
+  }
+
+  return {
+    ok: true,
+    response: {
+      schemaVersion: DOCUMENT_MAPPING_SCHEMA_VERSION,
+      documentId: doc.id,
+      documentTitle: doc.title,
+      documentStatus: doc.status,
+      mappings,
+      mappingsTruncated: truncated,
+      review: {
+        suggestionsAwaiting: mappings.filter(m => m.status === 'SUGGESTED').length,
+        staleNeedingReview: mappings.filter(m => m.status === 'STALE').length,
+        curatorVerified: mappings.filter(m => m.status === 'CURATOR_VERIFIED').length,
+        ownerConfirmed: mappings.filter(m => m.status === 'OWNER_CONFIRMED').length,
+      },
+      semantics: DOCUMENT_MAPPING_SEMANTICS,
+    },
+  }
 }

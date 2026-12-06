@@ -185,3 +185,15 @@ export interface SuggestDocumentMappingsResponseDTO {
   suggestedBy: string
   note: string
 }
+
+/** The mappings of ONE document (the RIISHE workspace panel view — both domains). */
+export interface DocumentMappingsForDocumentResponseDTO {
+  schemaVersion: number
+  documentId: string
+  documentTitle: string
+  documentStatus: string | null
+  mappings: DocumentMappingDTO[]
+  mappingsTruncated: boolean
+  review: DocumentMappingsReviewDTO
+  semantics: DocumentMappingSemanticsDTO
+}

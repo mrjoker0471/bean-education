@@ -152,6 +152,11 @@ import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetai
 import type { LearningTwinResponseDTO } from './learning/twin-dto'
 import type { LearningProofsResponseDTO, ProofArtifactDTO, ProofRecordDTO } from './learning/proof-dto'
 import type {
+  DocumentMappingDTO,
+  DocumentMappingsResponseDTO,
+  SuggestDocumentMappingsResponseDTO,
+} from './learning/document-mapping-dto'
+import type {
   AdminOrganizationAuditResponse,
   GroupDetailDTO,
   OrgAnnouncementUpdateInput,
@@ -1430,4 +1435,44 @@ export const api = {
     const qs = new URLSearchParams({ guestId })
     return jsonFetch<ProofArtifactDTO>(`/api/learning/proofs/${encodeURIComponent(proofId)}/artifact?${qs.toString()}`)
   },
+  // ─── RIISHE Personal Learning Intelligence — document mappings ──────────
+  documentMappings: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string; documentId?: string } = {}) => {
+    const qs = new URLSearchParams({ guestId })
+    if (opts.documentId) qs.set('documentId', opts.documentId)
+    if (opts.domain) qs.set('domain', opts.domain)
+    if (opts.examSlug) qs.set('examSlug', opts.examSlug)
+    if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
+    if (opts.tz) qs.set('tz', opts.tz)
+    return jsonFetch<DocumentMappingsResponseDTO>(`/api/learning/documents/mappings?${qs.toString()}`)
+  },
+  createDocumentMapping: (guestId: string, body: { documentId: string; nodeId: string; evidenceKind: 'PAGE' | 'SECTION' | 'TOPIC_LABEL' | 'DOCUMENT'; pages?: number[]; locator?: string; note?: string }) =>
+    jsonFetch<{ mapping: DocumentMappingDTO }>('/api/learning/documents/mappings', {
+      method: 'POST',
+      body: JSON.stringify({ guestId, ...body }),
+    }),
+  suggestDocumentMappings: (guestId: string, documentId: string, domain?: 'EXAM' | 'ACADEMIC') =>
+    jsonFetch<SuggestDocumentMappingsResponseDTO>('/api/learning/documents/mappings/suggest', {
+      method: 'POST',
+      body: JSON.stringify({ guestId, documentId, domain }),
+    }),
+  confirmDocumentMapping: (guestId: string, mappingId: string) =>
+    jsonFetch<{ mapping: DocumentMappingDTO }>(`/api/learning/documents/mappings/${encodeURIComponent(mappingId)}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId }),
+    }),
+  rejectDocumentMapping: (guestId: string, mappingId: string, reason?: string) =>
+    jsonFetch<{ mapping: DocumentMappingDTO }>(`/api/learning/documents/mappings/${encodeURIComponent(mappingId)}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId, reason }),
+    }),
+  revokeDocumentMapping: (guestId: string, mappingId: string, reason?: string) =>
+    jsonFetch<{ mapping: DocumentMappingDTO }>(`/api/learning/documents/mappings/${encodeURIComponent(mappingId)}/revoke`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId, reason }),
+    }),
+  remapDocumentMapping: (guestId: string, mappingId: string, body: { nodeId: string; evidenceKind: 'PAGE' | 'SECTION' | 'TOPIC_LABEL' | 'DOCUMENT'; pages?: number[]; locator?: string; note?: string }) =>
+    jsonFetch<{ mapping: DocumentMappingDTO }>(`/api/learning/documents/mappings/${encodeURIComponent(mappingId)}/remap`, {
+      method: 'POST',
+      body: JSON.stringify({ guestId, ...body }),
+    }),
 }

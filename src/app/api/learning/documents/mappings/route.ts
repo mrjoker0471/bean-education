@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { guestIdFromQuery, guestIdSchema, assertLearningOwner, rateLimited } from '@/lib/learning/scope'
 import { sameOrigin } from '@/lib/auth'
-import { createDocumentMapping, listDocumentMappings } from '@/lib/learning/document-mapping-service'
+import { createDocumentMapping, listDocumentMappings, listMappingsForDocument } from '@/lib/learning/document-mapping-service'
 import { resolveAcademicViewer } from '@/lib/academic-server'
 import type { GraphDomain } from '@/lib/learning/graph-dto'
 import type { DocumentMappingEvidenceKind } from '@/lib/learning/document-mapping-dto'
@@ -53,6 +53,20 @@ export async function GET(req: NextRequest) {
     if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status })
 
     const url = new URL(req.url)
+    const documentIdRaw = url.searchParams.get('documentId')
+    if (documentIdRaw) {
+      // Per-document mode (RIISHE workspace panel): every mapping of one owned
+      // document, both domains. The document must belong to the caller —
+      // another learner's documentId is an honest 404, never a leak.
+      if (documentIdRaw.length < 6 || documentIdRaw.length > 64) {
+        return NextResponse.json({ error: 'documentId has an invalid format.' }, { status: 400 })
+      }
+      const perDoc = await listMappingsForDocument(guestId, documentIdRaw, new Date())
+      if (!perDoc.ok) {
+        return NextResponse.json({ error: 'No such study material in your library.' }, { status: 404 })
+      }
+      return NextResponse.json(perDoc.response, { headers: { 'Cache-Control': 'no-store' } })
+    }
     const domainRaw = (url.searchParams.get('domain') ?? 'EXAM').toUpperCase()
     if (domainRaw !== 'EXAM' && domainRaw !== 'ACADEMIC') {
       return NextResponse.json({ error: 'domain must be EXAM or ACADEMIC.' }, { status: 400 })
