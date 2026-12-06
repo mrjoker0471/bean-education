@@ -72,9 +72,6 @@ export function transitionRefusal(
   if (from === 'REJECTED' || from === 'REVOKED' || from === 'STALE') {
     return `A ${from.toLowerCase()} mapping is history — create a fresh mapping or remap explicitly instead of reinterpreting it.`
   }
-  if (from === 'SUGGESTED' && actor === 'OWNER' && to === 'CURATOR_VERIFIED') {
-    return 'Only an authorized curator can verify a mapping.'
-  }
   return 'This change does not fit the mapping state model.'
 }
 
