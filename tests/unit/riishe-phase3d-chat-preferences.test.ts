@@ -199,6 +199,9 @@ const fakeDb = {
   // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings join the claim
   // like every other learner-owned table.
   documentTopicMapping: crudFor('documentTopicMapping', () => [], () => undefined),
+  // SIMULATION-UNIVERSE-1: scenario runs join the claim like every other
+  // learner-owned table.
+  simulationRun: crudFor('simulationRun', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')

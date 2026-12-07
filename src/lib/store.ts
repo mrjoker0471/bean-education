@@ -30,6 +30,11 @@ export type Route =
   | { view: 'goals' }
   | { view: 'learning' }
   | { view: 'pyq-studio' }
+  // SIMULATION-UNIVERSE-1 — scenario-based practice (additive; every existing
+  // route unchanged). Hub → scenario detail → run (runner + completion review).
+  | { view: 'simulations' }
+  | { view: 'simulation'; scenarioId: string }
+  | { view: 'simulation-run'; runId: string }
   // ACADEMIC-CATALOG-1 — academic course catalogue (additive; every existing
   // route unchanged). Course → semester → paper → unit → topic → practice.
   | { view: 'academic' }
@@ -170,6 +175,11 @@ export function parseHash(hash: string): Route {
       return { view: 'learning' }
     case 'pyq-studio':
       return { view: 'pyq-studio' }
+    // SIMULATION-UNIVERSE-1 — scenario practice
+    case 'simulations':
+      if (!parts[1]) return { view: 'simulations' }
+      if (parts[1] === 'run' && parts[2]) return { view: 'simulation-run', runId: decodeURIComponent(parts[2]) }
+      return { view: 'simulation', scenarioId: decodeURIComponent(parts[1]) }
     // ACADEMIC-CATALOG-1 — academic course catalogue
     case 'academic':
       if (!parts[1]) return { view: 'academic' }
@@ -317,6 +327,10 @@ export function routeToHash(route: Route): string {
     case 'learning': return '#/learning'
     case 'goals': return '#/goals'
     case 'pyq-studio': return '#/pyq-studio'
+    // SIMULATION-UNIVERSE-1 — scenario practice
+    case 'simulations': return '#/simulations'
+    case 'simulation': return `#/simulations/${encodeURIComponent(route.scenarioId)}`
+    case 'simulation-run': return `#/simulations/run/${encodeURIComponent(route.runId)}`
     // ACADEMIC-CATALOG-1 — academic course catalogue
     case 'academic': return '#/academic'
     case 'academic-course': return `#/academic/course/${encodeURIComponent(route.slug)}`

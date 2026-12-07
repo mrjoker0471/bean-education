@@ -3045,3 +3045,49 @@ model DocumentTopicMapping {
   @@index([studentId, status])
   @@index([documentId])
 }
+
+// ─── Simulation Universe (SIMULATION-UNIVERSE-1) ────────────────────────────────
+// One learner-owned run row per scenario playthrough. Scenario DEFINITIONS live
+// in the versioned code registry (src/lib/simulation/scenarios.ts) — reviewable
+// content with explicit provenance; only RUNS persist here.
+//
+// Integrity contract (pinned by tests, see docs/SIMULATION-UNIVERSE-1.md):
+//   • Scenario runs NEVER write Attempt, TopicMastery, AcademicTopicMastery,
+//     RevisionScheduleItem, MistakeRecord, LearningAction or LearningProof rows.
+//     A scenario completion is decision-quality evidence only — never mastery.
+//   • Evaluation is server-authoritative and deterministic: resultJson is
+//     computed by the pure engine over decisionsJson; client values are never
+//     trusted. Rubric tiers/feedback stay server-side until the learner
+//     commits a choice, and full review unlocks only at completion.
+//   • Plain FK-less scenarioId reference — registry content may evolve or be
+//     retired; completed runs keep their history pinned to scenarioVersion.
+//   • Lifecycle: IN_PROGRESS → COMPLETED (submit) | ABANDONED (explicit).
+//     decisionsJson records { decisionId: { optionId, recordedAt } } —
+//     idempotent per decision under concurrent writes; submission idempotent.
+model SimulationRun {
+  id        String @id @default(cuid())
+  guestId   String
+  studentId String? // set by claim-guest like every other learner table
+  scenarioId      String // registry id (su1-…), plain reference — no FK, no cascade
+  scenarioVersion Int // definition version this run plays against
+  decisionCount   Int // snapshot of the definition's decision point count at run start
+  // IN_PROGRESS | COMPLETED | ABANDONED
+  status String @default("IN_PROGRESS")
+  // Learner evidence: chosen option per decision point + recorded act times.
+  decisionsJson String @default("{}") // JSON map { [decisionId]: { optionId, recordedAt } }
+  // Server-computed completion summary (ScenarioOutcomeDTO). Null until submit.
+  resultJson String?
+  startedAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  lastAccessedAt DateTime @default(now())
+  completedAt    DateTime?
+  // Nullable unique key enforcing at most one LIVE (IN_PROGRESS) run per
+  // (owner, scenario) — null on COMPLETED/ABANDONED so history accumulates
+  // (the DocumentTopicMapping / LearningProof pattern).
+  activeKey String?
+
+  @@unique([activeKey])
+  @@index([guestId, status, updatedAt])
+  @@index([studentId, status])
+  @@index([scenarioId])
+}

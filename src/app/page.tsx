@@ -24,6 +24,8 @@ import { WorkspaceView } from '@/components/bean/views/workspace-view'
 import { GoalsView } from '@/components/bean/views/goals-view'
 import { LearningView } from '@/components/bean/views/learning-view'
 import { PyqStudioView } from '@/components/bean/views/pyq-studio-view'
+import { SimulationsView, SimulationDetailView } from '@/components/bean/views/simulation-view'
+import { SimulationRunView } from '@/components/bean/views/simulation-run-view'
 import { AcademicView } from '@/components/bean/views/academic-view'
 import { AcademicCourseView } from '@/components/bean/views/academic-course-view'
 import { AcademicPaperView } from '@/components/bean/views/academic-paper-view'
@@ -120,6 +122,10 @@ export default function Page() {
             {route.view === 'goals' && <GoalsView />}
             {route.view === 'learning' && <LearningView />}
             {route.view === 'pyq-studio' && <PyqStudioView />}
+            {/* SIMULATION-UNIVERSE-1 — scenario practice (additive) */}
+            {route.view === 'simulations' && <SimulationsView />}
+            {route.view === 'simulation' && route.scenarioId && <SimulationDetailView scenarioId={route.scenarioId} />}
+            {route.view === 'simulation-run' && route.runId && <SimulationRunView runId={route.runId} />}
             {/* ACADEMIC-CATALOG-1 — academic course catalogue (additive) */}
             {route.view === 'academic' && <AcademicView />}
             {route.view === 'academic-course' && route.slug && <AcademicCourseView slug={route.slug} />}

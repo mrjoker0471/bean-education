@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -133,6 +133,15 @@ export async function GET(_req: NextRequest) {
         where: { studentId: student.id },
         orderBy: { createdAt: 'desc' },
         select: { domain: true, documentId: true, documentTitle: true, documentContentHash: true, nodeId: true, targetLabel: true, scopeKey: true, scopeLabel: true, status: true, origin: true, suggestedBy: true, originNote: true, evidenceKind: true, evidencePagesJson: true, evidenceLocator: true, evidenceTextDigest: true, createdAt: true, updatedAt: true, confirmedAt: true, verifiedAt: true, rejectedAt: true, rejectReason: true, revokedAt: true, revokedReason: true, staleReason: true, staleFormerStatus: true, supersedesMappingId: true },
+      }),
+      // SIMULATION-UNIVERSE-1: scenario runs export with the rest of the
+      // learner's state — lifecycle status, recorded decisions (learner
+      // evidence) and the server-computed outcome. Decision-quality data only;
+      // never mastery data.
+      db.simulationRun.findMany({
+        where: { studentId: student.id },
+        orderBy: { startedAt: 'desc' },
+        select: { scenarioId: true, scenarioVersion: true, decisionCount: true, status: true, decisionsJson: true, resultJson: true, startedAt: true, updatedAt: true, completedAt: true },
       }),
       // Phase 3F: Studio activity history exports with everything else —
       // kind/topic/status context plus the learner evidence (snapshots are
@@ -397,6 +406,17 @@ export async function GET(_req: NextRequest) {
           staleReason: m.staleReason,
           staleFormerStatus: m.staleFormerStatus,
           supersedesMappingId: m.supersedesMappingId,
+        })),
+        simulationRuns: simulationRuns.map(r => ({
+          scenarioId: r.scenarioId,
+          scenarioVersion: r.scenarioVersion,
+          decisionCount: r.decisionCount,
+          status: r.status,
+          decisions: jsonish(r.decisionsJson),
+          outcome: jsonish(r.resultJson),
+          startedAt: r.startedAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          completedAt: r.completedAt ? r.completedAt.toISOString() : null,
         })),
         twinSnapshots: twinSnapshotRows.map(ts => ({
           domain: ts.domain,

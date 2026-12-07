@@ -111,21 +111,23 @@ describe('navigation — My Learning grouping (F6 compact signed-in nav)', () =>
     }
   })
 
-  it('the signed-in top-level set is compact (7 items incl. the My Learning trigger)', () => {
-    expect(SIGNED_IN_NAV.length).toBe(7)
+  it('the signed-in top-level set is compact (8 items incl. the My Learning trigger)', () => {
+    expect(SIGNED_IN_NAV.length).toBe(8)
     expect(SIGNED_IN_NAV.map(i => i.key)).toEqual([
-      'dashboard', 'my-learning', 'classes', 'institution', 'career', 'catalog', 'academic',
+      'dashboard', 'my-learning', 'classes', 'institution', 'career', 'catalog', 'academic', 'simulations',
     ])
   })
 })
 
 describe('navigation — coverage', () => {
-  // Every view of the Route union a signed-in user can reach (55 views).
+  // Every view of the Route union a signed-in user can reach (58 views).
   const SIGNED_IN_REACHABLE = [
     'home', 'catalog', 'exam', 'topic', 'test', 'result', 'bean', 'progress', 'pdf',
     'materials', 'riishe', 'riishe-research', 'riishe-research-session', 'practice',
     'topics', 'settings', 'auth', 'onboarding', 'dashboard', 'workspace', 'goals',
     'learning', 'pyq-studio', 'academic', 'academic-course', 'academic-paper',
+    // SIMULATION-UNIVERSE-1 — scenario practice surfaces
+    'simulations', 'simulation', 'simulation-run',
     'classes', 'class', 'teach-apply', 'teach-dashboard', 'teach-review',
     'classroom', 'admin-trust', 'admin-ci5-reviewers', 'reviewer-workspace',
     'expert-apply', 'expert-directory', 'my-reports', 'trust-policy', 'terms',
@@ -145,7 +147,7 @@ describe('navigation — coverage', () => {
     for (const view of SIGNED_IN_REACHABLE) {
       expect(classified.has(view)).toBe(true)
     }
-    expect(SIGNED_IN_REACHABLE.length).toBe(55)
+    expect(SIGNED_IN_REACHABLE.length).toBe(58)
   })
 
   it('no view is both owned and documented unowned', () => {

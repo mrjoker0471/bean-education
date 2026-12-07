@@ -37,6 +37,9 @@ export const GUEST_NAV: readonly NavItemDef[] = [
   { key: 'catalog', label: 'Exams', hash: '#/catalog', activeFor: ['catalog', 'exam', 'topic', 'test', 'result'] },
   { key: 'academic', label: 'Academic', hash: '#/academic', activeFor: ['academic', 'academic-course', 'academic-paper'] },
   { key: 'learning', label: 'Learning', hash: '#/learning', activeFor: ['learning'] },
+  // SIMULATION-UNIVERSE-1 — scenario-based practice sits beside the learning
+  // surfaces (same evidence model, different instrument: decisions, not MCQs).
+  { key: 'simulations', label: 'Simulations', hash: '#/simulations', activeFor: ['simulations', 'simulation', 'simulation-run'] },
   { key: 'classes', label: 'Classes', hash: '#/classes', activeFor: ['classes', 'class', 'classroom', 'teach-apply', 'teach-dashboard'] },
   { key: 'opportunities', label: 'Opportunities', hash: '#/career/opportunities', activeFor: ['career-opportunities', 'career-opportunity'] },
   { key: 'materials', label: 'My Materials', hash: '#/materials', activeFor: ['materials'] },
@@ -98,6 +101,9 @@ export const SIGNED_IN_NAV: readonly NavItemDef[] = [
   { key: 'career', label: 'Career', hash: '#/career', activeFor: ['career', 'career-profile', 'career-portfolio', 'career-opportunities', 'career-opportunity', 'career-applications', 'career-employer', 'career-employer-org'] },
   { key: 'catalog', label: 'Exams', hash: '#/catalog', activeFor: ['catalog', 'exam', 'topic', 'test', 'result'] },
   { key: 'academic', label: 'Academic', hash: '#/academic', activeFor: ['academic', 'academic-course', 'academic-paper'] },
+  // SIMULATION-UNIVERSE-1 — same destination as the guest set; owned by one
+  // item so highlight ownership stays disjoint.
+  { key: 'simulations', label: 'Simulations', hash: '#/simulations', activeFor: ['simulations', 'simulation', 'simulation-run'] },
 ]
 
 /** Riishe AI — own-document pipeline hub incl. research and the topics browser. */
