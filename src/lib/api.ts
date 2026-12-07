@@ -183,6 +183,11 @@ import type {
   CiAdminDisputesResponse,
   CiAdminReportDTO,
 } from './ci/dto'
+import type {
+  TisClassEvidencePayload,
+  TisConsentState,
+  TisPlanItem,
+} from './teacher-intelligence/dto'
 import { buildUploadForm, xhrUpload } from '@/lib/upload/client'
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -922,6 +927,24 @@ export const api = {
       { method: 'POST', body: JSON.stringify(teacherNotes ? { teacherNotes } : {}) },
     ),
   ciStudentSummaries: () => jsonFetch<CiStudentSummariesResponse>('/api/learn/class-summaries'),
+
+  // ─── BEAN Teacher Intelligence Studio (TIS-1): aggregate class evidence ───
+  tisClassEvidence: (classSessionId: string) =>
+    jsonFetch<TisClassEvidencePayload>(
+      `/api/teach/class-evidence?classSessionId=${encodeURIComponent(classSessionId)}`,
+    ),
+  tisPlanAction: (body: Record<string, unknown>) =>
+    jsonFetch<{ items: TisPlanItem[] }>('/api/teach/class-evidence/plan', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  tisConsentState: () =>
+    jsonFetch<TisConsentState & { requiresSignIn: boolean }>('/api/learning/class-evidence-consent'),
+  tisSetConsent: (grant: boolean) =>
+    jsonFetch<TisConsentState & { requiresSignIn: boolean }>('/api/learning/class-evidence-consent', {
+      method: 'POST',
+      body: JSON.stringify({ grant }),
+    }),
   ciTeacherTrends: () => jsonFetch<CiTeacherTrendsResponse>('/api/teach/classroom-intelligence/trends'),
   ciCreateDispute: (reportId: string, findings: { findingId: string; reason: string }[]) =>
     jsonFetch<{ dispute: { id: string; reportId: string; status: string; createdAt: string } }>(

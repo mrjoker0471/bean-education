@@ -20,7 +20,7 @@ export async function GET() {
   const [
     documents, attempts, chatTurns, goals, studio, research, researchCandidates,
     tests, mastery, planTasks, revisionItems, mistakes, actions, explanations,
-    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns,
+    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents,
   ] = await Promise.all([
     db.studyDocument.count({ where: { studentId: sid } }),
     db.attempt.count({ where: { studentId: sid } }),
@@ -55,6 +55,8 @@ export async function GET() {
     db.documentTopicMapping.count({ where: { studentId: sid } }),
     // SIMULATION-UNIVERSE-1: scenario run history joins the delete preview.
     db.simulationRun.count({ where: { studentId: sid } }),
+    // TIS-1: studio audit events carry a plain actorId (no FK).
+    db.teacherIntelAuditEvent.count({ where: { actorId: sid } }),
   ])
 
   const account = await db.student.findUnique({
@@ -81,6 +83,7 @@ export async function GET() {
         { key: 'sessions', label: 'Active sessions (all devices)', count: sessions },
         { key: 'oauth', label: 'Linked Google identities', count: oauthIdentities },
         { key: 'privacy', label: 'Privacy/grievance requests', count: privacyRequests },
+        { key: 'classInsightsAudit', label: 'Class-insights access and consent audit events', count: tisAuditEvents },
       ],
       teacherProfileDeleted: true,
       requiresPassword: Boolean(account.passwordHash),
@@ -201,6 +204,10 @@ export async function POST(req: NextRequest) {
         await tx.classroomEvaluationJob.deleteMany({ where: { classSessionId: { in: ciClassIds } } })
       }
       await tx.classroomStudentSummary.deleteMany({ where: { booking: { studentId: student.id } } })
+      // TIS-1: Teacher Intelligence Studio — the audit events carry a plain
+      // actorId (no FK, the established audit-event pattern) and MUST be
+      // deleted explicitly; snapshots and plan items cascade via ClassSession.
+      await tx.teacherIntelAuditEvent.deleteMany({ where: { actorId: student.id } })
       // Legal acceptance/consent/OAuth/privacy-request rows all cascade from
       // the Student row (schema onDelete: Cascade).
       // Goals and sessions also cascade from the Student row — deleted above for clarity.

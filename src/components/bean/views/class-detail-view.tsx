@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { EmptyState } from '@/components/bean/empty-state'
 import { ClassroomEntryCard } from '@/components/bean/classroom/classroom-entry'
+import { ClassEvidenceConsentCard } from '@/components/bean/teacher-intelligence/class-evidence-consent-card'
 import { ReviewSection } from '@/components/bean/trust/review-section'
 import { QualityLine } from '@/components/bean/trust/quality-metrics'
 import { ReportClassDialog } from '@/components/bean/trust/report-class-dialog'
@@ -235,6 +236,11 @@ export function ClassDetailView({ classId }: { classId: string }) {
                   <p className="flex items-center gap-2 rounded-lg border border-success/40 bg-success/10 px-3 py-2 text-sm text-success">
                     <BadgeCheck className="h-4 w-4" aria-hidden /> Your seat is reserved{myBooking.status !== 'CONFIRMED' ? ` · ${myBooking.status.replace('_', ' ')}` : ''}
                   </p>
+
+                  {/* TIS-1: the learner alone decides whether their learning
+                      evidence contributes to this class's aggregate insights.
+                      No consent ⇒ zero contribution, honestly disclosed. */}
+                  <ClassEvidenceConsentCard />
                   {!started && (
                     <Button variant="outline" className="border-border text-muted-foreground hover:bg-elevated" onClick={() => setConfirmCancelBooking(true)}>
                       Cancel reservation

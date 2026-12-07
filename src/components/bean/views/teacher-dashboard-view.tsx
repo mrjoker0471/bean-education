@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { EmptyState } from '@/components/bean/empty-state'
 import { TeacherClassroomIntelligencePanel } from '@/components/bean/classroom-intelligence/teacher-ci-panel'
+import { TeacherClassEvidencePanel } from '@/components/bean/teacher-intelligence/class-evidence-panel'
 import { TeacherLiveClassButton } from '@/components/bean/classroom/classroom-entry'
 import { RatingStars } from '@/components/bean/trust/quality-metrics'
 import { api } from '@/lib/api'
@@ -244,6 +245,7 @@ function DashboardPanel({ onProfileChanged }: { onProfileChanged: () => void }) 
           <TabsTrigger value="classes">My classes</TabsTrigger>
           <TabsTrigger value="trust">Trust &amp; Quality</TabsTrigger>
           <TabsTrigger value="intelligence">Classroom Intelligence</TabsTrigger>
+          <TabsTrigger value="evidence">Class Evidence</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="mt-4">
@@ -260,6 +262,13 @@ function DashboardPanel({ onProfileChanged }: { onProfileChanged: () => void }) 
             evaluations. Advisory only; never modifies ratings or reviews. */}
         <TabsContent value="intelligence" className="mt-4">
           <TeacherClassroomIntelligencePanel />
+        </TabsContent>
+
+        {/* TIS-1: Class Learning Evidence — consent-gated, aggregate-first
+            view over the learning-evidence substrate. Counts and
+            distributions only; no per-learner record can be represented. */}
+        <TabsContent value="evidence" className="mt-4">
+          <TeacherClassEvidencePanel />
         </TabsContent>
 
         <TabsContent value="classes" className="mt-4">
