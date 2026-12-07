@@ -2546,6 +2546,64 @@
           }
         ]
       }
+    },
+    {
+      "id": "bean-futurepath-1",
+      "status": "PR_OPEN",
+      "title": "BEAN FUTUREPATH 1 — the seventh capability of the 2031 build order (\"BEAN FuturePath — learner-goal trajectories (current graph state → target) with honest gaps and realistic sequencing; preferences stay learner-stated, never inferred\"), implemented as ONE complete end-to-end vertical slice AFTER the mandatory pre-implementation audit (docs/BEAN-FUTUREPATH-1-AUDIT.md committed at 3ee3d82 BEFORE any application code: five subsystem audits on the verified base 4f4541f — goals/planning, Learning Intelligence Graph + Digital Twin, Proof/RIISHE/Simulation evidence, auth-consent-privacy-export-deletion contracts, career/TIS-1 UI conventions — 25-row gap matrix classifying existing/partial/missing/needs-hardening/out-of-scope, one disclosed out-of-scope defect (knowledge-map academic course picker examSlug/courseSlug mismatch — recorded for the owner, not fixed here, milestone-scoped discipline), vertical-slice decision + honesty/privacy mechanism table mapping every directive red line to a concrete mechanism). The chosen slice (highest-value confirmed gaps #10–#15 and #17 as one coherent capability): goals pinned to one curriculum scope (EXAM exam-slug | ACADEMIC course-slug) get learner-stated requirements over REAL catalogue nodes (chain-integrity resolved at add time via the buildTopicDetail pattern; unresolvable nodes refused, never invented; UNRESOLVED stays honestly UNMAPPED) + an honest per-requirement gap board classified ONLY by the existing twin classifier over the existing mastery rows (read-your-latest via the existing recompute engines; never a second mastery engine, never a score) + a deterministic fingerprinted trajectory sequenced by evidence discipline only (Stage 1 Repair: due revision / repeat gaps / regression → Stage 2 Establish evidence with the exact nextStepFor bank gates (practice >= 4, diagnostics >= 6, exam-only) → Stage 3 Strengthen → Stage 4 Demonstrate via the EXISTING proof flow (PROVE deep-links #/learning, gated on >= 1 verified bank question so it never recommends an action that would honestly refuse); MAINTAINED when an active proof already exists; NO_INSTRUMENT and UNMAPPED stay honest unknowns) + learner control over everything (reorder WITHIN a stage, dismiss/restore, pause/resume/complete/archive/delete, recompute on demand; controls carried across recomputation; every material change recorded). Stated-only goals (no mappable scope — incl. career-flavoured or free-form targets) work honestly with the full lifecycle and an explicit no-verified-mapping state; BEAN never invents requirements for them.",
+      "branch": "feat/bean-futurepath-1",
+      "baseMainSha": "4f4541fc793cc7a397f41d32ccca95a204db98ba",
+      "commits": [
+        "3ee3d82f823575fe00437721d15056414d44975c",
+        "0a6a6c013191958434a4e8ddf2dee4ad2173b78e",
+        "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c"
+      ],
+      "commitNotes": [
+        "3ee3d82 = the pre-code audit document (docs/BEAN-FUTUREPATH-1-AUDIT.md) — committed before any application code per the directive",
+        "0a6a6c0 = the complete implementation (45 files: one additive migration with four tables; pure deterministic engine; service + five API routes; four lifecycle-flow registrations; #/futurepath UI; 76 new tests; 14 genuine browser screenshots)",
+        "08dc79d = browser-evidence completion (the hub-desktop walkthrough screenshot re-captured after the first attempt used a relative path and failed before the file existed — disclosed in the commit message; same fixture guest, same viewport, pixel-verified non-blank)"
+      ],
+      "remoteFeatureSha": "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c",
+      "pushVerifiedAt": "2026-12-07 (git ls-remote independently verified byte-exact after the publication push: refs/heads/feat/bean-futurepath-1 = 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c = local HEAD; ordinary non-force push; the branch is new on the remote, created by this push)",
+      "finalMainSha": null,
+      "syncStatus": "AHEAD_ONLY",
+      "syncNote": "the branch carries the implementation + records commits ahead of main 4f4541f — the documented normal state for an OPEN implementation PR awaiting owner merge (docs/GIT-BRANCH-HYGIENE.md); no ledger entry claims these commits integrated",
+      "pr": {
+        "number": 103,
+        "state": "OPEN",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/103",
+        "headSha": "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c",
+        "baseSha": "4f4541fc793cc7a397f41d32ccca95a204db98ba",
+        "note": "exactly ONE implementation PR, created 2026-12-07 and left OPEN/UNMERGED for owner approval; the automation never merges; zero other PRs were open at creation (gh pr list verified empty before kickoff)",
+        "ciAtCreation": "both head runs verified SUCCESS to completion before PR creation: push 47767827025 + pull_request 47768691567 (gh API, exact head SHA 08dc79d)"
+      },
+      "ci": [
+        {
+          "runId": "47767827025",
+          "conclusion": "SUCCESS",
+          "subject": "push event on head 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c (publication push of feat/bean-futurepath-1) — verified to completion via gh API"
+        },
+        {
+          "runId": "47768691567",
+          "conclusion": "SUCCESS",
+          "subject": "pull_request event on PR #103 head 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c — verified to completion via gh API"
+        }
+      ],
+      "evidence": {
+        "tests": "bun test --isolate 2898 pass / 0 fail across 197 files at the implementation head 08dc79d (76 new FuturePath tests in 4 suites: engine 27 — classification via the twin classifier, stage ordering, fingerprint determinism/row-order independence, learner-control carry-over, bounded factual diff, banned-vocabulary scan; routes 28 — guard order, ownership 404/403 parity, CSRF source pins, zod 400s, caps 12/24, validated status-transition matrix, idempotent recompute (fingerprint match writes NOTHING), frozen-when-paused, step-control versioning with learner-action summaries, lifecycle structural pins incl. the no-mastery-leak battery; migration 6 — additive-only four-table structure, uniques, dual ownership; a11y 15 — mounted shells, >=44px targets, honest states, banned vocabulary, navigation registration). Pre-existing fixtures updated honestly for the new contract: learning-compat claim/export/delete fakeDb + FuturePath models, navigation menu union (+futurepath), OPS-2 migration-chain pins 37->38 (R2b) and applied-count 36->37 (R3), phase3d stubs for the four lifecycle registrations",
+        "lint": "bun run lint exit 0; bunx tsc --noEmit exit 0",
+        "build": "production build exit 0 (full route table incl. the five new FuturePath routes)",
+        "migration": "empty-DB deploy OK; existing-data preservation verified across the migration (legacy Student/StudyGoal/TopicMastery/Attempt/LearningTwinSnapshot/LearningProof/SimulationRun rows byte-identical after deploy; the one initial fixture miss was the test harness omitting a required column, corrected and disclosed); schema drift ZERO (prisma migrate diff --exit-code) on empty and post-migration DBs",
+        "browser": "14 genuine browser screenshots at docs/screenshots/bean-futurepath-1/ (desktop 1440x900 + mobile 390x844, pixel-verified non-blank): hub both viewports, gap board with honest categories + evidence numbers + why-this-step reasons, dismiss -> version 2 with the learner-action summary, pause/resume lifecycle, stated-only honest unmapped surface, requirement picker over the real catalogue, UI requirement-add with recomputed coverage (5 of 5), keyboard focus, first-use empty state, create dialog (stated + scope-mapping paths), created-goal empty-requirements state. The walkthrough exercised the REAL pipeline end-to-end: create -> add requirement -> trajectory v1 -> dismiss -> v2 -> pause -> resume; QA fixtures clearly labelled and confined to the isolated throwaway DB (scripts/seed-futurepath-qa.ts on file:/tmp/bfp-qa.db) — no fabricated records presented as learner data",
+        "disclosures": [
+          "two real defects were found and fixed during browser verification, each caught by the walkthrough and fixed at root cause: (1) loadEngineStates dropped verified-bank counts for topics with no mastery row (degrading never-attempted topics to NO_INSTRUMENT even when a verified instrument exists) — fixed with the buildTopicDetail/baseAcademicState fallback pattern; (2) reconcileTrajectory re-extracted controls from the previous version, discarding the caller-applied step control — fixed with an explicit controlsOverride parameter; (3) add-time node resolution queried by catalogue id while exam node segments carry slugs — fixed with a dedicated chain-based resolveNodeForAdd (buildTopicDetail pattern); (4) mutation bodies missing the guestId the body schemas require — client methods aligned with the established guestId-in-body convention",
+          "the knowledge-map academic course picker defect (examSlug vs courseSlug) found during the audit is DISCLOSED in docs/BEAN-FUTUREPATH-1-AUDIT.md and deliberately NOT fixed in this milestone (pre-existing LIF-1 surface; milestone-scoped discipline)"
+        ]
+      },
+      "statusNote": [
+        "PR_OPEN since 2026-12-07: the implementation PR #103 is awaiting OWNER approval; every machine-verifiable publication step is already done and recorded (base verified byte-exact at kickoff via ls-remote + CP-30 re-verification; branch pushed ordinary non-force; ls-remote byte-exact after the push; both head CI runs verified SUCCESS to completion on the exact SHA; zero other PRs open at creation). What remains for COMPLETE: the owner merges PR #103, post-merge main CI verifies SUCCESS on the merge commit, the dated closeout records land, and bun scripts/branch-health.mjs --gate bean-futurepath-1 is re-run at the integrated state",
+        "the two ledger-only deviations from the TIS-1 entry shape are deliberate and honest: finalMainSha is null until the owner merge produces one, and syncStatus is AHEAD_ONLY (the documented normal state for an OPEN implementation PR — the gate treats ahead-only branches carrying unclaimed-by-COMPLETE commits as notes, not blockers)"
+      ]
     }
   ],
   "branchReconciliation": {
