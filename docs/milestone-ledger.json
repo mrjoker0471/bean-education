@@ -2516,8 +2516,8 @@
         }
       ],
       "finalGate": {
-        "status": "PENDING",
-        "note": "bun scripts/branch-health.mjs --gate teacher-intelligence-studio-1 — the pre-merge run correctly reports the two owner-integration blocks (PR #101 still open; ledger status not yet integrated into main); the FINAL gate run happens at the integrated state after the owner merges (the SU1 terminal-closeout pattern)"
+        "status": "PASS",
+        "note": "bun scripts/branch-health.mjs --gate teacher-intelligence-studio-1 => VERDICT PASS (exit 0) at the integrated state origin/main e7cb3ad (ledger COMPLETE, local HEAD ee5727af4 = branch containing main plus the records chain riding records-only PR #102); the gate's two MANUAL items (gh unavailable inside the script) were machine-verified via authenticated gh in the same session: PR #101 MERGED by mrjoker0471 at 2026-12-07T04:14:58Z and all seven recorded CI runs verified to completion with their real conclusions (including the two disclosed records-head FAILURES 47746350255/47746354132); the branch ahead-only note is the records chain on PR #102 — ordinary in-flight work, non-blocking by design"
       },
       "evidence": {
         "tests": "bun test --isolate 2821 pass / 0 fail across 193 files at the implementation head 587af6d (60 new focused tests in 4 suites: migration empty-database path + existing-data preservation + schema-drift-zero; service honesty/isolation/integrity pins incl. zero-writes-to-learner-evidence-tables and cross-roster isolation (tis-l5 stays out of class A); route hardening incl. fail-closed 503 on session failure and 429 rate limits; UI source pins incl. the aggregate-only DTO contract)",
