@@ -39,9 +39,11 @@ describe('CI5 baseline: milestone ledger', () => {
     milestones: { id: string; status: string; syncStatus?: string; finalMainSha?: string | null; pr?: { number: number | null; state: string } | null; commits?: string[] }[]
   }
 
-  test('ledger has 46 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1 + list-filter-experience-1 + learning-intelligence-foundation-1 + learning-digital-twin-1 + proof-of-mastery-and-ability-1 + riishe-personal-learning-intelligence-1 + simulation-universe-1 + teacher-intelligence-studio-1)', () => {
-    expect(ledger.milestones.length).toBe(46)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(46)
+  test('ledger has 47 milestone entries with unique ids (29 pre-CI-7 + CI-7 + exam-lock-1 + exam-content-1 + branch-sync-1 + academic-catalog-1 + product-consolidation-1 + db-foundation-1-g0-phase1 + ops-publication-closeout-1 + upload-foundation-1 + api-surface-governance-1 + list-filter-experience-1 + learning-intelligence-foundation-1 + learning-digital-twin-1 + proof-of-mastery-and-ability-1 + riishe-personal-learning-intelligence-1 + simulation-universe-1 + teacher-intelligence-studio-1 + bean-futurepath-1)', () => {
+    // 46 -> 47: BEAN-FUTUREPATH-1 appended its honest PR_OPEN entry (the
+    // established honest-pin-update pattern, SU1 44->45 and TIS-1 45->46 precedents).
+    expect(ledger.milestones.length).toBe(47)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(47)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')
