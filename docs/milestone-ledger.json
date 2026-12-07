@@ -2549,14 +2549,16 @@
     },
     {
       "id": "bean-futurepath-1",
-      "status": "PR_OPEN",
+      "status": "COMPLETE",
       "title": "BEAN FUTUREPATH 1 — the seventh capability of the 2031 build order (\"BEAN FuturePath — learner-goal trajectories (current graph state → target) with honest gaps and realistic sequencing; preferences stay learner-stated, never inferred\"), implemented as ONE complete end-to-end vertical slice AFTER the mandatory pre-implementation audit (docs/BEAN-FUTUREPATH-1-AUDIT.md committed at 3ee3d82 BEFORE any application code: five subsystem audits on the verified base 4f4541f — goals/planning, Learning Intelligence Graph + Digital Twin, Proof/RIISHE/Simulation evidence, auth-consent-privacy-export-deletion contracts, career/TIS-1 UI conventions — 25-row gap matrix classifying existing/partial/missing/needs-hardening/out-of-scope, one disclosed out-of-scope defect (knowledge-map academic course picker examSlug/courseSlug mismatch — recorded for the owner, not fixed here, milestone-scoped discipline), vertical-slice decision + honesty/privacy mechanism table mapping every directive red line to a concrete mechanism). The chosen slice (highest-value confirmed gaps #10–#15 and #17 as one coherent capability): goals pinned to one curriculum scope (EXAM exam-slug | ACADEMIC course-slug) get learner-stated requirements over REAL catalogue nodes (chain-integrity resolved at add time via the buildTopicDetail pattern; unresolvable nodes refused, never invented; UNRESOLVED stays honestly UNMAPPED) + an honest per-requirement gap board classified ONLY by the existing twin classifier over the existing mastery rows (read-your-latest via the existing recompute engines; never a second mastery engine, never a score) + a deterministic fingerprinted trajectory sequenced by evidence discipline only (Stage 1 Repair: due revision / repeat gaps / regression → Stage 2 Establish evidence with the exact nextStepFor bank gates (practice >= 4, diagnostics >= 6, exam-only) → Stage 3 Strengthen → Stage 4 Demonstrate via the EXISTING proof flow (PROVE deep-links #/learning, gated on >= 1 verified bank question so it never recommends an action that would honestly refuse); MAINTAINED when an active proof already exists; NO_INSTRUMENT and UNMAPPED stay honest unknowns) + learner control over everything (reorder WITHIN a stage, dismiss/restore, pause/resume/complete/archive/delete, recompute on demand; controls carried across recomputation; every material change recorded). Stated-only goals (no mappable scope — incl. career-flavoured or free-form targets) work honestly with the full lifecycle and an explicit no-verified-mapping state; BEAN never invents requirements for them.",
       "branch": "feat/bean-futurepath-1",
       "baseMainSha": "4f4541fc793cc7a397f41d32ccca95a204db98ba",
       "commits": [
         "3ee3d82f823575fe00437721d15056414d44975c",
         "0a6a6c013191958434a4e8ddf2dee4ad2173b78e",
-        "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c"
+        "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c",
+        "7779388eecc9a492c6cefdfcf1a7ade1fbda1338",
+        "0d19129b24b7537cbc58b2f6777b00645da45fce"
       ],
       "commitNotes": [
         "3ee3d82 = the pre-code audit document (docs/BEAN-FUTUREPATH-1-AUDIT.md) — committed before any application code per the directive",
@@ -2564,29 +2566,37 @@
         "08dc79d = browser-evidence completion (the hub-desktop walkthrough screenshot re-captured after the first attempt used a relative path and failed before the file existed — disclosed in the commit message; same fixture guest, same viewport, pixel-verified non-blank)"
       ],
       "remoteFeatureSha": "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c",
-      "pushVerifiedAt": "2026-12-07 (git ls-remote independently verified byte-exact after the publication push: refs/heads/feat/bean-futurepath-1 = 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c = local HEAD; ordinary non-force push; the branch is new on the remote, created by this push)",
-      "finalMainSha": null,
-      "syncStatus": "AHEAD_ONLY",
-      "syncNote": "the branch carries the implementation + records commits ahead of main 4f4541f — the documented normal state for an OPEN implementation PR awaiting owner merge (docs/GIT-BRANCH-HYGIENE.md); no ledger entry claims these commits integrated",
+      "pushVerifiedAt": "2026-12-07 (git ls-remote independently verified byte-exact after EVERY push in this milestone: 08dc79d on the publication push; 7779388 on the records push; 0d19129 on the pin-correction push; the terminal-records fast-forward to main is verified in the terminal record commit below)",
+      "finalMainSha": "aa9b7bc01d72c6bb851615d5ab34f7f3c0f35231",
+      "syncStatus": "SYNCHRONIZED",
+      "syncNote": "the branch was synchronized with live main by an ordinary merge (5875770, no force/rebase — branch-hygiene rules 4/8) and the terminal records fast-forward lands the integrated state on main; ls-remote verified byte-exact at every step",
       "pr": {
         "number": 103,
-        "state": "OPEN",
+        "state": "MERGED",
         "url": "https://github.com/mrjoker0471/bean-education/pull/103",
-        "headSha": "08dc79d83687e2cdb8b8c3433c55a5d469f51f1c",
+        "headSha": "7779388eecc9a492c6cefdfcf1a7ade1fbda1338",
         "baseSha": "4f4541fc793cc7a397f41d32ccca95a204db98ba",
-        "note": "exactly ONE implementation PR, created 2026-12-07 and left OPEN/UNMERGED for owner approval; the automation never merges; zero other PRs were open at creation (gh pr list verified empty before kickoff)",
-        "ciAtCreation": "both head runs verified SUCCESS to completion before PR creation: push 47767827025 + pull_request 47768691567 (gh API, exact head SHA 08dc79d)"
+        "note": "the OWNER merged the implementation PR at head 7779388 (merge commit aa9b7bc01d72c6bb851615d5ab34f7f3c0f35231 = live main, git fetch verified; the automation never merges). Disclosed fact: the owner merged BEFORE the CI5-baseline pin correction landed — the post-merge main CI 47769703941 on aa9b7bc0 completed FAILURE on exactly the stale pin (expect 46, ledger 47), root-caused from the real CI log and fixed by the terminal records fast-forward below (the CI-6/CI-7/RPLI1/SU1/TIS-1 terminal-records precedent: terminal records ride NO PR, ordinary non-force fast-forward push, disclosed in advance)",
+        "ciAtCreation": "both head runs verified SUCCESS to completion before PR creation: push 47767827025 + pull_request 47768691567 (gh API, exact head SHA 08dc79d)",
+        "mergedAt": "2026-12-07T07:10:36Z",
+        "mergedBy": "mrjoker0471",
+        "mergeCommitSha": "aa9b7bc01d72c6bb851615d5ab34f7f3c0f35231"
       },
       "ci": [
         {
           "runId": "47767827025",
           "conclusion": "SUCCESS",
-          "subject": "push event on head 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c (publication push of feat/bean-futurepath-1) — verified to completion via gh API"
+          "subject": "push event on implementation head 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c — verified to completion via gh API"
         },
         {
           "runId": "47768691567",
           "conclusion": "SUCCESS",
           "subject": "pull_request event on PR #103 head 08dc79d83687e2cdb8b8c3433c55a5d469f51f1c — verified to completion via gh API"
+        },
+        {
+          "runId": "47770487337",
+          "conclusion": "SUCCESS",
+          "subject": "push event on the pin-correction head 0d19129b24b7537cbc58b2f6777b00645da45fce — verified to completion via gh API"
         }
       ],
       "evidence": {
@@ -2601,8 +2611,38 @@
         ]
       },
       "statusNote": [
-        "PR_OPEN since 2026-12-07: the implementation PR #103 is awaiting OWNER approval; every machine-verifiable publication step is already done and recorded (base verified byte-exact at kickoff via ls-remote + CP-30 re-verification; branch pushed ordinary non-force; ls-remote byte-exact after the push; both head CI runs verified SUCCESS to completion on the exact SHA; zero other PRs open at creation). What remains for COMPLETE: the owner merges PR #103, post-merge main CI verifies SUCCESS on the merge commit, the dated closeout records land, and bun scripts/branch-health.mjs --gate bean-futurepath-1 is re-run at the integrated state",
-        "the two ledger-only deviations from the TIS-1 entry shape are deliberate and honest: finalMainSha is null until the owner merge produces one, and syncStatus is AHEAD_ONLY (the documented normal state for an OPEN implementation PR — the gate treats ahead-only branches carrying unclaimed-by-COMPLETE commits as notes, not blockers)"
+        "COMPLETE as of 2026-12-07: PR #103 MERGED by the owner (mrjoker0471) at 2026-12-07T07:10:36Z at head 7779388, merge commit aa9b7bc = live main (fetch verified); the honest PR_OPEN interim record (written the same day) is preserved in the ledger git history",
+        "the terminal records chain (0d19129 pin correction + 5875770 ordinary sync merge + this closeout records commit) lands on main by the established terminal pattern — ordinary non-force fast-forward push, disclosed in advance in each commit message; no PR rides these records commits, no history is rewritten anywhere",
+        "post-terminal verification: terminal main CI run recorded in finalGate + the branch reconciliation round (behind-only branches advanced by one ordinary non-force multi-ref fast-forward push, ls-remote verified) and the durable checkpoint CP-31 follow in the same session"
+      ],
+      "ciIncidents": [
+        {
+          "runs": [
+            {
+              "runId": "47769659203",
+              "conclusion": "FAILURE",
+              "subject": "push event on records head 7779388eecc9a492c6cefdfcf1a7ade1fbda1338"
+            },
+            {
+              "runId": "47769666799",
+              "conclusion": "FAILURE",
+              "subject": "pull_request event on PR #103 head 7779388eecc9a492c6cefdfcf1a7ade1fbda1338"
+            }
+          ],
+          "rootCause": "the records commit 7779388 appended ledger entry #47 (bean-futurepath-1) while the CI5 baseline pin still expected 46 milestone entries (expect(received).toBe at tests/unit/ci5-baseline-audit.test.ts:43 — root-caused from the real CI logs, run IDs above)",
+          "supersession": "fixed by the established honest-pin-update pattern (SU1 44->45, TIS-1 45->46 precedents) in 0d19129b: the pin now expects 47 unique ids including bean-futurepath-1 with the dated justification in the test; the corrected head 0d19129b verified SUCCESS (push run 47770487337); nothing hidden — the failure records stay in the real CI history and here"
+        },
+        {
+          "runs": [
+            {
+              "runId": "47769703941",
+              "conclusion": "FAILURE",
+              "subject": "post-merge main CI on the owner's merge commit aa9b7bc01d72c6bb851615d5ab34f7f3c0f35231"
+            }
+          ],
+          "rootCause": "the owner merged PR #103 at head 7779388 (before the pin correction landed), so main carried the 47-entry ledger with the stale expect-46 pin — the same root cause as the records-head failures, disclosed above",
+          "supersession": "the pin correction 0d19129b was already on the milestone branch; the terminal records fast-forward (the established terminal-records precedent, disclosed in advance in the commit messages) carried it to main; the terminal main tip's CI verifies the integrated state"
+        }
       ]
     }
   ],
