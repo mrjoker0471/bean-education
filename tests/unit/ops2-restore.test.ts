@@ -124,7 +124,7 @@ describe('OPS-2 restore drill happy path', () => {
     expect(byId.get('db-file-references')?.detail).toContain('2 upload(s) + 1 ACTIVE evidence file(s)')
   })
 
-  it('R2b: the drill fixture used the REAL migration chain (37 migration directories)', () => {
+  it('R2b: the drill fixture used the REAL migration chain (38 migration directories)', () => {
     expect(happyDrill.ok).toBe(true)
     // The standalone fixture (same builder, same chain) proves 34/34 — the
     // drill's own fixture was cleaned up with its workRoot, as designed.
@@ -136,8 +136,8 @@ describe('OPS-2 restore drill happy path', () => {
     // the count tracks the real chain, never a hard-coded constant elsewhere.)
     const applied = verifyMigrationHistory(fixture.dbPath, projectRoot)
     expect(applied.ok).toBe(true)
-    expect(applied.expectedCount).toBe(37)
-    expect(applied.appliedCount).toBe(37)
+    expect(applied.expectedCount).toBe(38)
+    expect(applied.appliedCount).toBe(38)
   })
 })
 
@@ -153,7 +153,7 @@ describe('OPS-2 migration-history verification', () => {
     const result = verifyMigrationHistory(doctored, projectRoot)
     expect(result.ok).toBe(false)
     expect(result.missing).toContain('20261118000000_baseline')
-    expect(result.appliedCount).toBe(36)
+    expect(result.appliedCount).toBe(37)
   })
 
   it('R3: an extra applied-migration row (not in the chain) is detected', async () => {

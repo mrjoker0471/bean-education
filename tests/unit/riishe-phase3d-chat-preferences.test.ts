@@ -202,6 +202,13 @@ const fakeDb = {
   // SIMULATION-UNIVERSE-1: scenario runs join the claim like every other
   // learner-owned table.
   simulationRun: crudFor('simulationRun', () => [], () => undefined),
+  // BEAN-FUTUREPATH-1: stated goals, requirements, trajectory versions and the
+  // goal event log join the claim/export/delete flows — stub them so the shared
+  // transaction stays on its happy path.
+  futurePathGoal: crudFor('futurePathGoal', () => [], () => undefined),
+  futurePathRequirement: crudFor('futurePathRequirement', () => [], () => undefined),
+  futurePathTrajectory: crudFor('futurePathTrajectory', () => [], () => undefined),
+  futurePathGoalEvent: crudFor('futurePathGoalEvent', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')

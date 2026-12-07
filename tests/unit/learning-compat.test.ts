@@ -36,12 +36,18 @@ const state = {
   documentMappings: new Map<string, Record<string, unknown>>(),
   // SIMULATION-UNIVERSE-1: scenario run history (claim / export / delete flows).
   simulationRuns: new Map<string, Record<string, unknown>>(),
+  // BEAN-FUTUREPATH-1: stated goals + requirements + trajectory versions +
+  // goal events (claim / export / delete flows).
+  futurePathGoals: new Map<string, Record<string, unknown>>(),
+  futurePathRequirements: new Map<string, Record<string, unknown>>(),
+  futurePathTrajectories: new Map<string, Record<string, unknown>>(),
+  futurePathGoalEvents: new Map<string, Record<string, unknown>>(),
   files: [] as { storedPath: string }[],
 }
 
 function resetState() {
   state.student = null
-  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns'] as const) {
+  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns', 'futurePathGoals', 'futurePathRequirements', 'futurePathTrajectories', 'futurePathGoalEvents'] as const) {
     ;(state as unknown as Record<string, Map<string, Record<string, unknown>>>)[key].clear()
   }
   state.files = []
@@ -104,6 +110,11 @@ const fakeDb = {
   documentTopicMapping: { ...stampableModel('documentMappings'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('documentMappings').findMany({ where }) },
   // SIMULATION-UNIVERSE-1: scenario runs join the claim/export/purge flows.
   simulationRun: { ...stampableModel('simulationRuns'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('simulationRuns').findMany({ where }) },
+  // BEAN-FUTUREPATH-1: the whole goal history joins the claim/export/purge flows.
+  futurePathGoal: { ...stampableModel('futurePathGoals'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('futurePathGoals').findMany({ where }) },
+  futurePathRequirement: { ...stampableModel('futurePathRequirements') },
+  futurePathTrajectory: { ...stampableModel('futurePathTrajectories') },
+  futurePathGoalEvent: { ...stampableModel('futurePathGoalEvents') },
   studyPlanTask: { ...stampableModel('planTasks'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('planTasks').findMany({ where }) },
   revisionScheduleItem: { ...stampableModel('revision'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('revision').findMany({ where }) },
   mistakeRecord: { ...stampableModel('mistakes'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('mistakes').findMany({ where }) },
@@ -217,7 +228,7 @@ describe('claim-guest — learning rows join the claim', () => {
     const res = await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.claims.learningRows).toBe(10) // m1, p1, r1, k1, la1, am1, ts1, pr1, dm1, sr1 — NOT m2
+    expect(dto.claims.learningRows).toBe(10) // m1, p1, r1, k1, la1, am1, ts1, pr1, dm1, sr1 — NOT m2 (no FuturePath rows exist in this fixture)
     for (const [name, id] of [['mastery', 'm1'], ['planTasks', 'p1'], ['revision', 'r1'], ['mistakes', 'k1'], ['actions', 'la1'], ['academicMastery', 'am1'], ['twinSnapshots', 'ts1'], ['proofs', 'pr1'], ['documentMappings', 'dm1'], ['simulationRuns', 'sr1']] as const) {
       expect(mapOf(name).get(id)!.studentId).toBe(STUDENT.id)
       expect(mapOf(name).get(id)!.guestId).toBe(GUEST) // guestId is never rewritten

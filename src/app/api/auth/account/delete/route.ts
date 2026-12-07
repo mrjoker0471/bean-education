@@ -20,7 +20,7 @@ export async function GET() {
   const [
     documents, attempts, chatTurns, goals, studio, research, researchCandidates,
     tests, mastery, planTasks, revisionItems, mistakes, actions, explanations,
-    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents,
+    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents, fpGoalRows,
   ] = await Promise.all([
     db.studyDocument.count({ where: { studentId: sid } }),
     db.attempt.count({ where: { studentId: sid } }),
@@ -57,6 +57,9 @@ export async function GET() {
     db.simulationRun.count({ where: { studentId: sid } }),
     // TIS-1: studio audit events carry a plain actorId (no FK).
     db.teacherIntelAuditEvent.count({ where: { actorId: sid } }),
+    // BEAN-FUTUREPATH-1: learner-stated goals join the delete preview (their
+    // requirements, trajectories and events go with them).
+    db.futurePathGoal.count({ where: { studentId: sid } }),
   ])
 
   const account = await db.student.findUnique({
@@ -76,7 +79,7 @@ export async function GET() {
         { key: 'studio', label: 'Learning Studio activities', count: studio },
         { key: 'research', label: 'Riishe research sessions and PYQ candidates', count: research + researchCandidates },
         { key: 'tests', label: 'Riishe practice sets', count: tests },
-        { key: 'learning', label: 'Mastery, plans, revision, mistakes, actions, proofs, document mappings and scenario runs', count: mastery + planTasks + revisionItems + mistakes + actions + goals + twinSnapshots + proofs + documentMappings + simulationRuns },
+        { key: 'learning', label: 'Mastery, plans, revision, mistakes, actions, proofs, document mappings, scenario runs and FuturePath goals', count: mastery + planTasks + revisionItems + mistakes + actions + goals + twinSnapshots + proofs + documentMappings + simulationRuns + fpGoalRows },
         { key: 'teach', label: 'Bookings, reviews, complaints and appeals', count: bookings + reviews + complaints + appeals },
         { key: 'institution', label: 'Institution memberships and submissions', count: memberships + submissions },
         { key: 'career', label: 'Career applications (profile is deleted with the account)', count: careerRows },
@@ -186,6 +189,12 @@ export async function POST(req: NextRequest) {
       // Deleting documents cascades RiisheTests and RiisheQuestions (schema onDelete).
       await tx.riisheTest.deleteMany({ where: { studentId: student.id } })
       await tx.studyDocument.deleteMany({ where: { studentId: student.id } })
+      // BEAN-FUTUREPATH-1: stated goals and their children leave with the
+      // account (requirements, trajectories, event log first — plain refs).
+      await tx.futurePathGoalEvent.deleteMany({ where: { studentId: student.id } })
+      await tx.futurePathTrajectory.deleteMany({ where: { studentId: student.id } })
+      await tx.futurePathRequirement.deleteMany({ where: { studentId: student.id } })
+      await tx.futurePathGoal.deleteMany({ where: { studentId: student.id } })
       await tx.studyGoal.deleteMany({ where: { studentId: student.id } })
       await tx.session.deleteMany({ where: { studentId: student.id } })
       // OAuth identity links are removed explicitly for auditability (they also

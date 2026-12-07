@@ -3192,3 +3192,113 @@ model TeacherIntelAuditEvent {
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
 }
+
+// ─── BEAN FUTUREPATH 1 (BFP-1): learner-stated goal trajectories ──────────────
+// The FuturePath relationship: CURRENT VERIFIED LEARNING STATE → LEARNER-STATED
+// TARGET → HONEST GAP → REALISTIC SEQUENCE → ACTIONABLE NEXT STEPS.
+//
+// Honesty rules (docs/BEAN-FUTUREPATH-1-AUDIT.md §4):
+//   • Goals, motivations, outcome notes and deadlines are LEARNER-STATED facts —
+//     nothing is ever inferred into them.
+//   • Requirements are learner-stated over domain-qualified graph nodes; the
+//     system never invents equivalences or prerequisites.
+//   • Evidence state per requirement is a READ-ONLY classification of the
+//     existing mastery tables through the twin classifier — FuturePath never
+//     computes mastery and never stores a score of its own.
+//   • Trajectories are deterministic, versioned and fingerprinted with the
+//     twin's canonical-JSON recipe; an identical recomputation writes nothing.
+//   • No percentages, no readiness scores, no predicted dates, no probabilities.
+//   • Private to the learner: no teacher, institution or aggregate surface reads
+//     these tables in this milestone.
+model FuturePathGoal {
+  id           String    @id @default(cuid())
+  guestId      String
+  studentId    String?
+  title        String // the learner's own target statement (3–140 chars)
+  motivation   String? // the learner's own "why" (bounded, optional)
+  outcomeNote  String? // the learner's own measurable-outcome description (bounded, optional)
+  targetDate   DateTime? // optional learner-stated deadline — surfaced as arithmetic only
+  // EXAM | ACADEMIC | null — null means a stated-only goal with no verified
+  // mapping surface yet (honest, unmapped; lifecycle still fully works).
+  domain       String?
+  scopeKey     String? // exam slug (EXAM) | course slug (ACADEMIC)
+  scopeLabel   String? // display snapshot at creation time
+  // ACTIVE | PAUSED | COMPLETED | ARCHIVED — transitions validated server-side
+  status       String    @default("ACTIVE")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  pausedAt     DateTime?
+  completedAt  DateTime?
+  archivedAt   DateTime?
+
+  @@index([guestId, status])
+  @@index([studentId, status])
+}
+
+// One learner-stated requirement: "this goal needs this concept". The learner
+// asserts it — the system only verifies that the referenced node exists in the
+// catalogue (chain-integrity check at read time, never at write-trust time).
+// nodeId/refId are plain references (no FK) so requirements survive catalogue
+// edits and surface honestly as UNRESOLVED instead of breaking.
+model FuturePathRequirement {
+  id        String   @id @default(cuid())
+  guestId   String
+  studentId String?
+  goalId    String // plain FuturePathGoal reference (rows deleted with the goal)
+  domain    String // EXAM | ACADEMIC — must match the goal's domain
+  nodeId    String // domain-qualified graph node id at TOPIC depth
+  refId     String // resolved catalogue topic id at add time (re-verified at read)
+  source    String   @default("LEARNER_STATED") // the only source in BFP-1
+  sortOrder Int      @default(0) // stable secondary ordering (insertion order)
+  createdAt DateTime @default(now())
+
+  @@unique([goalId, nodeId])
+  @@index([guestId, goalId])
+  @@index([studentId, goalId])
+}
+
+// One version of the deterministic goal trajectory. Same recipe as
+// LearningTwinSnapshot: canonical JSON + sha256 fingerprint; `version`
+// increments ONLY when the fingerprint genuinely changes; identical
+// recomputation writes NOTHING; learner step controls (dismissals, reordering)
+// are carried through recomputation and every material change is explained in
+// changeSummaryJson. Fully re-derivable derived state — droppable without loss.
+model FuturePathTrajectory {
+  id                   String   @id @default(cuid())
+  guestId              String
+  studentId            String?
+  goalId               String // plain FuturePathGoal reference
+  version              Int      @default(1) // increments only when the fingerprint changes
+  stateJson            String // canonical JSON of the deterministic trajectory state
+  stateFingerprint     String // sha256 over the canonical state JSON (twin recipe)
+  previousFingerprint  String? // fingerprint this version superseded (null for v1)
+  changeSummaryJson    String? // factual transition record at supersede time
+  twinSchemaVersion    Int // twin schema version recorded at computation time
+  twinAlgorithmVersion Int // twin algorithm version recorded at computation time
+  twinSnapshotVersion  Int? // the verified twin snapshot version this trajectory was computed from
+  twinStateFingerprint String? // that snapshot's fingerprint (the Proof twinContext anchor precedent)
+  computedAt           DateTime @default(now()) @updatedAt
+
+  @@unique([goalId, version])
+  @@index([guestId, goalId])
+  @@index([studentId, goalId])
+}
+
+// Append-only material-change log for the goal (lifecycle transitions, stated
+// edits, requirement add/remove). Written inside the state-change transaction,
+// never updated, deleted only with the goal/account — the TeachAuditEvent /
+// TeacherIntelAuditEvent pattern, learner-owned.
+// kinds: CREATED | STATED_EDITED | REQUIREMENT_ADDED | REQUIREMENT_REMOVED |
+//        STATUS_CHANGED
+model FuturePathGoalEvent {
+  id         String   @id @default(cuid())
+  guestId    String
+  studentId  String?
+  goalId     String
+  kind       String
+  detailJson String?
+  createdAt  DateTime @default(now())
+
+  @@index([goalId, createdAt])
+  @@index([guestId, goalId])
+}

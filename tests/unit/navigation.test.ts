@@ -102,7 +102,8 @@ describe('navigation — My Learning grouping (F6 compact signed-in nav)', () =>
   it('the trigger owns exactly the union of its menu items', () => {
     const menuViews = [...collectActiveViews(MY_LEARNING_MENU)].sort()
     expect([...MY_LEARNING_TRIGGER.activeFor].sort()).toEqual(menuViews)
-    expect(menuViews).toEqual(['goals', 'learning', 'materials', 'progress', 'workspace'])
+    // BEAN-FUTUREPATH-1 adds the FuturePath entry (hub + goal deep link).
+    expect(menuViews).toEqual(['futurepath', 'futurepath-goal', 'goals', 'learning', 'materials', 'progress', 'workspace'])
   })
 
   it('every menu item hash parses (dropdown content never dead-ends)', () => {
@@ -172,7 +173,7 @@ describe('navigation — coverage', () => {
       'institution-group', 'career', 'career-profile', 'career-portfolio',
       'career-applications', 'career-employer', 'career-employer-org',
       'teach-review', 'admin-trust', 'admin-ci5-reviewers', 'admin-organizations',
-      'admin-career', 'onboarding', 'learning',
+      'admin-career', 'onboarding', 'learning', 'futurepath', 'futurepath-goal',
     ])
     for (const view of ownedAdmin) {
       if (guestSignedInOnly.has(view)) continue
