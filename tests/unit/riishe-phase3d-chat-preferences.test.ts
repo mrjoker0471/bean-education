@@ -251,6 +251,10 @@ const fakeDb = {
   classroomEvaluationReport: { findMany: async () => [] },
   classroomStudentSummary: { findMany: async () => [] },
   classroomEvaluationDispute: { findMany: async () => [] },
+  // TIS-1: Teacher Intelligence Studio export domains (empty stubs).
+  classroomReteachItem: { findMany: async () => [] },
+  classroomEvidenceSnapshot: { findMany: async () => [] },
+  teacherIntelAuditEvent: { findMany: async () => [] },
   classBooking: { findMany: async () => [] },
   classReview: { findMany: async () => [] },
   teachComplaint: { findMany: async () => [] },

@@ -665,6 +665,10 @@ model ClassSession {
   // BEAN Classroom Intelligence (CI-3D): observer sessions across this class's
   // live sessions (one per live session — enforced by the unique FK there).
   observerSessions       ClassroomObserverSession[]
+  // BEAN Teacher Intelligence Studio (TIS-1): idempotent per-day aggregate
+  // snapshots + the teacher-owned reteach plan for this class.
+  evidenceSnapshots      ClassroomEvidenceSnapshot[]
+  reteachItems           ClassroomReteachItem[]
   // BEAN Institution (Phase 7): private institution classes. Nullable + safe
   // defaults — every existing class stays PUBLIC and unchanged.
   audience               String?                    @default("PUBLIC") // PUBLIC | ORGANIZATION | GROUP
@@ -3090,4 +3094,101 @@ model SimulationRun {
   @@index([guestId, status, updatedAt])
   @@index([studentId, status])
   @@index([scenarioId])
+}
+
+// ─── Teacher Intelligence Studio 1 (TIS-1) ───────────────────────────────────
+// Consent-gated, aggregate-first classroom learning evidence. Every payload a
+// teacher receives carries COUNTS and DISTRIBUTIONS only — no per-learner row,
+// identifier or state can be represented in these tables or the service DTOs
+// (pinned by tests). Learner evidence contributes only while the learner holds
+// the CLASSROOM_LEARNING_EVIDENCE_SHARE consent purpose (ConsentRecord) and
+// their claim-linked studentId is on the class roster; withdrawal stops
+// future aggregation immediately. Mastery rows are READ here, never recomputed
+// and never written — no second mastery engine.
+
+// One idempotent per-day aggregate snapshot per class — the raw material for
+// classroom learning trends over time. Written on read ONLY when the computed
+// fingerprint genuinely changes (the LearningTwinSnapshot precedent); an
+// identical recomputation writes NOTHING. Dropping snapshots loses nothing
+// that is not re-derivable from live evidence.
+model ClassroomEvidenceSnapshot {
+  id             String      @id @default(cuid())
+  classSessionId String
+  // Day key in the product timezone (Asia/Kolkata), "YYYY-MM-DD" — one row per
+  // class per day, upserted idempotently.
+  dayKey         String
+  // Aggregate coverage counters: roster size, consented learners, learners with
+  // linked evidence, topics with/without/insufficient evidence, total distinct
+  // evidence. Counts and distributions ONLY — structurally no per-learner rows.
+  coverageJson   String
+  // Per-topic aggregates: band distribution, evidence-weighted accuracy
+  // (Σ correctDistinct / Σ evidenceQuestions — never averaged), evidence
+  // quantity, verified bank. Counts ONLY.
+  topicJson      String
+  // Participation (attendance states) + activity (submitted attempts, active
+  // learners) — aggregate counts, kept visibly separate from mastery state.
+  activityJson   String
+  // Aggregate Simulation Universe decision-quality roll-ups for scenarios with
+  // completed runs among consented learners (null when none). Tier counts only,
+  // with the not-mastery note carried.
+  simulationJson String?
+  // sha256 of the canonical aggregate — identical evidence ⇒ identical
+  // fingerprint ⇒ no write (no version churn).
+  fingerprint    String
+  computedAt     DateTime    @updatedAt
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+
+  @@unique([classSessionId, dayKey])
+  @@index([classSessionId, computedAt])
+}
+
+// One teacher-owned intervention-planning item per (class, catalogue topic).
+// Topics enter the plan ONLY from the evidence-backed priority list (never
+// free-typed); topicRefId is FK-less so catalogue edits never orphan the plan
+// (DocumentTopicMapping precedent) and topicLabel is a display snapshot.
+// Status lifecycle: PLANNED → COMPLETED | DISMISSED. Dismissal is a
+// teacher-controlled workflow, persisted, never a deletion of evidence.
+model ClassroomReteachItem {
+  id              String       @id @default(cuid())
+  classSessionId  String
+  // The owning teacher's Student.id — used for ownership checks and explicit
+  // deletion on account deletion (FK-less audit-style column).
+  teacherStudentId String
+  domain          String // EXAM | ACADEMIC (mirrors the graph domains)
+  topicRefId      String // FK-less catalogue topic ref (TopicMastery.topicId / academicTopicId)
+  topicLabel      String // display snapshot at plan time
+  position        Int // teacher-ordered position (1-based; reordering is a server-side list rewrite)
+  note            String? // the teacher's own planning note (bounded)
+  // PLANNED | COMPLETED | DISMISSED
+  status          String       @default("PLANNED")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  completedAt     DateTime?
+  classSession    ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+
+  @@unique([classSessionId, domain, topicRefId])
+  @@index([teacherStudentId, status])
+}
+
+// Append-only audit events for the Teacher Intelligence Studio, following the
+// established per-domain audit-event pattern (TeachAuditEvent /
+// ClassroomDisputeEvent): written inside the state-change transaction where one
+// exists, never updated, never deleted except by the actor's own account
+// deletion (the classroomEvaluationDispute FK-less-delete precedent).
+// entityType: CLASS_SESSION | RETEACH_ITEM | CONSENT
+// actions: ACCESS_CLASS_EVIDENCE | PLAN_ITEM_ADDED | PLAN_ITEM_UPDATED |
+//          PLAN_ITEM_COMPLETED | PLAN_ITEM_DISMISSED | PLAN_REORDERED |
+//          CONSENT_GRANTED | CONSENT_WITHDRAWN
+model TeacherIntelAuditEvent {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  actorId    String // Student.id at action time — personal column, deleted with the account
+  actorRole  String // role held at action time (STUDENT | PYQ_CURATOR | ADMIN)
+  action     String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
 }

@@ -316,3 +316,19 @@ facts recorded through the GitHub API, `git fetch`/`git ls-remote` and
 | Milestone (2026-12-07, terminal closeout) | Branch | PRs | Final integrated main tip | Status |
 |---|---|---|---|---|
 | Simulation Universe 1 | feat/simulation-universe-1 | #99 (implementation, created AND merged by the owner 2026-12-07T01:13:32Z, merge `bef4eb47`) + #100 (records-only finalization, MERGED by the owner 2026-12-07T01:57:54Z, merge `b57ee78e` = live main) | `b57ee78e` | COMPLETE (terminal closeout: all 8 recorded commits ancestors of main `b57ee78e26e4dc4ba54760f187d2cbcae83d52dc`; seven real CI runs all SUCCESS incl. post-merge main 47732391117 on the exact merge SHA; branch reconciliation terminal round 65/65 at `b57ee78e`, 0 mismatches; fresh gate VERDICT PASS at the final integrated state; durable checkpoint CP-29 follows) |
+
+## Teacher Intelligence Studio 1 (2026-12-07, publication record — awaiting owner merge)
+
+- **SU1 closeout verified FIRST (the owner's TIS-1 Phase 0):** PR #99 MERGED (merge `bef4eb47`) + PR #100 MERGED (merge `b57ee78e`) gh-API verified; post-merge main CI 47732391117 completed SUCCESS on exactly `b57ee78e`; main CI 47736123006 SUCCESS on the final integrated tip `2a7fd1b0`; `--gate simulation-universe-1` ⇒ VERDICT PASS (exit 0) at the final integrated state; ledger entry COMPLETE; checkpoint CP-29 re-verified (sha256 byte-exact with the manifest, bundle verify OK).
+- **Audit-first preserved:** the mandatory pre-implementation audit `91015152` (25-row gap matrix, hard privacy requirements, integrity commitments) was recorded BEFORE any code; this session CONTINUED the prior session's uncommitted implementation instead of rebuilding it.
+- **PUSHED + INDEPENDENTLY VERIFIED:** branch `feat/teacher-intelligence-studio-1` pushed ordinary non-force; `git ls-remote` byte-exact at `587af6d`; `origin/main` untouched at `2a7fd1b0`.
+- **EXACTLY ONE PR, OPEN/UNMERGED:** https://github.com/mrjoker0471/bean-education/pull/101 — implementation PR awaiting OWNER approval; the automation never merges.
+- **CI VERIFIED to completion on the exact head (gh API):** 47745206165 (push) SUCCESS + 47745256819 (pull_request) SUCCESS on `587af6d`.
+- **Validation:** bun test --isolate 2821 pass / 0 fail across 193 files; lint + tsc + production build exit 0; migration empty-DB + existing-data preservation + schema-drift-zero; 14 genuine browser-acceptance screenshots (desktop 1440×900 + mobile 390×844) pixel-verified.
+- **Integrity:** CI-1..CI-7 untouched byte-for-byte; mastery tables READ-ONLY (zero-writes battery); no second mastery engine; aggregate-first by construction; student ownership preserved (export v2 + transactional deletion extended).
+- **Disclosed session facts:** base delta `b57ee78e`→`2a7fd1b0` is docs-only (ancestry-proven, audit §0); a concurrent-writer anomaly in the shared sandbox wrote 14 uncommitted walkthrough screenshots (preserved off-repo, never committed, zero git/ledger/remote effects); the uncapped tsc process was OOM-killed twice in the 4-GB sandbox and completed cleanly with a capped heap.
+- **Remaining requirement:** OWNER merge of PR #101, then branch synchronization + fresh gate at the integrated state + durable checkpoint (the SU1 terminal-closeout pattern).
+
+| Milestone (2026-12-07, publication record) | Branch | PR | Head | Status |
+|---|---|---|---|---|
+| Teacher Intelligence Studio 1 | feat/teacher-intelligence-studio-1 | #101 (OPEN, awaiting owner merge) | `587af6d` (CI 47745206165 + 47745256819 SUCCESS) | PUBLISHED_AWAITING_OWNER_MERGE |

@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -286,6 +286,20 @@ export async function GET(_req: NextRequest) {
           events: { orderBy: { createdAt: 'asc' }, select: { action: true, detail: true, actorRole: true, createdAt: true } },
         },
       }),
+      // TIS-1: the teacher's own reteach-plan items for their classes.
+      db.classroomReteachItem.findMany({
+        where: { teacherStudentId: student.id },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, classSessionId: true, domain: true, topicRefId: true, topicLabel: true, position: true, note: true, status: true, createdAt: true, updatedAt: true, completedAt: true },
+      }),
+      // TIS-1: per-day aggregate snapshots of the teacher's classes (counts only).
+      db.classroomEvidenceSnapshot.findMany({
+        where: { classSession: { teacherProfile: { studentId: student.id } } },
+        orderBy: { computedAt: 'desc' },
+        select: { id: true, classSessionId: true, dayKey: true, computedAt: true, fingerprint: true },
+      }),
+      // TIS-1: audit events attributed to this account (actorId, no FK).
+      db.teacherIntelAuditEvent.findMany({ where: { actorId: student.id }, orderBy: { createdAt: 'desc' } }),
     ])
 
     if (!profile) {
@@ -722,6 +736,40 @@ export async function GET(_req: NextRequest) {
           resolvedAt: d.resolvedAt ? d.resolvedAt.toISOString() : null,
           createdAt: d.createdAt.toISOString(),
           history: d.events.map(e => ({ action: e.action, detail: e.detail, actorRole: e.actorRole, createdAt: e.createdAt.toISOString() })),
+        })),
+      },
+      // TIS-1: Teacher Intelligence Studio — the teacher's own planning and
+      // aggregate-snapshot records. Plan items are class-scoped; snapshots
+      // carry counts only; audit events record the account's own actions.
+      teacherIntelligenceStudio: {
+        note: 'Reteach plan items are your own planning records for your classes. Snapshots contain class-level aggregate counts only — never any learner identity or per-learner state.',
+        planItems: tisPlanItems.map(p => ({
+          id: p.id,
+          classSessionId: p.classSessionId,
+          domain: p.domain,
+          topicRefId: p.topicRefId,
+          topicLabel: p.topicLabel,
+          position: p.position,
+          note: p.note,
+          status: p.status,
+          createdAt: p.createdAt.toISOString(),
+          updatedAt: p.updatedAt.toISOString(),
+          completedAt: p.completedAt ? p.completedAt.toISOString() : null,
+        })),
+        snapshots: tisSnapshots.map(sn => ({
+          id: sn.id,
+          classSessionId: sn.classSessionId,
+          dayKey: sn.dayKey,
+          computedAt: sn.computedAt.toISOString(),
+          fingerprint: sn.fingerprint,
+        })),
+        auditEvents: tisAuditEvents.map(e => ({
+          id: e.id,
+          entityType: e.entityType,
+          entityId: e.entityId,
+          action: e.action,
+          detail: e.detail,
+          createdAt: e.createdAt.toISOString(),
         })),
       },
     }

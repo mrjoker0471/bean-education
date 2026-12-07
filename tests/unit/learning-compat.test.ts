@@ -135,6 +135,11 @@ const fakeDb = {
   classroomEvaluationReport: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), create: async () => undefined },
   classroomStudentSummary: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), create: async () => undefined },
   classroomEvaluationDispute: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), create: async () => undefined },
+  // TIS-1: Teacher Intelligence Studio export/deletion domains (empty stubs —
+  // domain coverage lives in account-deletion-export tests).
+  classroomReteachItem: { findMany: async () => [] },
+  classroomEvidenceSnapshot: { findMany: async () => [] },
+  teacherIntelAuditEvent: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), count: async () => 0 },
   classroomEvaluationJob: { deleteMany: async () => ({ count: 0 }) },
   classroomEvidenceRef: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
   classroomAgentRun: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
