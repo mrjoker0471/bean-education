@@ -332,3 +332,15 @@ facts recorded through the GitHub API, `git fetch`/`git ls-remote` and
 | Milestone (2026-12-07, publication record) | Branch | PR | Head | Status |
 |---|---|---|---|---|
 | Teacher Intelligence Studio 1 | feat/teacher-intelligence-studio-1 | #101 (OPEN, awaiting owner merge) | `587af6d` (CI 47745206165 + 47745256819 SUCCESS) | PUBLISHED_AWAITING_OWNER_MERGE |
+- **RECORDS-HEAD CI CORRECTION (2026-12-07, disclosed):** the records commit `f7479a7` failed CI (47746350255 + 47746354132 FAILURE) on exactly one stale assertion — the CI5 baseline ledger pin (45 entries) predating entry #46; root-caused from the real CI log; fixed by the established honest-pin-update pattern (45→46, id list gains `teacher-intelligence-studio-1`, no assertion weakened — the SU1 44→45 precedent); correction commit `7d39523` pushed and ls-remote verified byte-exact; full battery re-run at the correction head before push (2821 pass / 0 fail across 193 files, lint + tsc exit 0); correction-head CI verified to completion SUCCESS (47747492499 push + 47747498886 pull_request); PR #101 heads at `7d39523`, OPEN/UNMERGED for owner approval.
+
+## Teacher Intelligence Studio 1 (2026-12-07, owner-merge record — records amendment awaiting owner merge)
+
+- **OWNER MERGE VERIFIED (GitHub API + git ls-remote):** implementation PR #101 (https://github.com/mrjoker0471/bean-education/pull/101) was merged by **mrjoker0471** at 2026-12-07T04:14:58Z at the correction head `7d39523`; merge commit `e7cb3ad` = live main (ls-remote byte-exact).
+- **POST-MERGE MAIN CI VERIFIED (gh API, to completion):** run 47747911388 completed SUCCESS on the exact merge SHA `e7cb3ad`.
+- **Records amendment rides records-only PR #102** (the SU1 records-PR #100 precedent): the dated records commit `40a14c4` (failed-runs disclosure + pin-correction record) was pushed after the owner's merge, so it cannot ride #101; it is left OPEN/UNMERGED for owner approval — the automation never merges; after the owner merges it the branch synchronizes to main by ordinary fast-forward.
+- **Status: TEACHER-INTELLIGENCE-STUDIO-1 = IMPLEMENTED + TESTED + COMMITTED + PUSHED + REMOTE SHA VERIFIED + OWNER-MERGED (PR #101, merge `e7cb3ad`) + POST-MERGE MAIN CI VERIFIED (47747911388 SUCCESS on `e7cb3ad`) — ledger entry #46 COMPLETE; the records amendment and final branch synchronization are the only outstanding items, both awaiting the owner's #102 merge.
+
+| Milestone (2026-12-07, owner-merge record) | Branch | PRs | Integrated main tip | Status |
+|---|---|---|---|---|
+| Teacher Intelligence Studio 1 | feat/teacher-intelligence-studio-1 | #101 (implementation, OWNER-merged 2026-12-07T04:14:58Z, merge `e7cb3ad`) + #102 (records amendment, OPEN awaiting owner merge) | `e7cb3ad` (post-merge CI 47747911388 SUCCESS) | COMPLETE (records amendment pending owner merge of #102) |
