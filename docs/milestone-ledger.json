@@ -2369,20 +2369,24 @@
     },
     {
       "id": "simulation-universe-1",
-      "status": "IN_PROGRESS",
+      "status": "PR_OPEN",
       "title": "SIMULATION-UNIVERSE-1 — the first complete Simulation Universe vertical slice: scenario-based practice and assessment rendered on the same evidence model, expanding what learners can demonstrate (not what the system assumes). Audit-first against verified live main 1c050d1e (docs/SIMULATION-UNIVERSE-1-AUDIT.md recorded before any implementation change): the shared assessment-source adapter investigated and deliberately NOT extended (its consumers are Attempt-lifecycle paths feeding the mastery machinery; its scoring shape is a single correctIndex) — an isolated scenario assessment contract reuses the semantics (server-authoritative evaluation, honest gaps, bounded queries, provenance, graph node identity) without touching Attempt/mastery/revision/mistake/action/proof/twin paths (pinned by a real-DB zero-footprint test); repo-wide search verified zero existing simulation functionality (nothing duplicated, nothing retired); the existing diagnostic documented as a mastery probe, not a simulation. Implementation: ONE additive migration 20261208080000 (learner-owned SimulationRun — dual ownership guestId+studentId?, FK-less scenarioId, scenarioVersion pin, IN_PROGRESS|COMPLETED|ABANDONED studio lifecycle, decisionsJson idempotent learner evidence, server-computed resultJson, nullable activeKey single-live-run uniqueness); versioned reviewable code registry (three curriculum-grounded BEAN-original scenarios aligned to real catalogue nodes via the existing graph grammar — Streetlight Fault / Stream Sample / Survey Numbers — zod+integrity+grammar validated at load, explicit provenance, MODEL positions varied); DB-free pure engine (rubric secrecy, strict sequence + immutable commits + idempotent replay, deterministic evaluation with honest SKIPPED gaps, criteria roll-ups, banned mastery vocabulary); DB service (resume-not-stacking, race convergence, 409+expectedDecisionId stale writes, idempotent submission releasing the live-run slot, explicit abandon, bounded history, honest alignment resolution with resolved:false); 9 route methods / 8 paths on the established contract (fail-closed ownership, sameOrigin CSRF, zod, per-owner rate limits, no-store); integrated UX (Simulations nav item both surfaces, #/simulations hub + detail + runner hash views, transparent rubric before start, commitment-gated feedback reveal, progressbar + aria-pressed + ≥44px + live regions, responsive 320–1440, verbatim non-mastery note); full learner lifecycle (claim, export learning.simulationRuns, deletion preview+transaction, guest purge); completion review with full rubric + model-band references + deep links into existing practice/topic routes. Validation: bun test --isolate 2761 pass / 0 fail across 189 files (93 new tests in 5 focused suites), honest pin updates (nav 7→8 + reachable 55→58, lifecycle compat 9→10/10→11, ops2 chain 35→36, registry 245→260 with governance census untouched), lint + tsc clean, production build exit 0. A scenario completion is never mastery; BANK/RIISHE/ACADEMIC behaviour preserved byte-for-byte outside the four documented lifecycle integration points.",
       "branch": "feat/simulation-universe-1",
       "baseMainSha": "1c050d1e28a03e1dc32c70cb66958a028d117a66",
       "commits": [
-        "6411c056cce738c0046cc6bac277aa9a1fd7e2c9"
+        "6411c056cce738c0046cc6bac277aa9a1fd7e2c9",
+        "3d41ea72b6d7503ba0f7e2270d8dc2d2ea317522",
+        "c4e04a14e75dc0148e0d699a2169a3260a50ca77",
+        "517d170762835b26fc73e914eec4806f86da6b5f",
+        "a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266"
       ],
-      "remoteFeatureSha": null,
-      "pushVerifiedAt": null,
+      "remoteFeatureSha": "a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266",
+      "pushVerifiedAt": "2026-12-07T01:05:33Z (push-event CI run 47726697145 createdAt — the first publication push of feat/simulation-universe-1; git ls-remote independently verified the remote head byte-exact BEFORE PR creation; origin/main untouched at 1c050d1e)",
       "pr": {
-        "number": null,
-        "state": "NOT_CREATED",
-        "url": null,
-        "headSha": null,
+        "number": 99,
+        "state": "OPEN",
+        "url": "https://github.com/mrjoker0471/bean-education/pull/99",
+        "headSha": "a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266",
         "baseSha": "1c050d1e28a03e1dc32c70cb66958a028d117a66",
         "mergedAt": null,
         "mergedBy": null,
@@ -2390,10 +2394,21 @@
         "title": "SIMULATION-UNIVERSE-1 — the first complete Simulation Universe vertical slice",
         "note": "Exactly ONE implementation PR planned, to be left OPEN and UNMERGED for owner approval per the milestone contract; this entry records the authorship-time state at the records commit — publication facts (push SHA, PR number/state, CI runs, merge) are appended by dated records commits as they genuinely happen; nothing is claimed before it is verified."
       },
-      "ci": [],
+      "ci": [
+        {
+          "runId": "47726697145",
+          "conclusion": "SUCCESS",
+          "subject": "push event on head a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266 (first publication push of feat/simulation-universe-1, createdAt 2026-12-07T01:05:33Z) — BEAN Education CI (verified to completion)"
+        },
+        {
+          "runId": "47726747420",
+          "conclusion": "SUCCESS",
+          "subject": "pull_request event on head a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266 (implementation PR #99, createdAt 2026-12-07T01:06:01Z) — BEAN Education CI (verified to completion)"
+        }
+      ],
       "finalGate": {
-        "status": "PENDING",
-        "note": "bun scripts/branch-health.mjs --gate simulation-universe-1 — run after the records push; result appended by a dated record before any COMPLETE claim."
+        "status": "FAIL",
+        "note": "bun scripts/branch-health.mjs --gate simulation-universe-1 => VERDICT FAIL at publication head a3c0f7db (2026-12-07, run in-session and recorded honestly): exactly ONE outstanding publication requirement — the milestone is not yet integrated into main (owner merge of PR #99 pending). The gate itself confirmed the branch is ahead-only (5 commits, no ledger milestone claims them) — the correct in-flight verdict per the gate's design; fresh gate runs follow the owner merge. First-gate-run precedent: the pre-publication run recorded at 517d170 FAILED with three requirements (branch unpublished, ledger status pre-integration) — both now resolved by this publication."
       },
       "evidence": {
         "tests": "bun test --isolate 2761 pass / 0 fail across 189 files; 93 new focused tests (engine+registry 24, real-DB service 18, routes 20, migration 6, a11y+honesty 25)",
@@ -2404,7 +2419,8 @@
         "browser": "DONE — 28 genuine screenshots (desktop 1440x900 + mobile 390x844) recorded through the real UI against the production standalone build on disposable seeded data; zero console/page errors; full golden path incl. resume-across-reload, two-step abandon, server-authoritative outcome review, route-back to the real topic view; see docs/qa/simulation-universe-1/BROWSER-ACCEPTANCE.md",
         "integrityPins": "no-mastery-leak real-DB battery: a complete run lifecycle writes zero rows to Attempt, TopicMastery, AcademicTopicMastery, RevisionScheduleItem, MistakeRecord, LearningAction, LearningProof, LearningTwinSnapshot, DocumentTopicMapping"
       },
-      "deviations": "None blocking. Session-environment facts recorded in docs/SIMULATION-UNIVERSE-1-AUDIT.md §9: the sandbox workspace-sync daemon reverts /home/z/my-project checkouts to its own snapshot branch mid-session, so the milestone work happens in a dedicated git worktree /home/z/bean-su1 on the same feature branch; the sandbox snapshot commits remain preserved at ref sandbox-sync-snapshot-2f364ca; two device-flow code windows (1615-73DC, 4034-3998) expired unapproved before one poller hit a transient empty GitHub response (poller hardened; a fresh code issued per the established owner-authorized device flow). Publication waits on a live credential facility; nothing invented."
+      "deviations": "None blocking. Session-environment facts recorded in docs/SIMULATION-UNIVERSE-1-AUDIT.md §9: the sandbox workspace-sync daemon reverts /home/z/my-project checkouts to its own snapshot branch mid-session, so the milestone work happens in a dedicated git worktree /home/z/bean-su1 on the same feature branch; the sandbox snapshot commits remain preserved at ref sandbox-sync-snapshot-2f364ca; two device-flow code windows (1615-73DC, 4034-3998) expired unapproved before one poller hit a transient empty GitHub response (poller hardened; a fresh code issued per the established owner-authorized device flow). Publication waits on a live credential facility; nothing invented.",
+      "statusNote": "2026-12-07 dated publication record (append-only; prior authorship-time wording preserved verbatim in git history): (1) DURABLE AUTH FACILITY established per the owner's same-day directive — the recurring sandbox-reset loss of the ephemeral credential is fixed at the toolkit level: the Model A resolution chain now includes the durable store /home/sync/bean-toolkit/credentials/gh-token (fail-closed semantics unchanged; /run/secrets takes precedence automatically if the platform ever provisions it; the sync mount's non-enforcement of permission bits is disclosed in the toolkit AUTH-ARCHITECTURE.md addendum); ONE-TIME owner device-flow authorization captured 2026-12-07 (device code 4522-1DD5 approved by mrjoker0471); bean-auth-status EXIT 0 with identity mrjoker0471 and push permission true verified before any Git write. (2) EVIDENCE RE-VERIFIED today at the publication head — full battery re-run in the recreated dedicated worktree: bun test --isolate 2760 pass / 1 fail at 517d170 with the single failure being the stale ci5 ledger-baseline pin (expected 44 entries vs the 45 present after 3d41ea7 appended entry #45); root-caused via git history (the ledger held 44 at implementation commit 6411c05, so CP-27's recorded 2761/0 battery was accurate at its run time and stale after the records commit — disclosed and corrected by a3c0f7d per the honest-pin-update precedent); re-run at a3c0f7db: 2761 pass / 0 fail across 189 files, lint clean, tsc clean. (3) PUBLICATION: ordinary non-force push landed feat/simulation-universe-1 at a3c0f7db0b32ec9499ebbbdeb9f658c0e8e5f266 (ls-remote verified byte-exact; origin/main untouched at 1c050d1e); exactly ONE implementation PR #99 created and left OPEN/UNMERGED for owner approval (no automation merge, ever); both head CI runs verified to completion SUCCESS — 47726697145 (push) + 47726747420 (pull_request). (4) The gate's single outstanding requirement is owner integration into main; no scheduled publication jobs; event-driven only."
     }
   ],
   "branchReconciliation": {
