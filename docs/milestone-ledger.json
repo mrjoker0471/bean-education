@@ -2460,10 +2460,11 @@
       "baseMainSha": "2a7fd1b0819b13583766105625e99991b711f2c8",
       "commits": [
         "91015152e8b99bec9275429ab7380507cf400f21",
-        "587af6dedc505b770020ba338d50f90e4338c580"
+        "587af6dedc505b770020ba338d50f90e4338c580",
+        "7d39523124b61bcde03ac00db193a476e6a45fa5"
       ],
-      "remoteFeatureSha": "587af6dedc505b770020ba338d50f90e4338c580",
-      "pushVerifiedAt": "2026-12-07 (push-event CI run 47745206165 — the first publication push of feat/teacher-intelligence-studio-1; git ls-remote independently verified the remote head byte-exact BEFORE PR creation; origin/main untouched at 2a7fd1b0819b13583766105625e99991b711f2c8)",
+      "remoteFeatureSha": "7d39523124b61bcde03ac00db193a476e6a45fa5",
+      "pushVerifiedAt": "2026-12-07 (push-event CI run 47747492499 — the FINAL publication push of feat/teacher-intelligence-studio-1 at the correction head 7d39523; git ls-remote independently verified byte-exact after EVERY push in this milestone: 587af6d on first publication, f7479a7 on the records commit, 7d39523 on the pin correction; origin/main untouched at 2a7fd1b0)",
       "finalMainSha": null,
       "syncStatus": "PENDING",
       "pr": {
@@ -2486,6 +2487,26 @@
           "runId": "47745256819",
           "conclusion": "SUCCESS",
           "subject": "pull_request event on PR #101 head 587af6dedc505b770020ba338d50f90e4338c580 — verified to completion via gh API"
+        },
+        {
+          "runId": "47746350255",
+          "conclusion": "FAILURE",
+          "subject": "pull_request event on records head f7479a7 — the CI5 baseline ledger pin (45 entries) was stale after entry #46 was appended; root-caused from the real CI log"
+        },
+        {
+          "runId": "47746354132",
+          "conclusion": "FAILURE",
+          "subject": "push event on records head f7479a7 — same stale-pin root cause"
+        },
+        {
+          "runId": "47747492499",
+          "conclusion": "SUCCESS",
+          "subject": "push event on correction head 7d39523 — verified to completion via gh API"
+        },
+        {
+          "runId": "47747498886",
+          "conclusion": "SUCCESS",
+          "subject": "pull_request event on PR #101 correction head 7d39523 — verified to completion via gh API"
         }
       ],
       "finalGate": {
@@ -2502,7 +2523,7 @@
         "integrityPins": "CI-1..CI-7 modules byte-for-byte untouched; mastery tables READ-ONLY in the slice (zero-writes battery); no second mastery engine; no averaged parent bands; banned mastery vocabulary carried into all new copy; the six-way separation pinned in payload structure and tests; registry 260→263 with governance census untouched"
       },
       "deviations": "None blocking. Disclosed session facts: (1) BASE DELTA — the owner's kickoff named base b57ee78e (= owner-merged PR #100 merge commit); by the time the branch was created, live main was 2a7fd1b0 = b57ee78e + the disclosed docs-only SU1 terminal closeout commit (diff touches exactly three docs files, zero product code; ancestry proven; the SU1 closeout manifest had already documented 'TIS branches from the current main tip per the established base-verification rule'); the branch was cut from the verified main tip and the audit doc records the full base verification. (2) CONCURRENT-WRITER ANOMALY — while this session worked, an unidentified writer active in the same sandbox (most plausibly the tail of the context-exhausted prior session) rebuilt the acceptance bundle (03:44), restarted the acceptance server (03:46) and wrote 14 additional walkthrough screenshots into the untracked screenshots directory (03:51:27–03:53:25, names matching the prior session's capture sequence; desktop-named files carry mobile dimensions because the shared browser viewport was this session's mobile setting at that moment); the writer performed ZERO git operations, ZERO ledger/checkpoint edits and ZERO remote pushes — every remote write in this record was made and independently verified by THIS session (remote SHA byte-exact, exactly one PR); the 14 orphan artifacts were preserved uncommitted at /tmp/tis-acceptance/orphan-screenshots/ for owner inspection and are NOT part of the published record. (3) The prior session's committed audit (91015152) and its uncommitted implementation were CONTINUED, not recreated — no completed work was rebuilt.",
-      "statusNote": "2026-12-07 dated publication record (append-only; audit commit 91015152 was created by the context-exhausted prior session and its implementation was completed and published by this session): (1) SU1 CLOSEOUT FIRST — per the owner's TIS-1 kickoff Phase 0, this session independently verified PR #99 MERGED (merge bef4eb47) and PR #100 MERGED (merge b57ee78e) via gh API, post-merge main CI 47732391117 completed SUCCESS on the exact SHA b57ee78e, main CI 47736123006 completed SUCCESS on the final integrated tip 2a7fd1b0, ran --gate simulation-universe-1 => VERDICT PASS (exit 0) at the final integrated state, confirmed the ledger entry simulation-universe-1 COMPLETE and re-verified checkpoint CP-29 (bundle sha256 f6ff7c4b64288280b062a9424ebcf1da677b59615ff9b7f5097bf3d7a973436f byte-exact with the manifest; git bundle verify OK — complete history); only then did TIS work proceed. (2) PUBLICATION — the branch feat/teacher-intelligence-studio-1 (2 commits: audit 91015152 + implementation 587af6d) was pushed as an ordinary non-force push and independently verified via git ls-remote at 587af6d byte-exact; exactly ONE implementation PR — #101 — created and left OPEN/UNMERGED for owner approval; head CI verified to completion SUCCESS (47745206165 push + 47745256819 pull_request on the exact head); origin/main untouched at 2a7fd1b0. (3) THE AUTOMATION NEVER MERGES — the milestone's remaining requirement is owner integration into main, after which the final gate runs at the integrated state (the pre-merge gate correctly reports the two owner-integration blocks while PR #101 is open)."
+      "statusNote": "2026-12-07 dated publication record (append-only; audit commit 91015152 was created by the context-exhausted prior session and its implementation was completed and published by this session): (1) SU1 CLOSEOUT FIRST — per the owner's TIS-1 kickoff Phase 0, this session independently verified PR #99 MERGED (merge bef4eb47) and PR #100 MERGED (merge b57ee78e) via gh API, post-merge main CI 47732391117 completed SUCCESS on the exact SHA b57ee78e, main CI 47736123006 completed SUCCESS on the final integrated tip 2a7fd1b0, ran --gate simulation-universe-1 => VERDICT PASS (exit 0) at the final integrated state, confirmed the ledger entry simulation-universe-1 COMPLETE and re-verified checkpoint CP-29 (bundle sha256 f6ff7c4b64288280b062a9424ebcf1da677b59615ff9b7f5097bf3d7a973436f byte-exact with the manifest; git bundle verify OK — complete history); only then did TIS work proceed. (2) PUBLICATION — the branch feat/teacher-intelligence-studio-1 (2 commits: audit 91015152 + implementation 587af6d) was pushed as an ordinary non-force push and independently verified via git ls-remote at 587af6d byte-exact; exactly ONE implementation PR — #101 — created and left OPEN/UNMERGED for owner approval; head CI verified to completion SUCCESS (47745206165 push + 47745256819 pull_request on the exact head); origin/main untouched at 2a7fd1b0. (3) THE AUTOMATION NEVER MERGES — the milestone's remaining requirement is owner integration into main, after which the final gate runs at the integrated state (the pre-merge gate correctly reports the two owner-integration blocks while PR #101 is open). (4) RECORDS-HEAD CI CORRECTION (disclosed, never hidden): the records commit f7479a7 failed CI (47746350255 pull_request + 47746354132 push, both FAILURE) on exactly one assertion — the CI5 baseline ledger pin expected 45 entries while entry #46 now exists; root-caused from the real CI log (not guessed), fixed by the established honest-pin-update pattern (45→46 in the test title and assertions, the id list gains teacher-intelligence-studio-1, no assertion weakened — the same precedent as SU1's 44→45 at a3c0f7db); correction commit 7d39523 pushed and ls-remote verified byte-exact; full battery re-run at the correction head BEFORE push (bun test --isolate 2821 pass / 0 fail across 193 files, lint exit 0, tsc exit 0); correction-head CI verified to completion SUCCESS (47747492499 push + 47747498886 pull_request); PR #101 heads at 7d39523 with green CI, still OPEN/UNMERGED for owner approval."
     }
   ],
   "branchReconciliation": {
