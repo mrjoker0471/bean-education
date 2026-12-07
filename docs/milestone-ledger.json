@@ -2597,6 +2597,11 @@
           "runId": "47770487337",
           "conclusion": "SUCCESS",
           "subject": "push event on the pin-correction head 0d19129b24b7537cbc58b2f6777b00645da45fce — verified to completion via gh API"
+        },
+        {
+          "runId": "47775652585",
+          "conclusion": "SUCCESS",
+          "subject": "push event on the terminal integrated main tip df1572061abfe2cf46937f66615bab30e9f28129 (aa9b7bc + pin correction + sync merge + terminal closeout records) — verified to completion via gh API"
         }
       ],
       "evidence": {
@@ -2613,7 +2618,10 @@
       "statusNote": [
         "COMPLETE as of 2026-12-07: PR #103 MERGED by the owner (mrjoker0471) at 2026-12-07T07:10:36Z at head 7779388, merge commit aa9b7bc = live main (fetch verified); the honest PR_OPEN interim record (written the same day) is preserved in the ledger git history",
         "the terminal records chain (0d19129 pin correction + 5875770 ordinary sync merge + this closeout records commit) lands on main by the established terminal pattern — ordinary non-force fast-forward push, disclosed in advance in each commit message; no PR rides these records commits, no history is rewritten anywhere",
-        "post-terminal verification: terminal main CI run recorded in finalGate + the branch reconciliation round (behind-only branches advanced by one ordinary non-force multi-ref fast-forward push, ls-remote verified) and the durable checkpoint CP-31 follow in the same session"
+        "post-terminal verification: terminal main CI run recorded in finalGate + the branch reconciliation round (behind-only branches advanced by one ordinary non-force multi-ref fast-forward push, ls-remote verified) and the durable checkpoint CP-31 follow in the same session",
+        "TERMINAL RECORDS (rides NO PR — the CI-6/CI-7/RPLI1/SU1/TIS-1 terminal precedent, disclosed in advance in each commit message): pin correction 0d19129 (root-caused from the real CI logs after the two records-head FAILURE pairs), ordinary sync merge 5875770 (branch-hygiene rules 4/8), terminal closeout df15720 (finalGate PASS + terminal main CI 47775652585 SUCCESS + reconciliation + CP-31) — landed on main by ordinary non-force fast-forward pushes; the post-merge main CI failure 47769703941 on aa9b7bc0 (stale pin, disclosed in ciIncidents) is superseded by the terminal tip's verified SUCCESS",
+        "BRANCH RECONCILIATION TERMINAL ROUND: 67 remote heads censused; 65 behind-only branches advanced to the tip df15720 in ONE ordinary non-force multi-ref fast-forward push; final verification 67/67 heads exactly at df15720, 0 mismatches; zero unique commits anywhere (every branch tip was ancestry-proven behind-only before the push)",
+        "CHECKPOINT: durable bundle bean-futurepath-1-terminal-df15720.bundle (ref-based refs/heads/main at the terminal tip df15720, complete history) — git bundle verify OK; restore drill PASS (clone -b main → HEAD df15720 byte-exact, git fsck --strict clean); sha256 c05d55e1bc561ecf09781cc578859379f13417b288a90f9b6a6ef4467d9d4868; manifest entry CP-31; all previous checkpoints preserved"
       ],
       "ciIncidents": [
         {
@@ -2643,7 +2651,12 @@
           "rootCause": "the owner merged PR #103 at head 7779388 (before the pin correction landed), so main carried the 47-entry ledger with the stale expect-46 pin — the same root cause as the records-head failures, disclosed above",
           "supersession": "the pin correction 0d19129b was already on the milestone branch; the terminal records fast-forward (the established terminal-records precedent, disclosed in advance in the commit messages) carried it to main; the terminal main tip's CI verifies the integrated state"
         }
-      ]
+      ],
+      "finalGate": {
+        "status": "PASS",
+        "note": "bun scripts/branch-health.mjs --gate bean-futurepath-1 => VERDICT PASS (exit 0) at the integrated state origin/main df1572061abfe2cf46937f66615bab30e9f28129 (ledger COMPLETE, local HEAD df15720 = branch = main); ZERO MANUAL items — gh authenticated inside the script machine-verified PR #103 state (MERGED by the owner) and every recorded ci-array run to completion; the branch reconciliation round (65 behind-only branches advanced in ONE ordinary non-force multi-ref fast-forward push; 67/67 heads verified at the tip by independent ls-remote, 0 mismatches) completed BEFORE the gate so no synchronization blockers remained; interim verdicts preserved in the ledger git history: the gate was NOT run pre-merge (the honest PR_OPEN interim state was recorded in the ledger instead — the gate machine-refuses COMPLETE while the milestone is unintegrated, by design)",
+        "verifiedAt": "2026-12-07"
+      }
     }
   ],
   "branchReconciliation": {
