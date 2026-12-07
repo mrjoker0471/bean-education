@@ -23,6 +23,7 @@ import { DashboardView } from '@/components/bean/views/dashboard-view'
 import { WorkspaceView } from '@/components/bean/views/workspace-view'
 import { GoalsView } from '@/components/bean/views/goals-view'
 import { LearningView } from '@/components/bean/views/learning-view'
+import { FuturePathView } from '@/components/bean/views/futurepath-view'
 import { PyqStudioView } from '@/components/bean/views/pyq-studio-view'
 import { SimulationsView, SimulationDetailView } from '@/components/bean/views/simulation-view'
 import { SimulationRunView } from '@/components/bean/views/simulation-run-view'
@@ -121,6 +122,9 @@ export default function Page() {
             {route.view === 'workspace' && <WorkspaceView />}
             {route.view === 'goals' && <GoalsView />}
             {route.view === 'learning' && <LearningView />}
+            {/* BEAN-FUTUREPATH-1 — learner-stated goal trajectories (additive) */}
+            {route.view === 'futurepath' && <FuturePathView />}
+            {route.view === 'futurepath-goal' && route.goalId && <FuturePathView goalId={route.goalId} />}
             {route.view === 'pyq-studio' && <PyqStudioView />}
             {/* SIMULATION-UNIVERSE-1 — scenario practice (additive) */}
             {route.view === 'simulations' && <SimulationsView />}

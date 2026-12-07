@@ -600,13 +600,13 @@ export async function loadVisibleAcademicCoursesWithOrg(viewer: AcademicViewer) 
   )
 }
 
-interface AcademicStateBundle {
+export interface AcademicStateBundle {
   stateByRefId: Map<string, Omit<GraphTopicStateDTO, 'nodeId' | 'refId' | 'label'>>
   bankByRefId: Map<string, number>
   danglingEvidenceRefs: number
 }
 
-async function loadAcademicLearnerState(guestId: string, topicIds: string[]): Promise<AcademicStateBundle> {
+export async function loadAcademicLearnerState(guestId: string, topicIds: string[]): Promise<AcademicStateBundle> {
   if (topicIds.length === 0) return { stateByRefId: new Map(), bankByRefId: new Map(), danglingEvidenceRefs: 0 }
 
   const [masteryRows, bankCounts] = await Promise.all([

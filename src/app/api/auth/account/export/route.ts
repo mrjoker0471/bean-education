@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -300,6 +300,30 @@ export async function GET(_req: NextRequest) {
       }),
       // TIS-1: audit events attributed to this account (actorId, no FK).
       db.teacherIntelAuditEvent.findMany({ where: { actorId: student.id }, orderBy: { createdAt: 'desc' } }),
+      // BEAN-FUTUREPATH-1: the learner's stated goals, requirements, versioned
+      // trajectories and the goal event log export with everything else. Every
+      // field is learner-stated or derived deterministically from the learner's
+      // own evidence — nothing is inferred.
+      db.futurePathGoal.findMany({
+        where: { studentId: student.id },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, title: true, motivation: true, outcomeNote: true, targetDate: true, domain: true, scopeKey: true, scopeLabel: true, status: true, createdAt: true, updatedAt: true, pausedAt: true, completedAt: true, archivedAt: true },
+      }),
+      db.futurePathRequirement.findMany({
+        where: { studentId: student.id },
+        orderBy: { createdAt: 'asc' },
+        select: { goalId: true, domain: true, nodeId: true, refId: true, source: true, sortOrder: true, createdAt: true },
+      }),
+      db.futurePathTrajectory.findMany({
+        where: { studentId: student.id },
+        orderBy: [{ goalId: 'asc' }, { version: 'asc' }],
+        select: { goalId: true, version: true, stateJson: true, stateFingerprint: true, previousFingerprint: true, changeSummaryJson: true, twinSchemaVersion: true, twinAlgorithmVersion: true, twinSnapshotVersion: true, twinStateFingerprint: true, computedAt: true },
+      }),
+      db.futurePathGoalEvent.findMany({
+        where: { studentId: student.id },
+        orderBy: { createdAt: 'desc' },
+        select: { goalId: true, kind: true, detailJson: true, createdAt: true },
+      }),
     ])
 
     if (!profile) {
@@ -443,6 +467,50 @@ export async function GET(_req: NextRequest) {
           previousFingerprint: ts.previousFingerprint,
           state: jsonish(ts.stateJson),
           computedAt: ts.computedAt.toISOString(),
+        })),
+        futurePathGoals: fpGoalRows.map(g => ({
+          id: g.id,
+          title: g.title,
+          motivation: g.motivation,
+          outcomeNote: g.outcomeNote,
+          targetDate: g.targetDate ? g.targetDate.toISOString() : null,
+          domain: g.domain,
+          scopeKey: g.scopeKey,
+          scopeLabel: g.scopeLabel,
+          status: g.status,
+          createdAt: g.createdAt.toISOString(),
+          updatedAt: g.updatedAt.toISOString(),
+          pausedAt: g.pausedAt ? g.pausedAt.toISOString() : null,
+          completedAt: g.completedAt ? g.completedAt.toISOString() : null,
+          archivedAt: g.archivedAt ? g.archivedAt.toISOString() : null,
+        })),
+        futurePathRequirements: fpRequirementRows.map(r => ({
+          goalId: r.goalId,
+          domain: r.domain,
+          nodeId: r.nodeId,
+          refId: r.refId,
+          source: r.source,
+          sortOrder: r.sortOrder,
+          createdAt: r.createdAt.toISOString(),
+        })),
+        futurePathTrajectories: fpTrajectoryRows.map(t => ({
+          goalId: t.goalId,
+          version: t.version,
+          state: jsonish(t.stateJson),
+          stateFingerprint: t.stateFingerprint,
+          previousFingerprint: t.previousFingerprint,
+          changeSummary: jsonish(t.changeSummaryJson),
+          twinSchemaVersion: t.twinSchemaVersion,
+          twinAlgorithmVersion: t.twinAlgorithmVersion,
+          twinSnapshotVersion: t.twinSnapshotVersion,
+          twinStateFingerprint: t.twinStateFingerprint,
+          computedAt: t.computedAt.toISOString(),
+        })),
+        futurePathGoalEvents: fpEventRows.map(e => ({
+          goalId: e.goalId,
+          kind: e.kind,
+          detail: jsonish(e.detailJson),
+          createdAt: e.createdAt.toISOString(),
         })),
         academicMastery: academicMasteryRows.map(am => ({
           topicName: am.topicName,

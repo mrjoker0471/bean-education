@@ -62,6 +62,13 @@ export const MY_LEARNING_MENU: readonly AdminNavItemDef[] = [
     description: 'Mastery map, revision plan and next-best actions',
   },
   {
+    key: 'futurepath',
+    label: 'FuturePath',
+    hash: '#/futurepath',
+    activeFor: ['futurepath', 'futurepath-goal'],
+    description: 'Learner-stated goal trajectories with honest gaps',
+  },
+  {
     key: 'workspace',
     label: 'My Learning',
     hash: '#/workspace',

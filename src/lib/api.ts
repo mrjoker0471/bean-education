@@ -150,6 +150,11 @@ import type {
 } from './learning/dto'
 import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
 import type { LearningTwinResponseDTO } from './learning/twin-dto'
+import type {
+  FuturePathGoalDetailDTO,
+  FuturePathGoalSummaryDTO,
+  FuturePathTrajectoryDTO,
+} from './learning/futurepath-dto'
 import type { LearningProofsResponseDTO, ProofArtifactDTO, ProofRecordDTO } from './learning/proof-dto'
 import type {
   DocumentMappingDTO,
@@ -1438,6 +1443,50 @@ export const api = {
     if (opts.courseSlug) qs.set('courseSlug', opts.courseSlug)
     if (opts.tz) qs.set('tz', opts.tz)
     return jsonFetch<LearningTwinResponseDTO>(`/api/learning/twin?${qs.toString()}`)
+  },
+  // ─── BEAN FuturePath (BEAN-FUTUREPATH-1) ──────────────────────────────────
+  futurePathList: (guestId: string) =>
+    jsonFetch<{ goals: FuturePathGoalSummaryDTO[]; truncated: boolean }>(`/api/learning/futurepath?guestId=${encodeURIComponent(guestId)}`),
+  futurePathCreate: (
+    guestId: string,
+    body: { title: string; motivation?: string | null; outcomeNote?: string | null; targetDate?: string | null; domain?: 'EXAM' | 'ACADEMIC' | null; scopeKey?: string | null },
+  ) => jsonFetch<{ goalId: string }>(`/api/learning/futurepath?guestId=${encodeURIComponent(guestId)}`, { method: 'POST', body: JSON.stringify({ guestId, ...body }) }),
+  futurePathDetail: (guestId: string, goalId: string, tz?: string) => {
+    const qs = new URLSearchParams({ guestId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ detail: FuturePathGoalDetailDTO }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}?${qs.toString()}`)
+  },
+  futurePathUpdate: (
+    guestId: string,
+    goalId: string,
+    body: { title?: string; motivation?: string | null; outcomeNote?: string | null; targetDate?: string | null; status?: 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'ARCHIVED' },
+  ) => jsonFetch<{ ok: boolean }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}?guestId=${encodeURIComponent(guestId)}`, { method: 'PATCH', body: JSON.stringify({ guestId, ...body }) }),
+  futurePathDelete: (guestId: string, goalId: string) =>
+    jsonFetch<{ ok: boolean }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}?guestId=${encodeURIComponent(guestId)}`, { method: 'DELETE' }),
+  futurePathAddRequirement: (guestId: string, goalId: string, nodeId: string, tz?: string) => {
+    const qs = new URLSearchParams({ guestId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ ok: boolean; requirementId: string }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}/requirements?${qs.toString()}`, { method: 'POST', body: JSON.stringify({ guestId, nodeId }) })
+  },
+  futurePathRemoveRequirement: (guestId: string, goalId: string, requirementId: string, tz?: string) => {
+    const qs = new URLSearchParams({ guestId, requirementId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ ok: boolean }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}/requirements?${qs.toString()}`, { method: 'DELETE' })
+  },
+  futurePathRecompute: (guestId: string, goalId: string, tz?: string) => {
+    const qs = new URLSearchParams({ guestId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ trajectory: FuturePathTrajectoryDTO | null; reproduced: boolean }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}/trajectory?${qs.toString()}`, { method: 'POST' })
+  },
+  futurePathStepControl: (
+    guestId: string,
+    goalId: string,
+    body: { action: 'DISMISS' | 'RESTORE' | 'MOVE'; stepKey: string; position?: number },
+    tz?: string,
+  ) => {
+    const qs = new URLSearchParams({ guestId })
+    if (tz) qs.set('tz', tz)
+    return jsonFetch<{ trajectory: FuturePathTrajectoryDTO }>(`/api/learning/futurepath/${encodeURIComponent(goalId)}/trajectory/steps?${qs.toString()}`, { method: 'PATCH', body: JSON.stringify({ guestId, ...body }) })
   },
   // ─── Learning proofs (PROOF-OF-MASTERY-AND-ABILITY-1) ──────────────────
   learningProofs: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {

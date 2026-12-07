@@ -29,6 +29,10 @@ export type Route =
   | { view: 'workspace' }
   | { view: 'goals' }
   | { view: 'learning' }
+  // BEAN-FUTUREPATH-1 — learner-stated goal trajectories (additive; every
+  // existing route unchanged).
+  | { view: 'futurepath' }
+  | { view: 'futurepath-goal'; goalId: string }
   | { view: 'pyq-studio' }
   // SIMULATION-UNIVERSE-1 — scenario-based practice (additive; every existing
   // route unchanged). Hub → scenario detail → run (runner + completion review).
@@ -170,6 +174,10 @@ export function parseHash(hash: string): Route {
       return { view: 'workspace' }
     case 'goals':
       return { view: 'goals' }
+    // BEAN-FUTUREPATH-1 — learner-stated goal trajectories
+    case 'futurepath':
+      if (parts[1]) return { view: 'futurepath-goal', goalId: decodeURIComponent(parts[1]) }
+      return { view: 'futurepath' }
     // Phase 3B — personal learning intelligence (works for guests AND students)
     case 'learning':
       return { view: 'learning' }
@@ -326,6 +334,8 @@ export function routeToHash(route: Route): string {
     // "Open hub" button navigated HOME). Now it serializes to its route.
     case 'learning': return '#/learning'
     case 'goals': return '#/goals'
+    case 'futurepath': return '#/futurepath'
+    case 'futurepath-goal': return `#/futurepath/${encodeURIComponent(route.goalId)}`
     case 'pyq-studio': return '#/pyq-studio'
     // SIMULATION-UNIVERSE-1 — scenario practice
     case 'simulations': return '#/simulations'
