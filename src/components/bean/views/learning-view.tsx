@@ -20,6 +20,7 @@ import { STATUS_META } from '@/components/bean/learning/status-meta'
 import { KnowledgeMapSection } from '@/components/bean/learning/knowledge-map'
 import { TwinSection } from '@/components/bean/learning/learning-twin'
 import { ProofsSection } from '@/components/bean/learning/learning-proofs'
+import { PassportSection } from '@/components/bean/learning/learning-passport'
 import { DocumentMappingsSection } from '@/components/bean/learning/document-mappings'
 import { useAppStore } from '@/lib/store'
 import { api, learnerTimezone } from '@/lib/api'
@@ -266,6 +267,9 @@ function LearningData({ onRetry }: { onRetry: () => void }) {
 
       {/* ── Proofs of mastery: evidence-backed, private-by-default records ── */}
       <ProofsSection guestId={guestId} />
+
+      {/* ── Portable learning passport: the learner-owned export of qualifying records ── */}
+      <PassportSection guestId={guestId} />
 
       {/* ── RIISHE Personal Learning Intelligence: verified document→curriculum mappings ── */}
       <DocumentMappingsSection guestId={guestId} />

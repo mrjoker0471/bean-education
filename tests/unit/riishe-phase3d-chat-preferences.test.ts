@@ -209,6 +209,9 @@ const fakeDb = {
   futurePathRequirement: crudFor('futurePathRequirement', () => [], () => undefined),
   futurePathTrajectory: crudFor('futurePathTrajectory', () => [], () => undefined),
   futurePathGoalEvent: crudFor('futurePathGoalEvent', () => [], () => undefined),
+  // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row joins the
+  // claim/delete flows — stub it so the shared transaction stays on its happy path.
+  learningPassportShare: crudFor('learningPassportShare', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')

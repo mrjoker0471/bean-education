@@ -36,6 +36,9 @@ const state = {
   documentMappings: new Map<string, Record<string, unknown>>(),
   // SIMULATION-UNIVERSE-1: scenario run history (claim / export / delete flows).
   simulationRuns: new Map<string, Record<string, unknown>>(),
+  // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row
+  // (claim / delete flows).
+  passportShares: new Map<string, Record<string, unknown>>(),
   // BEAN-FUTUREPATH-1: stated goals + requirements + trajectory versions +
   // goal events (claim / export / delete flows).
   futurePathGoals: new Map<string, Record<string, unknown>>(),
@@ -107,6 +110,9 @@ const fakeDb = {
   academicTopicMastery: { ...stampableModel('academicMastery'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('academicMastery').findMany({ where }) },
   learningTwinSnapshot: { ...stampableModel('twinSnapshots'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('twinSnapshots').findMany({ where }) },
   learningProof: { ...stampableModel('proofs'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('proofs').findMany({ where }) },
+  // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row joins the
+  // claim (studentId stamp) and both deletion flows like every learner row.
+  learningPassportShare: { ...stampableModel('passportShares') },
   documentTopicMapping: { ...stampableModel('documentMappings'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('documentMappings').findMany({ where }) },
   // SIMULATION-UNIVERSE-1: scenario runs join the claim/export/purge flows.
   simulationRun: { ...stampableModel('simulationRuns'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('simulationRuns').findMany({ where }) },

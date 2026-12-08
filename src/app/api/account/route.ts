@@ -51,6 +51,9 @@ export async function DELETE(req: NextRequest) {
       db.learningTwinSnapshot.deleteMany({ where: { guestId } }),
       // PROOF-OF-MASTERY-AND-ABILITY-1: proof records erase with the guest scope.
       db.learningProof.deleteMany({ where: { guestId } }),
+      // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row erases
+      // with the guest scope (one row per guest identity).
+      db.learningPassportShare.deleteMany({ where: { guestId } }),
       // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings erase with
       // the guest scope (before the documents they reference by plain ref).
       db.documentTopicMapping.deleteMany({ where: { guestId } }),

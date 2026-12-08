@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRunRows, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRunRows, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, passportShareRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -82,6 +82,10 @@ db.futurePathGoal.updateMany({ where: { guestId, studentId: null }, data: { stud
 db.futurePathRequirement.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
 db.futurePathTrajectory.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
 db.futurePathGoalEvent.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row (guestId-bound,
+// guestId is never rewritten) is stamped with the claimant's studentId like
+// every other learner-owned row — the consent stays with the correct learner.
+db.learningPassportShare.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -90,7 +94,7 @@ db.futurePathGoalEvent.updateMany({ where: { guestId, studentId: null }, data: {
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count + simulationRunRows.count + fpGoalRows.count + fpRequirementRows.count + fpTrajectoryRows.count + fpEventRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count + simulationRunRows.count + fpGoalRows.count + fpRequirementRows.count + fpTrajectoryRows.count + fpEventRows.count + passportShareRows.count,
         studioActivities: studioActivities.count,
       },
     })
