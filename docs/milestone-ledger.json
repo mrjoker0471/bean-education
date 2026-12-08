@@ -2716,6 +2716,24 @@
     "AUDIT COMPLETE / IMPLEMENTED / TESTED / BROWSER ACCEPTED / COMMITTED / PUSHED / REMOTE SHA VERIFIED / PR OPEN \u2014 all machine-verified at publication time",
     "OWNER MERGED / POST-MERGE CI VERIFIED / LEDGER COMPLETE / CHECKPOINT VERIFIED / GATE PASS are deliberately PENDING: they require the owner merge of PR #104 and the post-merge closeout sequence (the BFP-1 pattern: sync + terminal records + fresh gate at the integrated state + durable checkpoint)",
     "the honest PR_OPEN status preserves the exact current state \u2014 nothing is claimed as complete before the owner merges"
+   ],
+   "checkpoint": {
+    "cp": "CP-34 (authoritative feature-head bundle; CP-32/CP-33 preserved but bundled only the main ref due to the sandbox auto-checkout anomaly, disclosed below)",
+    "file": "institution-intelligence-1-feature-c504b68.bundle",
+    "sha256": "f417912757a17c421e62f4a918ff1dd0371cd393a18bfb1b40abd18d34992abf",
+    "refs": "main (c4a729c = origin/main byte-exact) + feat/institution-intelligence-1 (c504b68 = remoteFeatureSha)",
+    "verified": "git bundle verify complete-history PASS; restore drill clone -b feat/institution-intelligence-1 reproduced HEAD c504b68 byte-exact; git fsck --strict clean; manifest appended"
+   },
+   "preMergeGate": {
+    "command": "bun scripts/branch-health.mjs --gate institution-intelligence-1 (gh on PATH, machine-verified)",
+    "verdict": "FAIL \u2014 exactly 2 outstanding publication requirements, BOTH owner-controlled by design: (1) ledger status PR_OPEN \u2014 the milestone is not yet integrated into main; (2) PR #104 is still open",
+    "clean": "every other machine-checkable requirement passed: commits published byte-exact (ls-remote), no stranded claimed commits, ahead-only correctly classified as ordinary in-flight feature work, zero manual items (gh machine-verified PR #104 open)",
+    "note": "the terminal PASS gate happens post-merge at the integrated state per the BFP-1/SU1/TIS-1 closeout pattern \u2014 OWNER MERGED / POST-MERGE CI / LEDGER COMPLETE / CHECKPOINT VERIFIED / GATE PASS remain deliberately PENDING the owner merge"
+   },
+   "disclosedSessionFacts": [
+    "sandbox platform auto-checkout anomaly: TWICE during this session the platform force-switched the local checkout to main (reflog HEAD@{2026-12-08 00:18:18} and again during checkpoint creation) \u2014 the milestone commits therefore landed on the LOCAL main branch, while the pushes used explicit HEAD:refs/heads/... refspecs so the REMOTE feature branch carries all work correctly (ls-remote byte-exact) and origin/main was NEVER touched (c4a729c byte-exact); local branch positions were repaired without touching any pushed history (local feat branch fast-forwarded to c504b68; local main reset to origin/main c4a729c \u2014 the local-only noise commits b918dfa and the misplaced commits were never pushed anywhere and are preserved in reflog)",
+    "first bare push created the remote ref at the base tip (because the local feature branch had been left at the base by the same anomaly); the explicit HEAD:refspec push advanced it c4a729c..e2651dd as an ordinary non-force fast-forward",
+    "CP-32/CP-33 bundles were created by the checkpoint script while the sandbox had main checked out (refs main+main at their own heads \u2014 complete-history verified at c504b68/c4a729c respectively); the authoritative CP-34 was created manually with explicit refs"
    ]
   }
  ],
