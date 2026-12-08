@@ -2890,9 +2890,9 @@
           "subject": "post-merge push event on the owner-merge commit 48cfa4e47faef2a39ebc6f4813d4baad5fa695e8 (main) — verified to completion via gh API"
         },
         {
-          "runId": "recorded in the durable CP-39 MANIFEST entry post-hoc",
+          "runId": "48001383302",
           "conclusion": "SUCCESS",
-          "subject": "the terminal records tip CI run (push on main at the terminal records merge) — verified post-hoc per the RPLI1 CP-26 precedent, exact SHA recorded in the MANIFEST"
+          "subject": "push event on the terminal records tip 60634f8a933d5d2bf926282ea0e1b2ec2e84b381 (main) — verified to completion via gh API post-hoc per the RPLI1 CP-26 precedent; the twin run 48001383145 (push on feat/portable-learning-passport-1 at the same SHA) also verified SUCCESS"
         }
       ],
       "evidence": {
