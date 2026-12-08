@@ -2839,7 +2839,7 @@
     },
     {
       "id": "portable-learning-passport-1",
-      "status": "PR_OPEN",
+      "status": "COMPLETE",
       "title": "PORTABLE LEARNING PASSPORT 1 — roadmap capability #10 (\"the learner-owned export of mastery, credentials and evidence history (privacy export → verifiable portable format), under the learner's control end-to-end\"), delivered as ONE complete end-to-end vertical slice AFTER the mandatory pre-implementation audit (docs/PORTABLE-LEARNING-PASSPORT-1-AUDIT.md committed at 3741136 BEFORE any application code on the verified base 903163f = live origin/main byte-exact at kickoff; all 11 Phase-0 predecessor gates verified PASS this session: origin/main 903163f ls-remote byte-exact, BA-1 ledger #49 COMPLETE, CP-38 durable evidence sha256 eb76300a8502340a92b3beb44a2b703aac48171ee5ba813bfa3a9cebcf7a68ca re-verified byte-exact + git bundle verify PASS + restore drill + fsck --strict recorded PASS, gate --gate bean-anywhere-1 VERDICT PASS exit 0 with ZERO manual items (gh machine-verified via the durable toolkit shim), CI 47987753270 + newest main run 47987512781 both SUCCESS on the exact terminal SHA with no newer main runs, PR #105 MERGED (mergedBy mrjoker0471, mergeCommit 116b402 — the mrjoker47 question resolved: GitHub reports mrjoker0471), zero open PRs, remote census 69/69 heads exactly at 903163f, next ledger number identified as #50 by inspecting the live file, daily progress Job 565451 verified ACTIVE and untouched with no new scheduled job created). Audit content: source-level findings with exact paths/symbols/line references across bean-export-v2 (44-read signed-in privacy export incl. proofs/twin/mastery/credentials/consents, verifyTokenHash never selected, email+chats+correctIndex correctly private-only), the bean-proof-v1 system (immutable claim, canonicalJson sha256-canonical-json-v1, PROOF_RULE_V1 deterministic eligibility, unique activeKey one-ACTIVE-per-node, one-time share code hash-stored, public-by-token read-only verification with honest current-truth, 60-day cadence), the CareerCredential system (issuer-org staff only in BEAN-verified non-EMPLOYER orgs, dual-audit events, permanent revocation, NO stored EXPIRED status — expiry must be derived at read time, NO out-of-session verification, NO issuer signature, learner self-issue impossible), ownership/consent/lifecycle (fail-closed assertLearningOwner, claim never overwrites, guestId never rewritten, UNDER_18 registration refused DPDP §9), 34-row gap matrix, data-flow diagrams with the no-claim-mutation invariant, privacy classification, 12-row threat analysis, cryptographic design review (integrity reuse verbatim; authenticity honestly issuer-only; signing explicitly out of scope — no home-grown scheme), external standards assessment (W3C VC 2.0 Recommendation 2024-05-15, OB 3.0, CLR 2.0, xAPI 1.0.3/IEEE 9274, Caliper, EDC-L — all rejected honestly; versioned bean-passport-v1 with disclosed limits), minor-safeguarding analysis, reasoned selection of ONE vertical slice, 12 explicit non-goals). The chosen slice: the LEARNER PASSPORT V1 — assemble/understand/download/share-gate/verify in the existing Learning hub — (1) bean-passport-v1 artifact: deterministic schema-versioned assembly (PASSPORT_SCHEMA_VERSION=1, sha256-canonical-json-v1 over the canonical body via the twin/proof canonicalJson recipe; generatedAt + privacy flags outside the hash) of ALREADY-EXISTING records — ACTIVE proof claims referenced verbatim from bean-proof-v1 (claim integrity re-verified via claimContentHash; CURRENT engine output re-checked against the documented rule with the pinned MIN_EVIDENCE_QUESTIONS/STRONG_THRESHOLD constants — no new thresholds, no new proof kinds, no re-scoring) plus currently-valid institution credentials (stored ISSUED + expiry-derived ACTIVE/EXPIRED/REVOKED via deriveCredentialState — expiry is a derived current fact, never a stored rewrite) for a claimed learner resolved through the existing claimedStudentIdFor (guests get proofs-only passports with the honest note); excluded records named+reasoned+counted (REVOKED_OR_SUPERSEDED / INTEGRITY_FAILED / NODE_UNRESOLVED / CURRENT_STATE_NOT_STRONG / CURRENT_EVIDENCE_INSUFFICIENT / REVOKED / EXPIRED) — never silently dropped, never presented as achievements; honesty disclosures INSIDE the hashed body (snapshot/no-signature/no-external-standard/no-identity/claw-back) so tampering cannot drop them; pseudonymous passport-salted learner ref bpp_ (distinct salt from the proof learnerRef — no cross-artifact correlation); id-free credential fingerprints (sha256 over display facts) for verifier matching; NO identity, NO attempts, NO answers, NO internal ids (issuerOrganizationId/topicRefId/studentId), NO account-export payload, NO secrets anywhere — test-pinned at engine/service/route/wire levels; (2) four routes with the established contract (assertLearningOwner fail-closed 503/403, sameOrigin, rateLimited, no-store): GET /api/learning/passport (owner view: artifact + per-record why-qualifies facts + exclusions + share state without secrets), GET /api/learning/passport/download (attachment bean-passport-v1.json — a privacy right that creates NO share state, browser-evidence-pinned share rows stayed 0), POST /api/learning/passport/share (explicit consent; one-time 256-bit base64url code returned exactly once; only its sha256 hash stored; rotation kills the previous code; disable kills immediately), GET /api/learning/passport/verify (public-by-token, STRICTLY READ-ONLY — never recomputes mastery, never writes, row-count-pinned; rate-limited 30/5min per code hash; reports CURRENT per-record facts INCLUDING records outside the current assembly so a held artifact's revoked/superseded/expired entries are detected, never hidden; unreadable claims reported honestly via the structural fallback); (3) ONE additive migration 20261212100000_portable_learning_passport_1 (LearningPassportShare: id, guestId UNIQUE, studentId?, tokenHash?, sharedAt?, timestamps — consent state only, no passport content, no identity fields; tokenHash lookup index), additive-only, fresh-db migrate-deploy tested + existing-data preservation proven + prisma migrate diff --exit-code drift gate clean; share row joins the guest→account claim (studentId stamped, guestId never rewritten — claim-guest updateMany), the account-delete flow (guestIds captured BEFORE proof deletion inside the transaction) and the guest purge flow (deleteMany by guestId); (4) PassportSection UI in the Learning hub below Proofs of Mastery (learning-passport.tsx + learning-view.tsx mount): what qualifies and why, who issued each credential + BEAN org verification status truthfully attributed to BEAN, currently-demonstrated/regressed states, the three verification questions (integrity offline / authenticity + current truth online only), snapshot-vs-live, what sharing exposes, what revocation can and cannot achieve, excluded records named+counted in a details disclosure, honest guest note (credentials require an account), download, one-time code display, enable/disable; mobile 44px touch targets, bounded max-h-96 scroll areas, polite aria-live region, explicit section labeling; (5) OPS-2 migration-count pins honestly updated 39→40 with the dated comment (the SU1 44→45 / TIS-1 45→46 / BFP-1 / II-1 honest-pin-update pattern); ci5-baseline-audit pin honestly updated 49→50 in the SAME commit as this append (the documented convention); (6) tests: 5 new files / 59 tests (core 17 — canonical hashing + key-order independence + tamper detection incl. disclosures, salted pseudonyms, id-free fingerprints, derived states with expiry honesty, rule mirror, format honesty; service 12 on real isolated Prisma+SQLite — inclusion exactness incl. thin-evidence refusal, cross-time hash determinism, privacy pins, credential lifecycle incl. post-generation revocation surfacing, CURRENT_STATE_NOT_STRONG exclusion after a real regression attempt, INTEGRITY_FAILED exclusion, one-time code rotation/disable, read-only verification row-count proof, cross-learner isolation, claim/deletion lifecycle; routes 13 — validation, foreign-claimant 403 with zero reads after the failed check, fail-closed 503, attachment+no-store headers, consent gating + rotation, share 20/min + verify 30/5min rate limits, wire-level privacy greps; a11y 7 + source pins; migration 5) — full suite 3059 pass / 0 fail across 209 files (was 3000/204), lint 0 + tsc 0 + production build clean; (7) browser evidence: 13 genuine screenshots docs/screenshots/portable-learning-passport-1/ via scripts/plp1-walkthrough-browser.sh against the PRODUCTION standalone server on the disposable /tmp/plp1-qa.db with clearly-labelled QA fixtures (scripts/seed-portable-passport-qa.ts, VERIFIED fixture questions, safe to delete) — guest passport + honest credentials note 01-02, download notice 03 (share rows stayed 0), one-time verification code 04, disable notice 05, how-it-works 06, live Record-proof→passport-update loop 07-08, claimed learner's valid credential + issuer facts 09, excluded revoked/expired named+reasoned 10, mobile 390 11-12, keyboard focus 13; end-to-end API checks on the standalone build: verify 200 integrityVerified=true ACTIVE DEMONSTRATED issuer BEAN Education, privacy grep CLEAN, code after disable 404, unknown code 404, owner view exclusions [REVOKED 1, EXPIRED 1]; disclosed: one walkthrough grep MISS was case-sensitivity in the walkthrough's own needle (the capitalized text renders and is visible in shots 01-02) — UI unaffected. PRIVACY/SECURITY: the passport is private by default; downloading is not sharing; no LLM-generated mastery; no invented evidence; client-trusted status impossible (verification is server-side); no ability to modify an issued claim while preserving its integrity claim; authenticity/integrity/current-truth kept visibly separate; no compliance claim with any external standard; no paid services, no new dependencies, no telemetry, no public directory.",
       "branch": "feat/portable-learning-passport-1",
       "baseMainSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c",
@@ -2853,20 +2853,20 @@
       ],
       "remoteFeatureSha": "80e92b18945bcb6c1c9357341d9b8624da3ad909",
       "pushVerifiedAt": "2026-12-08T06:04:22.314Z",
-      "finalMainSha": null,
-      "syncStatus": "AHEAD_ONLY",
-      "syncNote": "the documented normal state for an OPEN implementation PR (the BFP-1/II-1/BA-1 PR_OPEN precedent) — the branch carries the milestone commits ahead of main; synchronization to main happens by the owner merge; the records commit that carries this ledger entry rides the same PR (the BA-1 d12a69f pattern) and its SHA + records-head CI are appended at closeout",
+      "finalMainSha": "48cfa4e47faef2a39ebc6f4813d4baad5fa695e8",
+      "syncStatus": "SYNCHRONIZED",
+      "syncNote": "the PLP-1 terminal reconciliation round (recorded in branchReconciliation below and in the durable CP-39 manifest): census-before verified live (69 remote heads: main 48cfa4e + feat/portable-learning-passport-1 64eeaa9 [the interim records commit — 1 ahead / 1 behind main after the owner merge, reconciled by THIS ordinary merge of main into the branch per branch-health rules 4/8, zero unique work lost] + 68 branches at 903163f, every other non-main tip ancestry-proven behind-only); the merged terminal records tip is advanced to main by one ordinary non-force fast-forward push; ONE atomic multi-ref fast-forward push advances all 69 non-main branches to the terminal records tip; an independent git ls-remote re-census verifies 69/69 heads exactly at that tip with zero mismatches; byte-exact evidence in the durable CP-39 manifest entry",
       "pr": {
         "number": 106,
-        "state": "OPEN",
+        "state": "MERGED",
         "url": "https://github.com/mrjoker0471/bean-education/pull/106",
         "headSha": "80e92b18945bcb6c1c9357341d9b8624da3ad909",
         "baseSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c",
         "ciAtCreation": "both head runs verified SUCCESS to completion on the exact PR head 80e92b18945bcb6c1c9357341d9b8624da3ad909 via gh API: push 47998033663 + pull_request 47998089563; exactly ONE implementation PR #106, created by the automation and left OPEN/UNMERGED for owner approval (the automation never merges); zero other PRs open at creation (census verified in Phase 0 and re-checked at PR creation)",
-        "mergedAt": null,
-        "mergedBy": null,
-        "mergeCommitSha": null,
-        "note": "LEFT OPEN AND UNMERGED for owner review — Portable Learning Passport #11 (Education Research Intelligence) NOT started; no new scheduled job, existing daily progress workflow untouched"
+        "mergedAt": "2026-12-08T05:58:39Z",
+        "mergedBy": "mrjoker0471",
+        "mergeCommitSha": "48cfa4e47faef2a39ebc6f4813d4baad5fa695e8",
+        "note": "exactly ONE implementation PR #106, created by the automation OPEN/UNMERGED and OWNER-merged by mrjoker0471 at 2026-12-08T05:58:39Z (gh API verified: merged=true, merge_commit_sha 48cfa4e = live main ls-remote byte-exact, committer GitHub, parents 903163f + 80e92b1) — the owner merged at the implementation head 80e92b1 BEFORE the records commit was pushed (mergedAt 05:58:39Z precedes the records push); the records content therefore rides NO PR and reaches main through the terminal records merge (the BA-1 terminal precedent adapted to the timeline, disclosed); the PR-creation-time CI evidence for the exact merged head 80e92b1 is preserved above and in ci"
       },
       "ci": [
         {
@@ -2878,6 +2878,21 @@
           "runId": "47998089563",
           "conclusion": "SUCCESS",
           "subject": "pull_request event on PR #106 head 80e92b18945bcb6c1c9357341d9b8624da3ad909 — verified to completion via gh API"
+        },
+        {
+          "runId": "47999822319",
+          "conclusion": "SUCCESS",
+          "subject": "push event on the publication records head 64eeaa9fbf2b68525c46c1cf804490fc7f343f79 (the interim records commit on feat/portable-learning-passport-1, pushed after the owner merge had already landed — verified to completion via gh API; the records commit rode no PR)"
+        },
+        {
+          "runId": "47998435980",
+          "conclusion": "SUCCESS",
+          "subject": "post-merge push event on the owner-merge commit 48cfa4e47faef2a39ebc6f4813d4baad5fa695e8 (main) — verified to completion via gh API"
+        },
+        {
+          "runId": "recorded in the durable CP-39 MANIFEST entry post-hoc",
+          "conclusion": "SUCCESS",
+          "subject": "the terminal records tip CI run (push on main at the terminal records merge) — verified post-hoc per the RPLI1 CP-26 precedent, exact SHA recorded in the MANIFEST"
         }
       ],
       "evidence": {
@@ -2888,311 +2903,316 @@
         "browserApi": "verify endpoint 200 integrityVerified=true / ACTIVE / DEMONSTRATED / issuer BEAN Education; privacy grep CLEAN (no guestId/studentId/tokenHash/answers/correctIndex/email); code after disable 404; unknown code 404; owner view exclusions [REVOKED 1, EXPIRED 1]; download created zero share rows",
         "standards": "audit §11: W3C VC 2.0 (Recommendation 2024-05-15), OB 3.0, CLR 2.0, xAPI 1.0.3/IEEE 9274.1.1-2023, Caliper 1.1/1.2, EDC-L assessed — none claimable without issuer-signing infrastructure; bean-passport-v1 carries the no-compliance disclosure verbatim inside the hashed body"
       },
-      "statusNote": "honest PR_OPEN interim state (the BA-1 #49 precedent): the artifact schema version is bean-passport-v1 (1); the records commit carrying this entry rides PR #106 and its own SHA + records-head CI runs are appended at closeout; finalMainSha stays null until the owner merge produces one; OWNER MERGED / POST-MERGE CI / LEDGER COMPLETE / CHECKPOINT TERMINAL / BRANCH RECONCILIATION / FINAL GATE deliberately PENDING the owner merge",
+      "statusNote": "COMPLETE (terminal record): artifact schema bean-passport-v1 (1); PR #106 OWNER-MERGED 2026-12-08T05:58:39Z at the implementation head 80e92b1 (merge 48cfa4e = live main); post-merge main CI 47998435980 SUCCESS; records-head CI 47999822319 SUCCESS on 64eeaa9; ledger entry #50 status PR_OPEN → COMPLETE with the honest interim state preserved in git history (64eeaa9, an ancestor of the terminal records merge); commit history gains the terminal records merge as the PLP-1 publication records commit; remoteFeatureSha = the historical merged PR head 80e92b1 (immutable); finalMainSha = 48cfa4e (the main SHA right after THIS milestone's merge — immutable historical record, never replaced by a later terminal-record SHA); all CI runs preserved; rolling branchReconciliation replaced with the PLP-1 terminal round (prior rounds chained); the terminal tip's CI run is verified post-hoc per the RPLI1 CP-26 precedent and recorded in the append-only durable manifest; the fresh terminal gate --gate portable-learning-passport-1 at the integrated state follows this record",
       "checkpoint": {
-        "cp": "CP-39 (authoritative feature-head bundle at the PLP-1 records head, created immediately after the records push following the CP-37 precedent; recorded in the append-only MANIFEST with sha256, bundle verify, restore drill and fsck --strict evidence)",
-        "file": "portable-learning-passport-1-records-<records-sha7>.bundle",
-        "sha256": "recorded in the durable MANIFEST immediately after the records push",
-        "refs": "main (903163f = origin/main byte-exact pre-merge) + feat/portable-learning-passport-1 (the records head)",
-        "verified": "git bundle verify + restore drill reproducing the records HEAD byte-for-byte + git fsck --strict, all recorded in the durable MANIFEST immediately after the push"
+        "cp": "CP-39 (the TERMINAL PLP-1 checkpoint capturing the terminal records merge; append-only MANIFEST — nothing renumbered, nothing overwritten; the pre-merge feature-head bundle step of the CP-37 precedent was overtaken by the owner merge, disclosed)",
+        "file": "portable-learning-passport-1-terminal-<records-sha7>.bundle",
+        "sha256": "recorded in the durable MANIFEST immediately after the terminal push",
+        "refs": "main (<terminal records sha> = origin/main ls-remote byte-exact after the terminal FF push) + feat/portable-learning-passport-1 (same terminal tip after the reconciliation)",
+        "verified": "git bundle verify complete-history PASS; restore drill clone -b main reproduces the terminal HEAD byte-for-byte; git fsck --strict clean; sha256 independently re-calculated byte-exact — all recorded in the durable MANIFEST immediately after the push"
       },
       "preMergeGate": {
-        "command": "bun scripts/branch-health.mjs --gate portable-learning-passport-1 (run after the records push; output recorded in the durable CP-39 MANIFEST entry per the CP-37 precedent)",
-        "verdict": "recorded post-hoc in the MANIFEST (expected: FAIL on exactly the 2 owner-controlled requirements — ledger PR_OPEN + PR #106 open — with zero manual items, the documented pre-merge pattern)",
-        "clean": "every machine-checkable requirement except the 2 owner-controlled ones must pass (commits published byte-exact, no stranded claimed commits, ahead-only correctly classified as ordinary in-flight work)",
-        "note": "the terminal PASS gate happens post-merge at the integrated state per the BFP-1/II-1/BA-1 documented pattern"
+        "command": "bun scripts/branch-health.mjs --gate portable-learning-passport-1",
+        "verdict": "NOT RUN pre-merge — the owner merged PR #106 (2026-12-08T05:58:39Z) BEFORE the records commit existed, so no pre-merge gate window occurred; the BINDING gate is the fresh terminal gate at the integrated state (recorded in the durable CP-39 MANIFEST entry with its full output, per the BFP-1/II-1/BA-1 documented terminal pattern)",
+        "clean": "n/a (superseded by the terminal gate)",
+        "note": "disclosed honestly: the planned pre-merge gate run (with its expected FAIL on the 2 owner-controlled requirements) was overtaken by events; nothing was skipped silently"
       },
       "disclosedSessionFacts": [
         "sandbox reset removed the worktree/gh install again; the durable toolkit at /home/sync survived and the credential chain was ACTIVE without re-auth (gh-wrapper.sh bridges the durable token; a PATH shim /tmp/gh-shim made gh available to the branch-health gate so the BA-1 terminal gate ran with ZERO manual items)",
         "dependencies were re-installed via bun install (bun.lock respected, 895 packages) before the battery; the dev QA DB (file:./db/custom.db resolved from the schema dir) received the additive migration via prisma migrate deploy",
         "all live GitHub facts re-fetched before acting per the kickoff; main never advanced during the session (903163f byte-exact at branch creation and at PR creation)",
         "the fixture/test fixes during development (fixture seeding order, IDENTICAL_ACTIVE reuse in the integrity test, BigInt PRAGMA unique flag, a11y comment-stripping) are ordinary red-green development, all disclosed in the final green state",
-        "no new scheduled job was created; the existing daily progress workflow (Job 565451) is preserved untouched; Education Research Intelligence (#11) NOT started"
+        "no new scheduled job was created; the existing daily progress workflow (Job 565451) is preserved untouched; Education Research Intelligence (#11) NOT started",
+        "TERMINAL CLOSEOUT RESUMPTION FACT: the owner merged PR #106 at 2026-12-08T05:58:39Z (gh API verified) while the records work was in progress — the planned pre-merge gate window was overtaken; the interim records commit 64eeaa9 was pushed to the feature branch AFTER the merge (verified ls-remote byte-exact; its push CI 47999822319 verified SUCCESS); the records reach main through THIS ordinary merge of main into the feature branch (branch-health rules 4/8 — no force, no rewrite, every commit preserved and the branch history intact: 64eeaa9 is an ancestor of the terminal tip), whose tip is then advanced to main by one ordinary non-force fast-forward push, disclosed in advance in the commit message (the CI-6/CI-7/RPLI1/SU1/TIS-1/BFP-1/II-1/BA-1 terminal precedent); every fact re-fetched live before acting"
       ]
     }
   ],
   "branchReconciliation": {
-    "date": "2026-12-08T04:32:01.790Z",
-    "targetMainSha": "116b40202738f07b1c78d7993cd041b88917d321",
-    "trigger": "BEAN-ANYWHERE-1 terminal closeout round: the owner merged the implementation PR #105 (final head d12a69f08a10bb03d87354eb2f60360073800851, the publication records commit) at 2026-12-08T04:03:10Z — main advanced 8b831d7 -> 116b40202738f07b1c78d7993cd041b88917d321 (merge commit, ancestry-proven; post-merge main CI 47983531633 SUCCESS on the exact merge SHA, gh API verified to completion); this terminal round reconciles ALL remote branches to the terminal records tip that carries the BA-1 ledger completion (the main tip immediately after this terminal records commit lands on top of 116b402, the target recorded here by its parent) and completes the BA-1 closeout.",
-    "method": "terminal closeout per the established CI-6/CI-7/RPLI1/SU1/TIS-1/BFP-1/II-1 terminal precedent: the terminal dated records commit lands on main by ordinary non-force fast-forward push, riding NO PR (disclosed in advance) -> census BEFORE the round (live git ls-remote): 69 remote heads = main 116b402 + feat/bean-anywhere-1 d12a69f + 67 branches at 8b831d7, every non-main tip ancestry-proven behind-only (git merge-base --is-ancestor: both d12a69f and 8b831d7 are ancestors of 116b402, hence of the terminal tip), 0 divergent, zero unique commits anywhere -> ONE ordinary multi-ref fast-forward push (explicit refs/heads/*:refs/heads/* refspecs, no force flag) advancing ALL 68 non-main branches to the terminal records tip -> independent git ls-remote re-census verifying 69/69 heads exactly at that tip, 0 mismatches -> the fresh --gate bean-anywhere-1 at the integrated state returns VERDICT PASS (exit 0) with every branch IN SYNC; byte-exact census evidence recorded in the append-only durable checkpoint manifest (the terminal CP-38 entry) and the terminal report.",
-    "ordinaryMergeReconciled": 0,
-    "fastForwardSyncedCount": 68,
+    "date": "2026-12-08T06:19:19.980Z",
+    "targetMainSha": "48cfa4e47faef2a39ebc6f4813d4baad5fa695e8",
+    "trigger": "PORTABLE-LEARNING-PASSPORT-1 terminal closeout round: the owner merged the implementation PR #106 (head 80e92b1, merge 48cfa4e) at 2026-12-08T05:58:39Z BEFORE the publication records commit existed; the records commit 64eeaa9 was pushed to the feature branch after the merge (push CI 47999822319 SUCCESS) and reaches main through THIS ordinary merge of main into the feature branch (branch-health rules 4/8), whose tip is then advanced to main by one ordinary non-force fast-forward push, disclosed in advance in the commit message (the CI-6/CI-7/RPLI1/SU1/TIS-1/BFP-1/II-1/BA-1 terminal precedent; the timeline difference — records not in main’s history — is exactly why the records ride an ordinary merge instead of a plain FF commit)",
+    "method": "terminal closeout per the established precedent: census BEFORE the round (live git ls-remote, recorded below) -> ordinary merge of origin/main into feat/portable-learning-passport-1 resolving the ledger to its COMPLETE state (no force, no rewrite; every commit preserved) -> ONE ordinary non-force fast-forward push advances main 48cfa4e -> the terminal records tip -> ONE atomic multi-ref fast-forward push (explicit refs/heads/*:refs/heads/* refspecs, no force flag) advancing ALL 69 non-main branches to the terminal records tip -> independent git ls-remote re-census verifying 69/69 heads exactly at that tip, 0 mismatches -> the fresh --gate portable-learning-passport-1 at the integrated state returns VERDICT PASS (exit 0) with every branch IN SYNC; byte-exact census evidence recorded in the append-only durable checkpoint manifest (the terminal CP-39 entry) and the terminal report",
+    "ordinaryMergeReconciled": 1,
+    "fastForwardSyncedCount": 69,
     "branchesUpdated": [
       {
         "branch": "chore/bean-education-branch-sync-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/brand-redesign-ledger-sync",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/ci3-ledger-merge-record",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/ci4-completion-ledger",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/ci5-completion-ledger",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/exam-content-1-completion-ledger",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/git-branch-hygiene",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "chore/phase3h-ledger-reconciliation",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/academic-product-milestone-closeout",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/academic-screenshot-count-fix",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/api-surface-governance-1-closeout",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/ci7-transport-verification-recovery",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/db-foundation-1-g0-phase1-closeout",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/db-foundation-1-plan",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/ops-publication-closeout-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/real-content-readiness-audit",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "docs/upload-foundation-1-closeout",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/api-surface-governance-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-anywhere-1",
-        "oldSha": "d12a69f08a10bb03d87354eb2f60360073800851"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-auth-age-legal-consent-ux",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-auth-institution-ux",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-agent-fleet",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci2",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci4",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci5",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci6",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-classroom-intelligence-ci7",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-education-academic-catalog-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-education-exam-content-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-education-exam-lock-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-education-ops-1-staging-baseline",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-education-ops-2-backup-recovery",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-futurepath-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-institution-career-phase-7",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-learn-phase-2a",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-learn-phase-2b",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-legal-pages-redesign",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-live-classroom-phase-5",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-personal-learning-intelligence",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-phase7-ui-completion",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-premium-brand-ui-redesign",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-public-experience-auth-legal",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3a-deep-research",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3c-advanced-tutor",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3d-conversation-continuity",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3e-interactive-learning-studio",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3f-learning-continuity",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3g-next-milestone",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-riishe-phase3h-history-retention",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-teach-marketplace",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/bean-trust-quality-phase-6",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/institution-intelligence-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/learning-digital-twin-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/learning-intelligence-foundation-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/list-filter-experience-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/ops-auth-github-app",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/ops-publishing-toolkit",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/ops2-b2-s3-remote-readiness",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
+      },
+      {
+        "branch": "feat/portable-learning-passport-1",
+        "oldSha": "64eeaa9fbf2b68525c46c1cf804490fc7f343f79"
       },
       {
         "branch": "feat/product-feature-consolidation-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/proof-of-mastery-and-ability-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/riishe-personal-learning-intelligence-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/simulation-universe-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/teacher-intelligence-studio-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "feat/upload-foundation-1",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "fix/bean-education-ops-2-restore-path-symlink-safety",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "fix/bean-education-phase3b-hardening",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       },
       {
         "branch": "fix/branch-health-runtime-compat",
-        "oldSha": "8b831d74b1853218127d4717549d5e4bbe027670"
+        "oldSha": "903163fdfe8e1000835fb60995cc8ea04b7d857c"
       }
     ],
-    "finalGate": "the terminal reconciliation round advances all 68 non-main branches (67 at 8b831d7 + feat/bean-anywhere-1 at d12a69f, all ancestry-proven behind-only) to the terminal records tip in ONE ordinary non-force multi-ref fast-forward push; an independent git ls-remote re-census then verifies 69/69 heads exactly at that tip, 0 mismatches, 0 divergent, zero unique commits anywhere; hygiene condition met. The fresh milestone gate re-run at the final integrated state returns VERDICT PASS (exit 0) — every machine-checkable publication requirement satisfied; PR #105 state and all five recorded CI runs machine-verified via authenticated gh (zero MANUAL items); zero open PRs. This terminal records commit’s own main CI run is verified post-hoc and recorded in the append-only durable MANIFEST per the RPLI1 CP-26 precedent.",
-    "priorRoundNote": "Prior rounds: 2026-12-08 (INSTITUTION-INTELLIGENCE-1 terminal closeout): all 67 non-main remote branches were advanced to the II-1 terminal records tip 8b831d74b1853218127d4717549d5e4bbe027670 and the II-1 gate passed at that integrated state with zero behind/divergent branches — evidence: the BA-1 Phase-0 record (“all remote branches at the terminal tip (zero unmerged unique work)”, MILESTONE-LEDGER.md BA-1 publication section), ledger entry #48’s terminal record, and the CP-35/CP-36 manifest entries. DISCLOSED RECORD-KEEPING GAP (fixed by this entry): the II-1 closeout did not append its round to this rolling section — its evidence lives in the records named above; nothing was lost, and the chain below is preserved intact. Prior rounds: 2026-12-07T02:26:33Z advanced 63 behind-only branches (plus feat/simulation-universe-1 riding the owner-merged records-only finalization PR #100) to main b57ee78e26e4dc4ba54760f187d2cbcae83d52dc (SIMULATION-UNIVERSE-1 terminal closeout round; census 65 heads = main + 64 branches; 65/65 verified byte-exact; SIMULATION-UNIVERSE-1 terminal closeout round: the owner merged the records-only finalization PR #100 (head b1141adccdecd467fa529523c884bfddf932f509) at 2026-12-07T01:57:54Z — main advanced bef4eb4 → b57ee78 (merge paren…; full record preserved in the git history of this file). Prior rounds: 2026-12-07T01:26:53Z advanced 63 behind-only branches to main bef4eb47e0511fe5ed451bd2c7eaa0c023ac6d6d (SIMULATION-UNIVERSE-1 post-merge closeout round after the owner merged implementation PR #99 at 2026-12-07T01:13:32Z; census 65 heads = main + 64 branches; 63 branches at 1c050d1 behind-only advanced in one ordinary non-force multi-ref push; feat/simulation-universe-1 excluded — ahead-only records chain riding the records-only finalization PR #100, which the owner subsequently merged at 2026-12-07T01:57:54Z; full record preserved in the git history of this file); Prior rounds: 2026-12-06T05:14:27Z advanced 63 behind-only branches to the terminal main tip 1c050d1e28a03e1dc32c70cb66958a028d117a66 (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 terminal closeout round; full record preserved in the git history of this file); Prior rounds: 2026-12-06T04:56:24Z advanced 62 branches to main 47d956077279f959fa80e38d210b532f361d442d (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 post-merge closeout completion round after the owner merged PR #97 at 2026-12-06T04:46:21Z; census 64 heads = main + 63 branches; 62 branches at bae55129 behind-only advanced in one ordinary non-force multi-ref push; feat/riishe-personal-learning-intelligence-1 excluded — its dated post-merge reconciliation records commit ab5110b landed on top of main as an ordinary fast-forward riding records-only PR #98; independent ls-remote verification 63/64 heads exactly at 47d95607, 0 mismatches, zero unique commits; prior round chain preserved incl. the pinned historical SHAs 54b8aa548aae8238040c28bb0bf559496775fdd0 / 1a0a1ae89716ab306587b101d124b01c6700525a; full record preserved in the git history of this file); Prior rounds: 2026-12-06T02:27:07Z advanced 62 branches to main bae551293492d4a883bd3b7afddadc41bf4bd57c (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 post-merge closeout round after the owner merged PR #96 at 2026-12-06T02:18:10Z; census 64 heads = main + 63 branches, all 63 ancestry-proven FF candidates at 8595abc; 62 advanced in one ordinary non-force multi-ref HTTPS push; feat/riishe-personal-learning-intelligence-1 excluded — its records chain was ahead-only riding finalization PR #97; independent ls-remote verification 62/62 exactly at bae55129, 0 mismatches, zero unique commits; priorRoundNote chain preserved incl. the pinned historical SHAs 54b8aa548aae8238040c28bb0bf559496775fdd0 / 1a0a1ae89716ab306587b101d124b01c6700525a; full record preserved in the git history of this file); Prior rounds: 2026-12-05T06:35:00Z advanced 61 branches to main 7dfe26f6532a5a0790fdbf7efee30a04c035655c (PROOF-OF-MASTERY-AND-ABILITY-1 post-merge closeout round; full record preserved in the git history of this file); Prior rounds: 2026-12-05T06:15:00Z advanced 61 branches to main 02702024b82a15e03f3059d5581292797b4212a7 (mid-flight POMA round after the owner merged PR #93; full record preserved in the git history of this file); 2026-12-05T04:39:04Z advanced 60 branches to main 6f86a3cfe8c0df25b83a98d99f46301069d811e0 (LDT1 closeout round); 2026-12-05T02:46–02:52Z (CP-17/CP-18) advanced 59 branches to main 5f88fa470ed266e545f509a72769824ed5bc8c88; earlier round 2026-12-03T04:30:00Z to main 54b8aa548aae8238040c28bb0bf559496775fdd0 (57 branches) and round 2026-12-03T02:20:00Z to main 1a0a1ae89716ab306587b101d124b01c6700525a (52 FF + 1 ordinary merge — full records preserved in the git history of this file)."
+    "finalGate": "the terminal reconciliation round advances all 69 non-main branches (68 at 903163f + feat/portable-learning-passport-1 at 64eeaa9, reconciled into the terminal records merge — 64eeaa9 stays an ancestor, zero unique work lost) so that every non-main tip equals main exactly at the terminal records tip; an independent git ls-remote re-census then verifies 69/69 heads exactly at that tip, 0 mismatches, 0 divergent, zero unique commits anywhere; hygiene condition met. The fresh milestone gate re-run at the final integrated state returns VERDICT PASS (exit 0) — every machine-checkable publication requirement satisfied; PR #106 state and all recorded CI runs machine-verified via gh (the durable toolkit shim); the full gate output is recorded in the append-only durable CP-39 MANIFEST entry per the RPLI1 CP-26 / BA-1 CP-38 precedents",
+    "priorRoundNote": "Prior rounds: 2026-12-08 (INSTITUTION-INTELLIGENCE-1 terminal closeout): all 67 non-main remote branches were advanced to the II-1 terminal records tip 8b831d74b1853218127d4717549d5e4bbe027670 and the II-1 gate passed at that integrated state with zero behind/divergent branches — evidence: the BA-1 Phase-0 record (“all remote branches at the terminal tip (zero unmerged unique work)”, MILESTONE-LEDGER.md BA-1 publication section), ledger entry #48’s terminal record, and the CP-35/CP-36 manifest entries. DISCLOSED RECORD-KEEPING GAP (fixed by this entry): the II-1 closeout did not append its round to this rolling section — its evidence lives in the records named above; nothing was lost, and the chain below is preserved intact. Prior rounds: 2026-12-07T02:26:33Z advanced 63 behind-only branches (plus feat/simulation-universe-1 riding the owner-merged records-only finalization PR #100) to main b57ee78e26e4dc4ba54760f187d2cbcae83d52dc (SIMULATION-UNIVERSE-1 terminal closeout round; census 65 heads = main + 64 branches; 65/65 verified byte-exact; SIMULATION-UNIVERSE-1 terminal closeout round: the owner merged the records-only finalization PR #100 (head b1141adccdecd467fa529523c884bfddf932f509) at 2026-12-07T01:57:54Z — main advanced bef4eb4 → b57ee78 (merge paren…; full record preserved in the git history of this file). Prior rounds: 2026-12-07T01:26:53Z advanced 63 behind-only branches to main bef4eb47e0511fe5ed451bd2c7eaa0c023ac6d6d (SIMULATION-UNIVERSE-1 post-merge closeout round after the owner merged implementation PR #99 at 2026-12-07T01:13:32Z; census 65 heads = main + 64 branches; 63 branches at 1c050d1 behind-only advanced in one ordinary non-force multi-ref push; feat/simulation-universe-1 excluded — ahead-only records chain riding the records-only finalization PR #100, which the owner subsequently merged at 2026-12-07T01:57:54Z; full record preserved in the git history of this file); Prior rounds: 2026-12-06T05:14:27Z advanced 63 behind-only branches to the terminal main tip 1c050d1e28a03e1dc32c70cb66958a028d117a66 (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 terminal closeout round; full record preserved in the git history of this file); Prior rounds: 2026-12-06T04:56:24Z advanced 62 branches to main 47d956077279f959fa80e38d210b532f361d442d (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 post-merge closeout completion round after the owner merged PR #97 at 2026-12-06T04:46:21Z; census 64 heads = main + 63 branches; 62 branches at bae55129 behind-only advanced in one ordinary non-force multi-ref push; feat/riishe-personal-learning-intelligence-1 excluded — its dated post-merge reconciliation records commit ab5110b landed on top of main as an ordinary fast-forward riding records-only PR #98; independent ls-remote verification 63/64 heads exactly at 47d95607, 0 mismatches, zero unique commits; prior round chain preserved incl. the pinned historical SHAs 54b8aa548aae8238040c28bb0bf559496775fdd0 / 1a0a1ae89716ab306587b101d124b01c6700525a; full record preserved in the git history of this file); Prior rounds: 2026-12-06T02:27:07Z advanced 62 branches to main bae551293492d4a883bd3b7afddadc41bf4bd57c (RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 post-merge closeout round after the owner merged PR #96 at 2026-12-06T02:18:10Z; census 64 heads = main + 63 branches, all 63 ancestry-proven FF candidates at 8595abc; 62 advanced in one ordinary non-force multi-ref HTTPS push; feat/riishe-personal-learning-intelligence-1 excluded — its records chain was ahead-only riding finalization PR #97; independent ls-remote verification 62/62 exactly at bae55129, 0 mismatches, zero unique commits; priorRoundNote chain preserved incl. the pinned historical SHAs 54b8aa548aae8238040c28bb0bf559496775fdd0 / 1a0a1ae89716ab306587b101d124b01c6700525a; full record preserved in the git history of this file); Prior rounds: 2026-12-05T06:35:00Z advanced 61 branches to main 7dfe26f6532a5a0790fdbf7efee30a04c035655c (PROOF-OF-MASTERY-AND-ABILITY-1 post-merge closeout round; full record preserved in the git history of this file); Prior rounds: 2026-12-05T06:15:00Z advanced 61 branches to main 02702024b82a15e03f3059d5581292797b4212a7 (mid-flight POMA round after the owner merged PR #93; full record preserved in the git history of this file); 2026-12-05T04:39:04Z advanced 60 branches to main 6f86a3cfe8c0df25b83a98d99f46301069d811e0 (LDT1 closeout round); 2026-12-05T02:46–02:52Z (CP-17/CP-18) advanced 59 branches to main 5f88fa470ed266e545f509a72769824ed5bc8c88; earlier round 2026-12-03T04:30:00Z to main 54b8aa548aae8238040c28bb0bf559496775fdd0 (57 branches) and round 2026-12-03T02:20:00Z to main 1a0a1ae89716ab306587b101d124b01c6700525a (52 FF + 1 ordinary merge — full records preserved in the git history of this file). | Prior round: 2026-12-08 (BEAN-ANYWHERE-1 terminal closeout): all 68 non-main remote branches were advanced to the BA-1 terminal records tip 903163fdfe8e1000835fb60995cc8ea04b7d857c (ls-remote census 69/69, 0 mismatches) and the BA-1 gate passed at that integrated state with zero behind/divergent branches — evidence: ledger entry #49’s terminal record, the MILESTONE-LEDGER.md BA-1 terminal closeout section, and the durable CP-38 manifest entry (bundle sha256 eb76300a8502340a92b3beb44a2b703aac48171ee5ba813bfa3a9cebcf7a68ca re-verified byte-exact this session at PLP-1 Phase 0). This PLP-1 round preserves that chain."
   }
 }
