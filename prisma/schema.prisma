@@ -2988,6 +2988,30 @@ model LearningProof {
   @@index([verifyTokenHash])
 }
 
+// PORTABLE-LEARNING-PASSPORT-1 — learner passport sharing consent (additive).
+// Exactly ONE row per learner identity (guestId is unique and never rewritten
+// by the claim flow), holding ONLY the SHA-256 hash of the passport
+// verification code and the consent timestamps. The raw code is returned to
+// the learner exactly once when sharing is enabled and never stored. A row is
+// private when tokenHash is null. Rows are guestId-bound, so a guest→account
+// claim keeps the consent with the correct learner (guestId never changes and
+// a foreign claimant is rejected by the fail-closed ownership guard). No
+// claim content, no passport body, no secrets — those live in the artifact
+// the learner downloads, never here.
+model LearningPassportShare {
+  id        String    @id @default(cuid())
+  guestId   String
+  studentId String?
+  // null = private (no verification link exists at all)
+  tokenHash String?
+  sharedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([guestId])
+  @@index([tokenHash])
+}
+
 // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1 — verified document→curriculum mapping.
 // Connects an actual learner-owned RIISHE document to an actual curriculum
 // concept through explicit, recorded human confirmation/verification. A

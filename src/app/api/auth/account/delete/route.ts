@@ -172,7 +172,16 @@ export async function POST(req: NextRequest) {
       // LEARNING-DIGITAL-TWIN-1: verified twin snapshots are learner state too.
       await tx.learningTwinSnapshot.deleteMany({ where: { studentId: student.id } })
       // PROOF-OF-MASTERY-AND-ABILITY-1: proof records are learner state too.
+      // The guestIds are captured BEFORE the proof rows die so the passport
+      // share-consent rows bound to those identities can be deleted too.
+      const proofGuestIds = (
+        await tx.learningProof.findMany({ where: { studentId: student.id }, select: { guestId: true }, distinct: ['guestId'] })
+      ).map((r) => r.guestId)
       await tx.learningProof.deleteMany({ where: { studentId: student.id } })
+      // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row is learner
+      // state too — guestId-bound (guestId is never rewritten by the claim flow),
+      // so the identities just deleted carry it away with the account.
+      await tx.learningPassportShare.deleteMany({ where: { guestId: { in: proofGuestIds } } })
       // RIISHE-PERSONAL-LEARNING-INTELLIGENCE-1: document mappings are learner
       // state too — deleted before the documents they reference (plain refs).
       await tx.documentTopicMapping.deleteMany({ where: { studentId: student.id } })

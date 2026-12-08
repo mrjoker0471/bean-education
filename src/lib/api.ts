@@ -156,6 +156,7 @@ import type {
   FuturePathTrajectoryDTO,
 } from './learning/futurepath-dto'
 import type { LearningProofsResponseDTO, ProofArtifactDTO, ProofRecordDTO } from './learning/proof-dto'
+import type { PassportArtifactDTO, PassportOwnerViewDTO } from './learning/passport-dto'
 import type {
   DocumentMappingDTO,
   DocumentMappingsForDocumentResponseDTO,
@@ -1538,6 +1539,16 @@ export const api = {
     const qs = new URLSearchParams({ guestId })
     return jsonFetch<ProofArtifactDTO>(`/api/learning/proofs/${encodeURIComponent(proofId)}/artifact?${qs.toString()}`)
   },
+  // ─── Portable Learning Passport (PORTABLE-LEARNING-PASSPORT-1) ─────────────
+  learningPassport: (guestId: string) =>
+    jsonFetch<PassportOwnerViewDTO>(`/api/learning/passport?guestId=${encodeURIComponent(guestId)}`),
+  learningPassportArtifact: (guestId: string) =>
+    jsonFetch<PassportArtifactDTO>(`/api/learning/passport/download?guestId=${encodeURIComponent(guestId)}`),
+  shareLearningPassport: (guestId: string, enable: boolean) =>
+    jsonFetch<{ shared: boolean; sharedAt: string | null; verificationUrl: string | null }>('/api/learning/passport/share', {
+      method: 'POST',
+      body: JSON.stringify({ guestId, enable }),
+    }),
   // ─── RIISHE Personal Learning Intelligence — document mappings ──────────
   documentMappings: (guestId: string, opts: { domain?: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string } = {}) => {
     const qs = new URLSearchParams({ guestId })
