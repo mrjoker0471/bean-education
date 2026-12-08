@@ -361,3 +361,15 @@ facts recorded through the GitHub API, `git fetch`/`git ls-remote` and
 | Milestone (2026-12-08, publication record) | Branch | PR | Head | Status |
 |---|---|---|---|---|
 | Institution Intelligence 1 | feat/institution-intelligence-1 | #104 (OPEN, awaiting owner merge) | `e2651dd` (CI 47961000498 + 47961871264 SUCCESS) | PUBLISHED_AWAITING_OWNER_MERGE |
+
+## Institution Intelligence 1 (2026-12-08, owner-merge + terminal closeout record)
+
+- **OWNER MERGE VERIFIED (GitHub API + git fetch):** implementation PR #104 (https://github.com/mrjoker0471/bean-education/pull/104) was merged by **mrjoker0471** at 2026-12-08T01:43:09Z at the head `87b2c65`; merge commit `773f3088` = live main (fetch verified, byte-exact). Disclosed fact: the owner merged WHILE the closeout verification sweep was in flight (the PR state flipped OPEN→MERGED between two gh API reads).
+- **POST-MERGE MAIN CI VERIFIED (gh API, to completion):** run 47964910042 completed SUCCESS on the exact merge SHA `773f3088`.
+- **Terminal records:** ledger entry #48 status PR_OPEN → COMPLETE (finalMainSha `773f3088`, the immutable historical record of main right after this milestone's merge; the honest interim PR_OPEN record preserved in git history); this terminal records commit rides main directly — no PR — ordinary non-force fast-forward push, disclosed in advance (the CI-6/CI-7/RPLI1/SU1/TIS-1/BFP-1 terminal precedent); the resulting terminal tip's CI run is verified post-hoc per the RPLI1 CP-26 precedent.
+- **Complete CI evidence (all gh-API verified to completion):** implementation head `e2651dd` push 47961000498 + pull_request 47961871264; records head `c504b68` push 47962996141 + pull_request 47963003604; amendment head `87b2c65` push 47964224339 + pull_request 47964230979; post-merge main `773f3088` run 47964910042 — all SUCCESS.
+- **Fresh gate at the integrated state + branch reconciliation terminal round + durable checkpoint CP-35 follow this record** (the BFP-1 terminal-closeout pattern).
+
+| Milestone (2026-12-08, terminal record) | Branch | PR | Integrated main tip | Status |
+|---|---|---|---|---|
+| Institution Intelligence 1 | feat/institution-intelligence-1 | #104 (implementation, created by the automation OPEN/UNMERGED, OWNER-merged 2026-12-08T01:43:09Z, merge `773f3088`) | `773f3088` (post-merge CI 47964910042 SUCCESS) | COMPLETE |

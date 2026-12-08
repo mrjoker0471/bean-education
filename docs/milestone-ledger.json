@@ -2660,7 +2660,7 @@
   },
   {
    "id": "institution-intelligence-1",
-   "status": "PR_OPEN",
+   "status": "COMPLETE",
    "title": "BEAN INSTITUTION INTELLIGENCE 1 \u2014 the eighth capability of the 2031 build order (\"Institution Intelligence \u2014 org-scoped aggregates over the graph with membership authorization; cohort coverage and outcomes without exposing any individual's private graph\"), implemented as ONE complete end-to-end vertical slice AFTER the mandatory pre-implementation audit (docs/INSTITUTION-INTELLIGENCE-1-AUDIT.md committed at f9e77d7 BEFORE any application code on the verified base c4a729c: three source-level audits \u2014 institution architecture incl. CI-1..CI-7 + org membership/roles/fail-closed guards/dashboards, LIG/twin/mastery/proof evidence contracts, consent/privacy/export/deletion/audit contracts \u2014 30-row gap matrix in five categories, slice decision, and a privacy-mechanism table mapping every kickoff red line to a concrete mechanism). The chosen slice: the institution-scoped, consent-gated, AGGREGATE-ONLY read layer over the existing Learning Intelligence Graph with governance \u2014 (A) institution overview: consented-member + qualifying-cohort summary, evidence-weighted coverage over the org's own ORG academic curriculum UNION evidence-derived topics (the only org\u2194curriculum binding that exists; EXAM domain honestly disclosed as evidence-derived since no syllabus binding exists), honest UNKNOWN vs INSUFFICIENT_EVIDENCE separation, 14-day activity, per-day trend with honest absence; (B) cohort intelligence: per-OrganizationGroup aggregates gated on the 3-member privacy floor (the same floor as TIS classes), neutral cohort rows with sizes disclosed (no ranking language), cohort detail drill-down; (C) institutional planning minimal-and-honest: deterministic attention areas citing the real numbers (needsRevision\u00d73 + insufficientEvidence\u00d72 + below-60 accuracy \u2014 the TIS recipe), each with a count-only snapshot evidence signal (FEWER/MORE_SUPPORT_SIGNALS | UNCHANGED | INSUFFICIENT_HISTORY \u2014 never a prediction) and links into the org's EXISTING workflows (no new planning engine); (D) governance and trust: read = ACTIVE OWNER/ADMIN/INSTRUCTOR on an APPROVED operational org (requireOrgRole + isOperationalOrg re-verified in the service), every read audited via the append-only OrganizationAuditEvent stream (new INTELLIGENCE entityType: ACCESS_INTELLIGENCE / ACCESS_COHORT_INTELLIGENCE with cohort-size disclosure, never learner identity), provenance in every payload (schemaVersion/algorithmVersion/computedAt/consent counts/suppression disclosures + verbatim semantics notes), learner-side consent purpose INSTITUTION_LEARNING_EVIDENCE_SHARE on the existing ConsentRecord per-purpose pattern (grant/withdraw idempotent + audited, withdrawal stops contribution at the very next aggregation, guests get requiresSignIn with NO write path). Privacy architecture: aggregate-only zod DTO structurally cannot represent a per-learner row (the TIS-1 structural guarantee at institution scope) with a service-level safeParse gate; SUBTRACTION RESISTANCE by construction \u2014 institution totals are computed ONLY over cohorts that individually pass the privacy floor, below-floor cohorts are excluded from EVERY institution-level figure and disclosed as counts, so institution totals always equal exactly the sum of what is shown (nothing recoverable by subtraction or repeated queries \u2014 no free-form slicing parameters exist); no individual drill-down, no rankings of people (attention areas rank TOPICS), unknown stays unknown, no LLM scores, learner goals never join any aggregate (the BFP-1 \u00a73/\u00a74 contract preserved), snapshots never keyed by a learner and fully re-derivable from live consented evidence (deletion + consent withdrawal + suspension take effect at the next read, pinned by tests). Engineering: ONE additive migration 20261211090000_institution_intelligence_1 (the OrganizationIntelligenceSnapshot table only \u2014 per-(org, scope, day) fingerprint-idempotent snapshots via the twin canonicalJson+sha256 recipe, cascade from Organization, groupId \"\" = institution scope); mastery rows READ-ONLY (pinned zero-writes battery); reuses the existing graph coverage kernel, twin classifier semantics, consent mechanics, audit stream, route hardening conventions; no second mastery engine, no duplicate graph, no new infrastructure, no paid dependencies.",
    "branch": "feat/institution-intelligence-1",
    "baseMainSha": "c4a729c691912bd865931038fac00af52b0605b3",
@@ -2676,20 +2676,20 @@
    ],
    "remoteFeatureSha": "e2651dd9700de288a8eefcb65afa6ab301670705",
    "pushVerifiedAt": "2026-12-08 (git ls-remote independently verified byte-exact after EVERY push in this milestone: the branch push landed e2651dd via an ordinary non-force fast-forward c4a729c..e2651dd \u2014 the first bare push created the remote ref at the base tip and the explicit HEAD:refs/heads/... refspec push advanced it, both ordinary, nothing force-pushed, history never rewritten; the records push below is verified the same way)",
-   "finalMainSha": null,
-   "syncStatus": "AHEAD_ONLY",
-   "syncNote": "the documented normal state for an OPEN implementation PR (the BFP-1 PR_OPEN precedent) \u2014 the branch carries the milestone commits ahead of main; synchronization to main happens by the owner merge, then branch reconciliation per the established closeout pattern",
+   "finalMainSha": "773f3088ed9f6c869fca0858f172edf56d9a00c9",
+   "syncStatus": "SYNCHRONIZED",
+   "syncNote": "the branch was integrated by the owner merge 773f3088 (merge commit of PR #104); the milestone branch becomes behind-only and is synchronized by the terminal reconciliation round; ls-remote verified byte-exact at every step",
    "pr": {
     "number": 104,
-    "state": "OPEN",
+    "state": "MERGED",
     "url": "https://github.com/mrjoker0471/bean-education/pull/104",
     "headSha": "e2651dd9700de288a8eefcb65afa6ab301670705",
     "baseSha": "c4a729c691912bd865931038fac00af52b0605b3",
     "ciAtCreation": "both head runs verified SUCCESS to completion before PR creation: push 47961000498 + pull_request 47961871264 (gh API, exact head SHA e2651dd)",
-    "mergedAt": null,
-    "mergedBy": null,
-    "mergeCommitSha": null,
-    "note": "exactly ONE implementation PR #104, created by the automation and left OPEN/UNMERGED for owner approval (the automation never merges); zero other PRs open at creation (census verified); the superseded concurrency-cancelled run 47960936384 on the base tip c4a729c is disclosed and carries no milestone content"
+    "mergedAt": "2026-12-08T01:43:09Z",
+    "mergedBy": "mrjoker0471",
+    "mergeCommitSha": "773f3088ed9f6c869fca0858f172edf56d9a00c9",
+    "note": "the OWNER merged the implementation PR at head 87b2c65 (merge commit 773f3088ed9f6c869fca0858f172edf56d9a00c9 = live main, git fetch verified; the automation never merges). Post-merge main CI 47964910042 on 773f3088 completed SUCCESS (verified to completion). Disclosed session fact: the owner merged WHILE the closeout verification sweep was in flight (the PR state flipped from OPEN to MERGED between two gh API reads at 2026-12-08T01:43-01:47Z); the pre-merge records (c504b68 + 87b2c65) are preserved in git history."
    },
    "ci": [
     {
@@ -2701,6 +2701,11 @@
      "runId": "47961871264",
      "conclusion": "SUCCESS",
      "subject": "pull_request event on PR #104 head e2651dd9700de288a8eefcb65afa6ab301670705 \u2014 verified to completion via gh API"
+    },
+    {
+     "runId": "47964910042",
+     "conclusion": "SUCCESS",
+     "subject": "post-merge push event on the owner-merge commit 773f3088ed9f6c869fca0858f172edf56d9a00c9 (main) \u2014 verified to completion via gh API"
     }
    ],
    "evidence": {
@@ -2715,7 +2720,8 @@
    "statusNote": [
     "AUDIT COMPLETE / IMPLEMENTED / TESTED / BROWSER ACCEPTED / COMMITTED / PUSHED / REMOTE SHA VERIFIED / PR OPEN \u2014 all machine-verified at publication time",
     "OWNER MERGED / POST-MERGE CI VERIFIED / LEDGER COMPLETE / CHECKPOINT VERIFIED / GATE PASS are deliberately PENDING: they require the owner merge of PR #104 and the post-merge closeout sequence (the BFP-1 pattern: sync + terminal records + fresh gate at the integrated state + durable checkpoint)",
-    "the honest PR_OPEN status preserves the exact current state \u2014 nothing is claimed as complete before the owner merges"
+    "the honest PR_OPEN status preserves the exact current state \u2014 nothing is claimed as complete before the owner merges",
+    "OWNER MERGED (PR #104, merge commit 773f3088) + POST-MERGE MAIN CI VERIFIED (47964910042 SUCCESS on the exact merge SHA) \u2014 ledger status PR_OPEN \u2192 COMPLETE with the honest interim record preserved in git history; the terminal records commit rides main directly per the CI-6/CI-7/RPLI1/SU1/TIS-1/BFP-1 terminal precedent (ordinary non-force fast-forward push, disclosed in advance); the fresh gate at the integrated state, the terminal reconciliation round and the durable checkpoint CP-35 follow; the terminal tip CI run is verified post-hoc per the RPLI1 CP-26 precedent"
    ],
    "checkpoint": {
     "cp": "CP-34 (authoritative feature-head bundle; CP-32/CP-33 preserved but bundled only the main ref due to the sandbox auto-checkout anomaly, disclosed below)",
