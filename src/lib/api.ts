@@ -193,6 +193,11 @@ import type {
   TisConsentState,
   TisPlanItem,
 } from './teacher-intelligence/dto'
+import type {
+  IiConsentState,
+  IiGroupPayload,
+  IiOrganizationPayload,
+} from './institution-intelligence/dto'
 import { buildUploadForm, xhrUpload } from '@/lib/upload/client'
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -947,6 +952,23 @@ export const api = {
     jsonFetch<TisConsentState & { requiresSignIn: boolean }>('/api/learning/class-evidence-consent'),
   tisSetConsent: (grant: boolean) =>
     jsonFetch<TisConsentState & { requiresSignIn: boolean }>('/api/learning/class-evidence-consent', {
+      method: 'POST',
+      body: JSON.stringify({ grant }),
+    }),
+
+  // ─── Institution Intelligence (II-1): aggregate-only org/cohort views ─────
+  organizationIntelligence: (id: string) =>
+    jsonFetch<IiOrganizationPayload>(
+      `/api/organizations/${encodeURIComponent(id)}/intelligence`,
+    ),
+  organizationCohortIntelligence: (orgId: string, groupId: string) =>
+    jsonFetch<IiGroupPayload>(
+      `/api/organizations/${encodeURIComponent(orgId)}/intelligence/groups/${encodeURIComponent(groupId)}`,
+    ),
+  iiConsentState: () =>
+    jsonFetch<IiConsentState & { requiresSignIn?: boolean }>('/api/learning/institution-evidence-consent'),
+  iiSetConsent: (grant: boolean) =>
+    jsonFetch<IiConsentState & { requiresSignIn?: boolean }>('/api/learning/institution-evidence-consent', {
       method: 'POST',
       body: JSON.stringify({ grant }),
     }),

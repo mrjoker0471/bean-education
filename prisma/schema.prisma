@@ -627,7 +627,7 @@ model TeachAuditEvent {
 }
 
 model ClassSession {
-  id                     String                     @id @default(cuid())
+  id                     String                      @id @default(cuid())
   teacherProfileId       String
   title                  String
   description            String
@@ -642,15 +642,15 @@ model ClassSession {
   // Seats currently held = bookings whose status is NOT CANCELLED. Maintained
   // ONLY inside transactions with conditional updates (see
   // src/lib/teach-booking.ts) so concurrent last-seat bookings cannot overrun.
-  bookedCount            Int                        @default(0)
+  bookedCount            Int                         @default(0)
   // METADATA ONLY during the free pilot — never charged, no order is created.
-  plannedPricePaise      Int                        @default(0)
-  status                 String                     @default("DRAFT") // DRAFT | PUBLISHED | CANCELLED | COMPLETED
+  plannedPricePaise      Int                         @default(0)
+  status                 String                      @default("DRAFT") // DRAFT | PUBLISHED | CANCELLED | COMPLETED
   publishedAt            DateTime?
   cancelledAt            DateTime?
-  createdAt              DateTime                   @default(now())
-  updatedAt              DateTime                   @updatedAt
-  teacherProfile         TeacherProfile             @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  createdAt              DateTime                    @default(now())
+  updatedAt              DateTime                    @updatedAt
+  teacherProfile         TeacherProfile              @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
   bookings               ClassBooking[]
   // BEAN Live Classroom (Phase 5): one primary live session per scheduled class.
   liveSession            LiveClassSession?
@@ -671,11 +671,11 @@ model ClassSession {
   reteachItems           ClassroomReteachItem[]
   // BEAN Institution (Phase 7): private institution classes. Nullable + safe
   // defaults — every existing class stays PUBLIC and unchanged.
-  audience               String?                    @default("PUBLIC") // PUBLIC | ORGANIZATION | GROUP
+  audience               String?                     @default("PUBLIC") // PUBLIC | ORGANIZATION | GROUP
   organizationId         String?
   organizationGroupId    String?
-  organization           Organization?              @relation(fields: [organizationId], references: [id])
-  organizationGroup      OrganizationGroup?         @relation(fields: [organizationGroupId], references: [id])
+  organization           Organization?               @relation(fields: [organizationId], references: [id])
+  organizationGroup      OrganizationGroup?          @relation(fields: [organizationGroupId], references: [id])
 
   @@index([status, startsAt])
   @@index([teacherProfileId, startsAt])
@@ -995,38 +995,39 @@ model AppealEvent {
 // mean BEAN certifies government recognition, accreditation, affiliation or
 // academic quality — UI copy must reflect this truthfully.
 model Organization {
-  id                 String                     @id @default(cuid())
-  name               String // official organization name
-  displayName        String?
-  orgType            String // SCHOOL | COLLEGE | UNIVERSITY | COACHING_CENTRE | PROFESSIONAL_INSTITUTE | SKILL_PROVIDER | EMPLOYER | OTHER
-  description        String?
-  website            String?
-  publicContact      String? // public contact info only — never private student data
-  country            String?
-  state              String?
-  city               String?
-  slug               String                     @unique
-  logoText           String? // short emoji/mark for the profile header (no upload pipeline in Phase 7)
+  id                    String                             @id @default(cuid())
+  name                  String // official organization name
+  displayName           String?
+  orgType               String // SCHOOL | COLLEGE | UNIVERSITY | COACHING_CENTRE | PROFESSIONAL_INSTITUTE | SKILL_PROVIDER | EMPLOYER | OTHER
+  description           String?
+  website               String?
+  publicContact         String? // public contact info only — never private student data
+  country               String?
+  state                 String?
+  city                  String?
+  slug                  String                             @unique
+  logoText              String? // short emoji/mark for the profile header (no upload pipeline in Phase 7)
   // DRAFT | PENDING_REVIEW | APPROVED | REJECTED | SUSPENDED — every transition
   // is a deliberate human admin decision recorded in OrganizationAuditEvent.
-  verificationStatus String                     @default("DRAFT")
-  verificationNote   String? // private admin note — never exposed to the organization
-  reviewedByAdminId  String?
-  reviewedAt         DateTime?
-  rejectionReason    String?
-  isActive           Boolean                    @default(true) // soft archival; orgs with history are never hard-deleted
-  createdAt          DateTime                   @default(now())
-  updatedAt          DateTime                   @updatedAt
-  memberships        OrganizationMembership[]
-  invitations        OrganizationInvitation[]
-  groups             OrganizationGroup[]
-  announcements      OrganizationAnnouncement[]
-  resources          OrganizationResource[]
-  assignments        OrganizationAssignment[]
-  issuedCredentials  CareerCredential[]
-  opportunities      CareerOpportunity[]
-  classes            ClassSession[]
-  auditEvents        OrganizationAuditEvent[]
+  verificationStatus    String                             @default("DRAFT")
+  verificationNote      String? // private admin note — never exposed to the organization
+  reviewedByAdminId     String?
+  reviewedAt            DateTime?
+  rejectionReason       String?
+  isActive              Boolean                            @default(true) // soft archival; orgs with history are never hard-deleted
+  createdAt             DateTime                           @default(now())
+  updatedAt             DateTime                           @updatedAt
+  memberships           OrganizationMembership[]
+  invitations           OrganizationInvitation[]
+  groups                OrganizationGroup[]
+  announcements         OrganizationAnnouncement[]
+  resources             OrganizationResource[]
+  assignments           OrganizationAssignment[]
+  issuedCredentials     CareerCredential[]
+  opportunities         CareerOpportunity[]
+  classes               ClassSession[]
+  auditEvents           OrganizationAuditEvent[]
+  intelligenceSnapshots OrganizationIntelligenceSnapshot[]
 
   @@index([verificationStatus])
   @@index([orgType])
@@ -1124,11 +1125,14 @@ model OrganizationGroupMembership {
 
 // Append-only organization history: registration, verification decisions,
 // membership role changes, invitation lifecycle, group enrollment, assignment
-// publication, credential issuance/revocation. Never cascade-deleted.
+// publication, credential issuance/revocation, institution-intelligence
+// access (INTELLIGENCE rows — every aggregate read is recorded with the
+// actor and the cohort-size disclosure, never learner identity). Never
+// cascade-deleted.
 model OrganizationAuditEvent {
   id             String       @id @default(cuid())
   organizationId String
-  entityType     String // ORGANIZATION | MEMBERSHIP | INVITATION | GROUP | GROUP_MEMBERSHIP | ASSIGNMENT | CREDENTIAL | ANNOUNCEMENT | RESOURCE
+  entityType     String // ORGANIZATION | MEMBERSHIP | INVITATION | GROUP | GROUP_MEMBERSHIP | ASSIGNMENT | CREDENTIAL | ANNOUNCEMENT | RESOURCE | INTELLIGENCE
   entityId       String
   actorId        String?
   actorRole      String?
@@ -2954,7 +2958,9 @@ model LearningProof {
   studentId                   String?
   domain                      String
   nodeId                      String
-  /** Internal catalogue resolution aid (topic table id) — never exposed in claims/artifacts. */
+  /**
+   * Internal catalogue resolution aid (topic table id) — never exposed in claims/artifacts.
+   */
   topicRefId                  String
   nodeLabel                   String
   scopeKey                    String
@@ -2993,34 +2999,34 @@ model LearningProof {
 // activity never changes mastery or Proof-of-Mastery eligibility: this table
 // holds learning context only.
 model DocumentTopicMapping {
-  id          String @id @default(cuid())
-  guestId     String
-  studentId   String?
-  domain      String // EXAM | ACADEMIC — the two curriculum domains stay separate
+  id                   String    @id @default(cuid())
+  guestId              String
+  studentId            String?
+  domain               String // EXAM | ACADEMIC — the two curriculum domains stay separate
   // Plain reference — no FK, no cascade. Documents hard-delete; mappings
   // survive as history and are detected stale (DOCUMENT_DELETED), exactly the
   // FK-less convention TopicMastery uses to survive catalogue edits.
-  documentId          String
-  documentTitle       String // display snapshot; survives document deletion (studio precedent)
-  documentContentHash String // sha256 of the document bytes at mapping time — staleness anchor
+  documentId           String
+  documentTitle        String // display snapshot; survives document deletion (studio precedent)
+  documentContentHash  String // sha256 of the document bytes at mapping time — staleness anchor
   // Domain-qualified graph node identity (exam:…:topicSlug / academic:…:topicId).
   // Only topic-depth nodes are mapping targets.
-  nodeId      String
-  targetRefId String // resolved catalogue topic id at mapping time — staleness anchor
-  targetLabel String // display snapshot at mapping time
-  scopeKey    String // exam slug (EXAM) | course slug (ACADEMIC)
-  scopeLabel  String // display snapshot at mapping time
+  nodeId               String
+  targetRefId          String // resolved catalogue topic id at mapping time — staleness anchor
+  targetLabel          String // display snapshot at mapping time
+  scopeKey             String // exam slug (EXAM) | course slug (ACADEMIC)
+  scopeLabel           String // display snapshot at mapping time
   // SUGGESTED | OWNER_CONFIRMED | CURATOR_VERIFIED | REJECTED | REVOKED | STALE
-  status String @default("SUGGESTED")
-  origin String // RIISHE_SUGGESTION | OWNER — a suggestion is explicitly unverified
-  suggestedBy String? // provenance of a system suggestion, e.g. RIISHE_TOPIC_LABEL_MATCH
-  originNote  String? // human-readable provenance recorded at creation
+  status               String    @default("SUGGESTED")
+  origin               String // RIISHE_SUGGESTION | OWNER — a suggestion is explicitly unverified
+  suggestedBy          String? // provenance of a system suggestion, e.g. RIISHE_TOPIC_LABEL_MATCH
+  originNote           String? // human-readable provenance recorded at creation
   // Source evidence: the exact page/section/label supporting the mapping,
   // plus a bounded digest of the supporting excerpt at mapping time.
-  evidenceKind       String // PAGE | SECTION | TOPIC_LABEL | DOCUMENT
-  evidencePagesJson  String? // JSON number[] — supporting 1-based pages
-  evidenceLocator    String? // section/toc locator or t:<label> reference
-  evidenceTextDigest String? // sha256 of the bounded supporting excerpt at mapping time
+  evidenceKind         String // PAGE | SECTION | TOPIC_LABEL | DOCUMENT
+  evidencePagesJson    String? // JSON number[] — supporting 1-based pages
+  evidenceLocator      String? // section/toc locator or t:<label> reference
+  evidenceTextDigest   String? // sha256 of the bounded supporting excerpt at mapping time
   // Human confirmation (owner) and curator verification are separate recorded
   // acts — never conflated, never inferred from each other.
   confirmedAt          DateTime?
@@ -3033,16 +3039,16 @@ model DocumentTopicMapping {
   revokedReason        String?
   revokedByStudentId   String?
   // System-detected invalidity — never a human verdict, never silent reinterpretation.
-  staleReason       String? // DOCUMENT_DELETED | DOCUMENT_CONTENT_CHANGED | TARGET_UNRESOLVED | TARGET_CHANGED
-  staleFormerStatus String? // the status held before staleness was detected
-  staleCheckedAt    DateTime?
-  supersedesMappingId String? // remapping chain — a new mapping may name the one it corrects
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  staleReason          String? // DOCUMENT_DELETED | DOCUMENT_CONTENT_CHANGED | TARGET_UNRESOLVED | TARGET_CHANGED
+  staleFormerStatus    String? // the status held before staleness was detected
+  staleCheckedAt       DateTime?
+  supersedesMappingId  String? // remapping chain — a new mapping may name the one it corrects
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
   // Nullable unique key enforcing at most one LIVE mapping per
   // (owner, document, target) — null on REJECTED/REVOKED/STALE so history
   // rows accumulate (the LearningProof pattern).
-  activeKey String?
+  activeKey            String?
 
   @@unique([activeKey])
   @@index([guestId, status])
@@ -3069,26 +3075,26 @@ model DocumentTopicMapping {
 //     decisionsJson records { decisionId: { optionId, recordedAt } } —
 //     idempotent per decision under concurrent writes; submission idempotent.
 model SimulationRun {
-  id        String @id @default(cuid())
-  guestId   String
-  studentId String? // set by claim-guest like every other learner table
+  id              String    @id @default(cuid())
+  guestId         String
+  studentId       String? // set by claim-guest like every other learner table
   scenarioId      String // registry id (su1-…), plain reference — no FK, no cascade
   scenarioVersion Int // definition version this run plays against
   decisionCount   Int // snapshot of the definition's decision point count at run start
   // IN_PROGRESS | COMPLETED | ABANDONED
-  status String @default("IN_PROGRESS")
+  status          String    @default("IN_PROGRESS")
   // Learner evidence: chosen option per decision point + recorded act times.
-  decisionsJson String @default("{}") // JSON map { [decisionId]: { optionId, recordedAt } }
+  decisionsJson   String    @default("{}") // JSON map { [decisionId]: { optionId, recordedAt } }
   // Server-computed completion summary (ScenarioOutcomeDTO). Null until submit.
-  resultJson String?
-  startedAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  lastAccessedAt DateTime @default(now())
-  completedAt    DateTime?
+  resultJson      String?
+  startedAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastAccessedAt  DateTime  @default(now())
+  completedAt     DateTime?
   // Nullable unique key enforcing at most one LIVE (IN_PROGRESS) run per
   // (owner, scenario) — null on COMPLETED/ABANDONED so history accumulates
   // (the DocumentTopicMapping / LearningProof pattern).
-  activeKey String?
+  activeKey       String?
 
   @@unique([activeKey])
   @@index([guestId, status, updatedAt])
@@ -3112,7 +3118,7 @@ model SimulationRun {
 // identical recomputation writes NOTHING. Dropping snapshots loses nothing
 // that is not re-derivable from live evidence.
 model ClassroomEvidenceSnapshot {
-  id             String      @id @default(cuid())
+  id             String       @id @default(cuid())
   classSessionId String
   // Day key in the product timezone (Asia/Kolkata), "YYYY-MM-DD" — one row per
   // class per day, upserted idempotently.
@@ -3135,7 +3141,7 @@ model ClassroomEvidenceSnapshot {
   // sha256 of the canonical aggregate — identical evidence ⇒ identical
   // fingerprint ⇒ no write (no version churn).
   fingerprint    String
-  computedAt     DateTime    @updatedAt
+  computedAt     DateTime     @updatedAt
   classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
 
   @@unique([classSessionId, dayKey])
@@ -3149,22 +3155,22 @@ model ClassroomEvidenceSnapshot {
 // Status lifecycle: PLANNED → COMPLETED | DISMISSED. Dismissal is a
 // teacher-controlled workflow, persisted, never a deletion of evidence.
 model ClassroomReteachItem {
-  id              String       @id @default(cuid())
-  classSessionId  String
+  id               String       @id @default(cuid())
+  classSessionId   String
   // The owning teacher's Student.id — used for ownership checks and explicit
   // deletion on account deletion (FK-less audit-style column).
   teacherStudentId String
-  domain          String // EXAM | ACADEMIC (mirrors the graph domains)
-  topicRefId      String // FK-less catalogue topic ref (TopicMastery.topicId / academicTopicId)
-  topicLabel      String // display snapshot at plan time
-  position        Int // teacher-ordered position (1-based; reordering is a server-side list rewrite)
-  note            String? // the teacher's own planning note (bounded)
+  domain           String // EXAM | ACADEMIC (mirrors the graph domains)
+  topicRefId       String // FK-less catalogue topic ref (TopicMastery.topicId / academicTopicId)
+  topicLabel       String // display snapshot at plan time
+  position         Int // teacher-ordered position (1-based; reordering is a server-side list rewrite)
+  note             String? // the teacher's own planning note (bounded)
   // PLANNED | COMPLETED | DISMISSED
-  status          String       @default("PLANNED")
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  completedAt     DateTime?
-  classSession    ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  status           String       @default("PLANNED")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  completedAt      DateTime?
+  classSession     ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
 
   @@unique([classSessionId, domain, topicRefId])
   @@index([teacherStudentId, status])
@@ -3211,25 +3217,25 @@ model TeacherIntelAuditEvent {
 //   • Private to the learner: no teacher, institution or aggregate surface reads
 //     these tables in this milestone.
 model FuturePathGoal {
-  id           String    @id @default(cuid())
-  guestId      String
-  studentId    String?
-  title        String // the learner's own target statement (3–140 chars)
-  motivation   String? // the learner's own "why" (bounded, optional)
-  outcomeNote  String? // the learner's own measurable-outcome description (bounded, optional)
-  targetDate   DateTime? // optional learner-stated deadline — surfaced as arithmetic only
+  id          String    @id @default(cuid())
+  guestId     String
+  studentId   String?
+  title       String // the learner's own target statement (3–140 chars)
+  motivation  String? // the learner's own "why" (bounded, optional)
+  outcomeNote String? // the learner's own measurable-outcome description (bounded, optional)
+  targetDate  DateTime? // optional learner-stated deadline — surfaced as arithmetic only
   // EXAM | ACADEMIC | null — null means a stated-only goal with no verified
   // mapping surface yet (honest, unmapped; lifecycle still fully works).
-  domain       String?
-  scopeKey     String? // exam slug (EXAM) | course slug (ACADEMIC)
-  scopeLabel   String? // display snapshot at creation time
+  domain      String?
+  scopeKey    String? // exam slug (EXAM) | course slug (ACADEMIC)
+  scopeLabel  String? // display snapshot at creation time
   // ACTIVE | PAUSED | COMPLETED | ARCHIVED — transitions validated server-side
-  status       String    @default("ACTIVE")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  pausedAt     DateTime?
-  completedAt  DateTime?
-  archivedAt   DateTime?
+  status      String    @default("ACTIVE")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  pausedAt    DateTime?
+  completedAt DateTime?
+  archivedAt  DateTime?
 
   @@index([guestId, status])
   @@index([studentId, status])
@@ -3301,4 +3307,32 @@ model FuturePathGoalEvent {
 
   @@index([goalId, createdAt])
   @@index([guestId, goalId])
+}
+
+// Institution Intelligence 1 — per-day aggregate snapshots for one organization
+// (groupId "" = institution-level scope; a groupId value = that cohort's scope).
+// Stores AGGREGATE counts and distributions ONLY — the payload shape is pinned
+// by the aggregate-only zod schema and can never represent a per-learner row
+// or identifier (the Teacher Intelligence Studio structural-privacy precedent).
+// Rows are written at read time ONLY when the recomputed fingerprint genuinely
+// changes (the twin/ClassroomEvidenceSnapshot recipe) and are fully
+// re-derivable from live consented evidence — dropping them loses nothing.
+// Never keyed by a learner: contributing members are re-resolved from live
+// consent + membership rows at every aggregation, so account deletion and
+// consent withdrawal stop contribution from the next read onward.
+model OrganizationIntelligenceSnapshot {
+  id             String       @id @default(cuid())
+  organizationId String
+  groupId        String       @default("") // "" = institution-level scope; otherwise the cohort's scope
+  dayKey         String // "YYYY-MM-DD" in the product timezone (Asia/Kolkata)
+  coverageJson   String
+  topicJson      String
+  attentionJson  String?
+  activityJson   String?
+  fingerprint    String // sha256 over the canonical aggregate JSON (twin recipe)
+  computedAt     DateTime     @default(now()) @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, groupId, dayKey])
+  @@index([organizationId, groupId, dayKey])
 }

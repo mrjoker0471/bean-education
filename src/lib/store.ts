@@ -67,7 +67,7 @@ export type Route =
   | { view: 'privacy' }
   // Phase 7 — Institution & Career (additive; every existing route unchanged)
   | { view: 'institution' }
-  | { view: 'institution-org'; orgId: string; section?: 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports' }
+  | { view: 'institution-org'; orgId: string; section?: 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports' | 'intelligence' }
   | { view: 'institution-group'; orgId: string; groupId: string; tab?: InstitutionGroupTab }
   | { view: 'career' }
   | { view: 'career-profile' }
@@ -250,8 +250,8 @@ export function parseHash(hash: string): Route {
       return {
         view: 'institution-org',
         orgId: decodeURIComponent(parts[1]),
-        section: ['overview', 'members', 'groups', 'classes', 'assignments', 'resources', 'reports'].includes(parts[2] ?? '')
-          ? (parts[2] as 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports')
+        section: ['overview', 'members', 'groups', 'classes', 'assignments', 'resources', 'reports', 'intelligence'].includes(parts[2] ?? '')
+          ? (parts[2] as 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports' | 'intelligence')
           : undefined,
       }
     case 'career': {
