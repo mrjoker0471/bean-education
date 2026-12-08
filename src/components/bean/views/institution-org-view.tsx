@@ -50,9 +50,11 @@ import {
 } from '@/components/ui/alert-dialog'
 import { EmptyState } from '@/components/bean/empty-state'
 import { TeacherLiveClassButton } from '@/components/bean/classroom/classroom-entry'
+import { InstitutionEvidenceConsentCard } from '@/components/bean/institution-intelligence/institution-evidence-consent-card'
+import { IntelligencePanel } from '@/components/bean/institution-intelligence/intelligence-panel'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/lib/store'
-import { evaluateOrgCapabilities, type OrgCapabilities, type OrgMembershipStatus, type OrgRole, type OrgVerificationStatus } from '@/lib/capabilities'
+import { evaluateOrgCapabilities, isInstructorRole, type OrgCapabilities, type OrgMembershipStatus, type OrgRole, type OrgVerificationStatus } from '@/lib/capabilities'
 import {
   activeBookings,
   announcementExpiryState,
@@ -128,9 +130,9 @@ import {
   Users,
 } from 'lucide-react'
 
-type Section = 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports'
+type Section = 'overview' | 'members' | 'groups' | 'classes' | 'assignments' | 'resources' | 'reports' | 'intelligence'
 
-const SECTION_TABS: { key: Section; label: string }[] = [
+const SECTION_TABS: { key: Section; label: string; staffOnly?: boolean }[] = [
   { key: 'overview', label: 'Overview' },
   { key: 'members', label: 'Members' },
   { key: 'groups', label: 'Groups & batches' },
@@ -138,6 +140,7 @@ const SECTION_TABS: { key: Section; label: string }[] = [
   { key: 'assignments', label: 'Assignments' },
   { key: 'resources', label: 'Resources' },
   { key: 'reports', label: 'Reports' },
+  { key: 'intelligence', label: 'Intelligence', staffOnly: true },
 ]
 
 const ROLE_OPTIONS: { value: string; label: string }[] = [
@@ -230,6 +233,10 @@ export function InstitutionOrgView({ orgId, section }: { orgId: string; section?
 
   const org = dash.organization
   const isAdmin = dash.isAdmin
+  // Institution intelligence (II-1) is a staff view: OWNER/ADMIN/INSTRUCTOR on
+  // an operational organization only — the same roles the server guards
+  // enforce (the UI gate is presentation; the server re-checks every request).
+  const canViewIntelligence = isInstructorRole(dash.role) && dash.verification.operational
   // Central capability evaluator (client mirror of the server guards): the UI
   // never gates on ad-hoc role strings — every affordance keys off these flags.
   const caps = evaluateOrgCapabilities({
@@ -285,7 +292,7 @@ export function InstitutionOrgView({ orgId, section }: { orgId: string; section?
 
       <Tabs value={tab} onValueChange={v => navigate({ view: 'institution-org', orgId: org.id, section: v as Section })} className="mt-8">
         <TabsList className="bg-elevated">
-          {SECTION_TABS.map(t => (
+          {SECTION_TABS.filter(t => !t.staffOnly || canViewIntelligence).map(t => (
             <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>
           ))}
         </TabsList>
@@ -316,6 +323,7 @@ export function InstitutionOrgView({ orgId, section }: { orgId: string; section?
         {tab === 'assignments' && <AssignmentsPanel orgId={org.id} caps={caps} active={dash.verification.operational} />}
         {tab === 'resources' && <ResourcesPanel orgId={org.id} caps={caps} active={dash.verification.operational} viewerMembershipId={dash.membership.id} />}
         {tab === 'reports' && <ReportsPanel dash={dash} />}
+        {tab === 'intelligence' && canViewIntelligence && <IntelligencePanel orgId={org.id} />}
       </div>
     </div>
   )
@@ -484,6 +492,11 @@ function OverviewPanel({ dash, caps, approvedTeacher, onInviteMember }: {
       <div id="announcement-composer">
         <AnnouncementsCard orgId={orgId} caps={caps} active={dash.verification.operational} viewerMembershipId={dash.membership.id} />
       </div>
+
+      {/* II-1 — every member's own consent control: whether their learning
+          evidence contributes to this institution's AGGREGATE intelligence.
+          Personal decision, honest disclosure, immediate withdrawal. */}
+      <InstitutionEvidenceConsentCard />
     </div>
   )
 }
