@@ -75,7 +75,7 @@ describe('source-level pins — admin-research-view.tsx', () => {
 
   test('suppressed and below-minimum states are rendered honestly', () => {
     expect(src).toContain('SUPPRESSED')
-    expect(src).toContain('Below minimum — not disclosed')
+    expect(src).toContain('Not disclosed — below the minimum or no activity')
     expect(src).toContain('Below the research minimum')
   })
 

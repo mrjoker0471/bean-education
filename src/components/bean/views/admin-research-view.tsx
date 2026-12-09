@@ -331,7 +331,7 @@ export function AdminResearchView() {
                                 <Num value={w.learnersWithActivity} /> learner(s) · <Num value={w.activityRows} /> row(s)
                               </span>
                             ) : (
-                              <span className="text-gold">Below minimum — not disclosed</span>
+                              <span className="text-gold">Not disclosed — below the minimum or no activity</span>
                             )}
                           </li>
                         ))}
