@@ -57,6 +57,7 @@ import { CareerApplicationsView } from '@/components/bean/views/career-applicati
 import { CareerEmployerView } from '@/components/bean/views/career-employer-view'
 import { AdminOrganizationsView } from '@/components/bean/views/admin-organizations-view'
 import { AdminCareerView } from '@/components/bean/views/admin-career-view'
+import { AdminResearchView } from '@/components/bean/views/admin-research-view'
 import { AuthView } from '@/components/bean/auth-view'
 import { PdfViewerPage } from '@/components/bean/pdf-viewer'
 import { resolvePostAuthRoute } from '@/lib/teacher-intent'
@@ -166,6 +167,7 @@ export default function Page() {
             {route.view === 'career-employer-org' && route.orgId && <CareerEmployerView />}
             {route.view === 'admin-organizations' && <AdminOrganizationsView />}
             {route.view === 'admin-career' && <AdminCareerView />}
+            {route.view === 'admin-research' && <AdminResearchView />}
             {route.view === 'auth' && (
               <AuthStage>
                 <AuthView

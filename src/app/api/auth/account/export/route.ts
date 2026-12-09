@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, researchAuditRows] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -324,6 +324,9 @@ export async function GET(_req: NextRequest) {
         orderBy: { createdAt: 'desc' },
         select: { goalId: true, kind: true, detailJson: true, createdAt: true },
       }),
+      // ERI-1: the account's own research consent actions and insight accesses
+      // (actorId-scoped audit events; the export records them for transparency).
+      db.researchAuditEvent.findMany({ where: { actorId: student.id }, orderBy: { createdAt: 'desc' } }),
     ])
 
     if (!profile) {
@@ -832,6 +835,21 @@ export async function GET(_req: NextRequest) {
           fingerprint: sn.fingerprint,
         })),
         auditEvents: tisAuditEvents.map(e => ({
+          id: e.id,
+          entityType: e.entityType,
+          entityId: e.entityId,
+          action: e.action,
+          detail: e.detail,
+          createdAt: e.createdAt.toISOString(),
+        })),
+      },
+      // ERI-1: the account's own research-consent actions and research-insight
+      // accesses. Consent rows themselves are already included under
+      // consentRecords (purpose RESEARCH_LEARNING_EVIDENCE_SHARE); research
+      // aggregates are never stored anywhere, so there is nothing else to export.
+      educationResearch: {
+        note: 'Audit events for your own research consent changes and research output accesses. Research aggregates are computed on demand and never stored, so no research dataset exists to export.',
+        auditEvents: researchAuditRows.map(e => ({
           id: e.id,
           entityType: e.entityType,
           entityId: e.entityId,

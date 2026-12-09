@@ -39,6 +39,7 @@ import {
   Save, ShieldCheck, Trash2, UserRound,
 } from 'lucide-react'
 import { LocalAiCard } from '@/components/bean/local-ai-card'
+import { ResearchConsentCard } from '@/components/bean/research-intelligence/research-consent-card'
 
 const PRIVACY_CATEGORIES = ['ACCESS', 'CORRECTION', 'ERASURE', 'CONSENT', 'GRIEVANCE', 'OTHER'] as const
 
@@ -404,6 +405,9 @@ export function SettingsView() {
               Document text is processed by the configured AI provider as inert study data — never as instructions.
             </li>
           </ul>
+
+          {/* ERI-1 — purpose-specific research consent (private by default; withdrawal stops future contribution) */}
+          <ResearchConsentCard />
 
           <Separator className="my-4" />
 

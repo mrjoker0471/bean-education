@@ -265,6 +265,8 @@ const fakeDb = {
   classroomReteachItem: { findMany: async () => [] },
   classroomEvidenceSnapshot: { findMany: async () => [] },
   teacherIntelAuditEvent: { findMany: async () => [] },
+  // ERI-1: governed research audit trail joins the export flow.
+  researchAuditEvent: { findMany: async () => [] },
   classBooking: { findMany: async () => [] },
   classReview: { findMany: async () => [] },
   teachComplaint: { findMany: async () => [] },

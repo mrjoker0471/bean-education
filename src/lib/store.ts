@@ -79,6 +79,8 @@ export type Route =
   | { view: 'career-employer-org'; orgId: string; tab?: EmployerWorkspaceTab }
   | { view: 'admin-organizations' }
   | { view: 'admin-career' }
+  // ERI-1 — governed research insights workspace (additive)
+  | { view: 'admin-research' }
   | { view: 'not-found' }
 
 /** Tabs of the group workspace (#/institution/:orgId/groups/:groupId[/:tab]).
@@ -212,6 +214,7 @@ export function parseHash(hash: string): Route {
       if (parts[1] === 'trust') return { view: 'admin-trust' }
       if (parts[1] === 'organizations') return { view: 'admin-organizations' }
       if (parts[1] === 'career') return { view: 'admin-career' }
+      if (parts[1] === 'research') return { view: 'admin-research' }
       if (parts[1] === 'ci5-reviewers') return { view: 'admin-ci5-reviewers' }
       return { view: 'not-found' }
     // CI-5 — expert reviewer governance
@@ -392,6 +395,7 @@ export function routeToHash(route: Route): string {
     }
     case 'admin-organizations': return '#/admin/organizations'
     case 'admin-career': return '#/admin/career'
+    case 'admin-research': return '#/admin/research'
     default: return '#/'
   }
 }

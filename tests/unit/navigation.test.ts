@@ -173,7 +173,7 @@ describe('navigation — coverage', () => {
       'institution-group', 'career', 'career-profile', 'career-portfolio',
       'career-applications', 'career-employer', 'career-employer-org',
       'teach-review', 'admin-trust', 'admin-ci5-reviewers', 'admin-organizations',
-      'admin-career', 'onboarding', 'learning', 'futurepath', 'futurepath-goal',
+      'admin-career', 'admin-research', 'onboarding', 'learning', 'futurepath', 'futurepath-goal',
     ])
     for (const view of ownedAdmin) {
       if (guestSignedInOnly.has(view)) continue
@@ -183,12 +183,13 @@ describe('navigation — coverage', () => {
 })
 
 describe('navigation — role gating (F6)', () => {
-  it('the Administration menu content holds the five consoles + PYQ Studio for admins', () => {
+  it('the Administration menu content holds the six consoles + PYQ Studio for admins (ERI-1 added the research console)', () => {
     expect(ADMIN_MENU.map(i => i.hash)).toEqual([
       '#/teach/review',
       '#/admin/trust',
       '#/admin/organizations',
       '#/admin/career',
+      '#/admin/research',
       '#/admin/ci5-reviewers',
     ])
     expect(ADMIN_MENU_CONTENT.map(i => i.hash)).toContain('#/pyq-studio')

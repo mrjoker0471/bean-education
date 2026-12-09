@@ -20,7 +20,7 @@ export async function GET() {
   const [
     documents, attempts, chatTurns, goals, studio, research, researchCandidates,
     tests, mastery, planTasks, revisionItems, mistakes, actions, explanations,
-    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents, fpGoalRows,
+    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents, fpGoalRows, researchAuditRows,
   ] = await Promise.all([
     db.studyDocument.count({ where: { studentId: sid } }),
     db.attempt.count({ where: { studentId: sid } }),
@@ -57,6 +57,9 @@ export async function GET() {
     db.simulationRun.count({ where: { studentId: sid } }),
     // TIS-1: studio audit events carry a plain actorId (no FK).
     db.teacherIntelAuditEvent.count({ where: { actorId: sid } }),
+    // ERI-1: research audit events carry a plain actorId (no FK) — consent
+    // actions and insight accesses by this account join the delete preview.
+    db.researchAuditEvent.count({ where: { actorId: sid } }),
     // BEAN-FUTUREPATH-1: learner-stated goals join the delete preview (their
     // requirements, trajectories and events go with them).
     db.futurePathGoal.count({ where: { studentId: sid } }),
@@ -87,6 +90,7 @@ export async function GET() {
         { key: 'oauth', label: 'Linked Google identities', count: oauthIdentities },
         { key: 'privacy', label: 'Privacy/grievance requests', count: privacyRequests },
         { key: 'classInsightsAudit', label: 'Class-insights access and consent audit events', count: tisAuditEvents },
+        { key: 'researchAudit', label: 'Research consent and access audit events', count: researchAuditRows },
       ],
       teacherProfileDeleted: true,
       requiresPassword: Boolean(account.passwordHash),
@@ -226,6 +230,12 @@ export async function POST(req: NextRequest) {
       // actorId (no FK, the established audit-event pattern) and MUST be
       // deleted explicitly; snapshots and plan items cascade via ClassSession.
       await tx.teacherIntelAuditEvent.deleteMany({ where: { actorId: student.id } })
+      // ERI-1: ResearchAuditEvent follows the same FK-less audit-event pattern
+      // — the actor's personal column is removed with the account. Research
+      // consent rows themselves cascade with Student (ConsentRecord), and the
+      // research computation persists nothing else (no research snapshot
+      // exists), so the learner simply stops appearing in the next computation.
+      await tx.researchAuditEvent.deleteMany({ where: { actorId: student.id } })
       // Legal acceptance/consent/OAuth/privacy-request rows all cascade from
       // the Student row (schema onDelete: Cascade).
       // Goals and sessions also cascade from the Student row — deleted above for clarity.
