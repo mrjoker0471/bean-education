@@ -157,6 +157,8 @@ const fakeDb = {
   classroomReteachItem: { findMany: async () => [] },
   classroomEvidenceSnapshot: { findMany: async () => [] },
   teacherIntelAuditEvent: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), count: async () => 0 },
+  // ERI-1: governed research audit trail joins the deletion and export flows.
+  researchAuditEvent: { findMany: async () => [], deleteMany: async () => ({ count: 0 }), count: async () => 0 },
   classroomEvaluationJob: { deleteMany: async () => ({ count: 0 }) },
   classroomEvidenceRef: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
   classroomAgentRun: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },

@@ -43,8 +43,8 @@ describe('CI5 baseline: milestone ledger', () => {
     // 48 -> 49: BEAN-ANYWHERE-1 appended its honest PR_OPEN entry (the
     // established honest-pin-update pattern, SU1 44->45, TIS-1 45->46,
     // BFP-1 46->47 and II-1 47->48 precedents).
-    expect(ledger.milestones.length).toBe(50)
-    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(50)
+    expect(ledger.milestones.length).toBe(51)
+    expect(new Set(ledger.milestones.map((m) => m.id)).size).toBe(51)
     const ci5 = ledger.milestones.find((m) => m.id === 'bean-classroom-intelligence-ci5')
     expect(ci5).toBeDefined()
     expect(ci5!.baseMainSha).toBe('7ccf355986c0cab738cb705e11b87f97c25a5c32')

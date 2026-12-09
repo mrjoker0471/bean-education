@@ -3360,3 +3360,33 @@ model OrganizationIntelligenceSnapshot {
   @@unique([organizationId, groupId, dayKey])
   @@index([organizationId, groupId, dayKey])
 }
+
+// ─── EDUCATION-RESEARCH-INTELLIGENCE-1: governed research audit trail ─────────
+// Append-only audit of the ERI-1 governed research workflow: purpose-specific
+// research consent changes (RESEARCH_LEARNING_EVIDENCE_SHARE — a separate
+// ConsentRecord purpose, never derived from the classroom/institution
+// purposes) and every research-insight output access by a BEAN administrator.
+// Follows the established audit-event shape (OrganizationAuditEvent /
+// TeacherIntelAuditEvent): rows are never updated, and the actor's personal
+// column is removed only with the actor's own account deletion (the
+// TeacherIntelAuditEvent precedent). detail NEVER contains learner identity —
+// it records the question id and the cohort-size disclosure only. The research
+// computation itself persists nothing: aggregates are computed on demand from
+// live consent + claim-linked mastery rows, so withdrawal and deletion affect
+// the next computation and no historical research snapshot exists.
+// entityType: CONSENT | ACCESS
+// actions: RESEARCH_CONSENT_GRANTED | RESEARCH_CONSENT_WITHDRAWN |
+//          RESEARCH_INSIGHT_ACCESS
+model ResearchAuditEvent {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String // the learner's studentId for consent actions; the fixed question id for access
+  actorId    String // Student.id at action time — personal column, deleted with the account
+  actorRole  String // role held at action time (STUDENT | PYQ_CURATOR | ADMIN)
+  action     String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}

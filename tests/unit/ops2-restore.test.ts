@@ -141,11 +141,15 @@ describe('OPS-2 restore drill happy path', () => {
     // 20261212100000_portable_learning_passport_1 (dated pin update 2026-12-12:
     // 39 → 40, the same honest-pin-update pattern as every additive migration
     // before this one);
+    // EDUCATION-RESEARCH-INTELLIGENCE-1 added the 41st,
+    // 20261213100000_education_research_intelligence_1 (dated pin update
+    // 2026-12-13: 40 → 41, the same honest-pin-update pattern as every
+    // additive migration before this one);
     // the count tracks the real chain, never a hard-coded constant elsewhere.)
     const applied = verifyMigrationHistory(fixture.dbPath, projectRoot)
     expect(applied.ok).toBe(true)
-    expect(applied.expectedCount).toBe(40)
-    expect(applied.appliedCount).toBe(40)
+    expect(applied.expectedCount).toBe(41)
+    expect(applied.appliedCount).toBe(41)
   })
 })
 
@@ -161,9 +165,9 @@ describe('OPS-2 migration-history verification', () => {
     const result = verifyMigrationHistory(doctored, projectRoot)
     expect(result.ok).toBe(false)
     expect(result.missing).toContain('20261118000000_baseline')
-    // 40 migrations in the real chain (39 + the PLP-1 additive migration), minus
+    // 41 migrations in the real chain (40 + the ERI-1 additive migration), minus
     // the deleted baseline row this test deliberately removes.
-    expect(result.appliedCount).toBe(39)
+    expect(result.appliedCount).toBe(40)
   })
 
   it('R3: an extra applied-migration row (not in the chain) is detected', async () => {

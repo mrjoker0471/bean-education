@@ -182,6 +182,13 @@ export const ADMIN_MENU: readonly AdminNavItemDef[] = [
     description: 'Opportunities, safety reports and adult eligibility',
   },
   {
+    key: 'admin-research',
+    label: 'Research insights',
+    hash: '#/admin/research',
+    activeFor: ['admin-research'],
+    description: 'Aggregate-only governed research over consented learners',
+  },
+  {
     key: 'admin-ci5-reviewers',
     label: 'Reviewer governance',
     hash: '#/admin/ci5-reviewers',

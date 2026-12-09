@@ -199,6 +199,12 @@ import type {
   IiGroupPayload,
   IiOrganizationPayload,
 } from './institution-intelligence/dto'
+import type {
+  ResearchConsentState,
+  ResearchInsightsPayload,
+  ResearchQuestionCatalogueEntry,
+  ResearchQuestionsPayload,
+} from './research-intelligence/dto'
 import { buildUploadForm, xhrUpload } from '@/lib/upload/client'
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -1636,4 +1642,19 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ guestId }),
     }),
+
+  // ─── Education Research Intelligence (ERI-1): governed research workflow ──
+  researchConsentState: () =>
+    jsonFetch<ResearchConsentState & { requiresSignIn: boolean }>('/api/learning/research-consent'),
+  researchSetConsent: (grant: boolean) =>
+    jsonFetch<ResearchConsentState & { requiresSignIn: boolean }>('/api/learning/research-consent', {
+      method: 'POST',
+      body: JSON.stringify({ grant }),
+    }),
+  researchQuestions: () =>
+    jsonFetch<ResearchQuestionsPayload & { questions: ResearchQuestionCatalogueEntry[] }>('/api/research/questions'),
+  researchInsights: (questionId: string) =>
+    jsonFetch<ResearchInsightsPayload>(
+      `/api/research/insights?questionId=${encodeURIComponent(questionId)}`,
+    ),
 }
