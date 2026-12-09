@@ -2986,9 +2986,9 @@
           "subject": "post-merge push event on the owner-merge commit 8258df5a933c8c29eb5175528ea5a23e8d9d8ece (main) — verified to completion via gh API on the exact merge SHA"
         },
         {
-          "runId": "recorded in the durable CP-41 MANIFEST entry post-hoc",
+          "runId": "48219399175",
           "conclusion": "SUCCESS",
-          "subject": "the terminal records tip CI run (push on main at the terminal records commit) — verified post-hoc per the RPLI1 CP-26 precedent, exact SHA recorded in the MANIFEST"
+          "subject": "push event on the terminal records tip 7507fa279454fcd37be9f93ba998aae9980e4527 (main) — verified to completion via gh API post-hoc per the RPLI1 CP-26 precedent (replacing the recorded placeholder); the twin run 48219402533 (push on feat/education-research-intelligence-1 at the identical tip SHA) also verified SUCCESS to completion on the exact SHA"
         }
       ],
       "evidence": {
