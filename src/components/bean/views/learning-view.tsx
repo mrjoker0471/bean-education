@@ -22,6 +22,7 @@ import { TwinSection } from '@/components/bean/learning/learning-twin'
 import { ProofsSection } from '@/components/bean/learning/learning-proofs'
 import { PassportSection } from '@/components/bean/learning/learning-passport'
 import { DocumentMappingsSection } from '@/components/bean/learning/document-mappings'
+import { WorkforceSection } from '@/components/bean/learning/workforce-study-review'
 import { useAppStore } from '@/lib/store'
 import { api, learnerTimezone } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -273,6 +274,9 @@ function LearningData({ onRetry }: { onRetry: () => void }) {
 
       {/* ── RIISHE Personal Learning Intelligence: verified document→curriculum mappings ── */}
       <DocumentMappingsSection guestId={guestId} />
+
+      {/* ── Coordinated AI Education Workforce (CAEW-1): the governed study conference ── */}
+      <WorkforceSection guestId={guestId} />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* ── Left column ── */}

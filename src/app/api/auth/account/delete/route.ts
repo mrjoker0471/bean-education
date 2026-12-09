@@ -20,7 +20,7 @@ export async function GET() {
   const [
     documents, attempts, chatTurns, goals, studio, research, researchCandidates,
     tests, mastery, planTasks, revisionItems, mistakes, actions, explanations,
-    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents, fpGoalRows, researchAuditRows,
+    bookings, reviews, complaints, appeals, memberships, submissions, careerRows, sessions, oauthIdentities, privacyRequests, twinSnapshots, proofs, documentMappings, simulationRuns, tisAuditEvents, fpGoalRows, researchAuditRows, workforceReviews, workforceAuditRows,
   ] = await Promise.all([
     db.studyDocument.count({ where: { studentId: sid } }),
     db.attempt.count({ where: { studentId: sid } }),
@@ -63,6 +63,9 @@ export async function GET() {
     // BEAN-FUTUREPATH-1: learner-stated goals join the delete preview (their
     // requirements, trajectories and events go with them).
     db.futurePathGoal.count({ where: { studentId: sid } }),
+    // CAEW-1: study-review rows and their audit trail join the delete preview.
+    db.workforceStudyReview.count({ where: { studentId: sid } }),
+    db.workforceAuditEvent.count({ where: { actorId: sid } }),
   ])
 
   const account = await db.student.findUnique({
@@ -91,6 +94,7 @@ export async function GET() {
         { key: 'privacy', label: 'Privacy/grievance requests', count: privacyRequests },
         { key: 'classInsightsAudit', label: 'Class-insights access and consent audit events', count: tisAuditEvents },
         { key: 'researchAudit', label: 'Research consent and access audit events', count: researchAuditRows },
+        { key: 'workforceReviews', label: 'AI study-review conferences and their audit events', count: workforceReviews + workforceAuditRows },
       ],
       teacherProfileDeleted: true,
       requiresPassword: Boolean(account.passwordHash),
@@ -236,6 +240,12 @@ export async function POST(req: NextRequest) {
       // research computation persists nothing else (no research snapshot
       // exists), so the learner simply stops appearing in the next computation.
       await tx.researchAuditEvent.deleteMany({ where: { actorId: student.id } })
+      // CAEW-1: the workforce study reviews and their audit events leave with
+      // the account. Review rows are claimed learner state (studentId stamped
+      // by the claim flow) and delete by studentId exactly like every other
+      // learner table. Audit events follow the FK-less personal-column pattern.
+      await tx.workforceStudyReview.deleteMany({ where: { studentId: student.id } })
+      await tx.workforceAuditEvent.deleteMany({ where: { actorId: student.id } })
       // Legal acceptance/consent/OAuth/privacy-request rows all cascade from
       // the Student row (schema onDelete: Cascade).
       // Goals and sessions also cascade from the Student row — deleted above for clarity.

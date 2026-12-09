@@ -150,6 +150,7 @@ import type {
 } from './learning/dto'
 import type { KnowledgeMapDTO, AcademicKnowledgeMapDTO, DomainMapDTO, TopicDetailDTO as GraphTopicDetailDTO } from './learning/graph-dto'
 import type { LearningTwinResponseDTO } from './learning/twin-dto'
+import type { StudyReviewListDTO, StudyReviewResponseDTO } from './workforce/contracts'
 import type {
   FuturePathGoalDetailDTO,
   FuturePathGoalSummaryDTO,
@@ -1473,6 +1474,16 @@ export const api = {
     if (opts.tz) qs.set('tz', opts.tz)
     return jsonFetch<LearningTwinResponseDTO>(`/api/learning/twin?${qs.toString()}`)
   },
+  // ─── Coordinated AI Education Workforce (CAEW-1) ─────────────────────────
+  workforceStudyReviewList: (guestId: string) =>
+    jsonFetch<StudyReviewListDTO>(`/api/learning/workforce/study-review?guestId=${encodeURIComponent(guestId)}`),
+  workforceStudyReviewRun: (
+    body: { guestId: string; domain: 'EXAM' | 'ACADEMIC'; examSlug?: string; courseSlug?: string; tz?: string },
+  ) =>
+    jsonFetch<StudyReviewResponseDTO>('/api/learning/workforce/study-review', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   // ─── BEAN FuturePath (BEAN-FUTUREPATH-1) ──────────────────────────────────
   futurePathList: (guestId: string) =>
     jsonFetch<{ goals: FuturePathGoalSummaryDTO[]; truncated: boolean }>(`/api/learning/futurepath?guestId=${encodeURIComponent(guestId)}`),

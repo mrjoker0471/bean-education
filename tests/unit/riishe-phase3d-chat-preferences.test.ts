@@ -212,6 +212,11 @@ const fakeDb = {
   // PORTABLE-LEARNING-PASSPORT-1: the passport share-consent row joins the
   // claim/delete flows — stub it so the shared transaction stays on its happy path.
   learningPassportShare: crudFor('learningPassportShare', () => [], () => undefined),
+  // COORDINATED-AI-EDUCATION-WORKFORCE-1: study-review rows + workforce audit
+  // events join the claim/export/delete flows — stub them so the shared
+  // transactions stay on their happy path.
+  workforceStudyReview: crudFor('workforceStudyReview', () => [], () => undefined),
+  workforceAuditEvent: crudFor('workforceAuditEvent', () => [], () => undefined),
   riisheQuestion: {
     findUnique: async ({ where }: { where: { id: string } }) => {
       call('riisheQuestion.findUnique')
