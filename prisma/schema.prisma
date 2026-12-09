@@ -3390,3 +3390,58 @@ model ResearchAuditEvent {
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
 }
+
+// ─── Coordinated AI Education Workforce 1 (CAEW-1) ──────────────────────────────
+// The governed learner study conference: one persisted review row per workforce
+// run. The payload is the VALIDATED StudyReviewDTO only — recommendations,
+// provenance and uncertainty — never raw evidence, answers, attempt ids or
+// learner free text. `replayKey` collapses duplicate runs of the same evidence
+// within the replay window at the DB level (the twin P2002-convergence
+// precedent): the unique constraint is the replay guarantee, and a losing
+// concurrent run re-reads the winner instead of re-invoking the model.
+// Ownership follows the platform claim model: guestId is the bearer identity
+// (never rewritten); claim-guest stamps studentId; account deletion removes
+// the owner's rows.
+model WorkforceStudyReview {
+  id             String   @id @default(cuid())
+  guestId        String
+  studentId      String?
+  domain         String // EXAM | ACADEMIC
+  scopeKey       String // exam slug (EXAM) or course slug (ACADEMIC)
+  scopeLabel     String
+  replayKey      String // sha256(ownerKey + domain + scopeKey + paramsCanonical + Asia/Kolkata day)
+  status         String // COMPLETED | ABSTAINED | FAILED — honest terminal states
+  payloadJson    String   // the validated StudyReviewDTO (recommendations + provenance + uncertainty)
+  contentHash    String // sha256 over the payload canonical JSON
+  adapterId      String? // null when no model call was made (ABSTAINED) or the run failed
+  modelCallCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([replayKey])
+  @@index([guestId, createdAt])
+  @@index([studentId, createdAt])
+}
+
+// Append-only workforce audit trail (the TeacherIntelAuditEvent /
+// ResearchAuditEvent precedent): rows are never updated, and the actor's
+// personal column is removed only with the actor's own account deletion.
+// detail NEVER contains learner content — it records the status class and
+// coarse counts only (recommendation count, unknown count).
+// entityType: REVIEW | ACCESS
+// actions: WORKFORCE_REVIEW_REQUESTED | WORKFORCE_REVIEW_COMPLETED |
+//          WORKFORCE_REVIEW_ABSTAINED | WORKFORCE_REVIEW_FAILED |
+//          WORKFORCE_REVIEW_ACCESSED
+model WorkforceAuditEvent {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String // the review id for review events; the requesting owner's studentId (or guestId) for access
+  actorId    String // the requester's student id when signed in, else the guestId — personal column
+  actorRole  String // role held at action time (STUDENT | PYQ_CURATOR | ADMIN | GUEST)
+  action     String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}

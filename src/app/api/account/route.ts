@@ -35,7 +35,7 @@ export async function DELETE(req: NextRequest) {
       select: { id: true },
     })
 
-    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, academicMasteryDeleted, twinSnapshotsDeleted, proofsDeleted, documentMappingsDeleted, simulationRunsDeleted, fpGoalsDeleted, fpRequirementsDeleted, fpTrajectoriesDeleted, fpEventsDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
+    const [explanationsDeleted, chatDeleted, mistakesDeleted, actionsDeleted, planDeleted, revisionDeleted, masteryDeleted, academicMasteryDeleted, twinSnapshotsDeleted, proofsDeleted, documentMappingsDeleted, simulationRunsDeleted, fpGoalsDeleted, fpRequirementsDeleted, fpTrajectoriesDeleted, fpEventsDeleted, workforceReviewsDeleted, studioDeleted, researchDeleted, candidatesDeleted, attemptsDeleted, testsDeleted, docsDeleted] = await db.$transaction([
       db.riisheExplanation.deleteMany({ where: { attemptId: { in: attemptIds.map(a => a.id) } } }),
       db.riisheChatTurn.deleteMany({ where: { guestId } }),
       // Phase 3B: learning rows reference attempts by plain FKs — purge them
@@ -65,6 +65,10 @@ export async function DELETE(req: NextRequest) {
       db.futurePathTrajectory.deleteMany({ where: { guestId } }),
       db.futurePathRequirement.deleteMany({ where: { guestId } }),
       db.futurePathGoal.deleteMany({ where: { guestId } }),
+      // COORDINATED-AI-EDUCATION-WORKFORCE-1: study-review rows erase with the
+      // guest scope (claimed rows delete with the account by studentId; these
+      // are the unclaimed guest-identity rows).
+      db.workforceStudyReview.deleteMany({ where: { guestId } }),
       // Phase 3F: Studio activity records (self-contained rows — no orphans).
       db.riisheStudioActivity.deleteMany({ where: { guestId } }),
       // Deep-research rows are guest-owned with a plain studentId claim path.

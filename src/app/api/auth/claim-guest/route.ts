@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const { guestId } = parsed.data
 
   try {
-    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRunRows, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, passportShareRows] = await db.$transaction([
+    const [attempts, documents, tests, chatTurns, researchSessions, researchCandidates, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, studioActivities, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRunRows, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, passportShareRows, workforceReviewRows] = await db.$transaction([
       db.attempt.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.studyDocument.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
       db.riisheTest.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
@@ -86,6 +86,10 @@ db.futurePathGoalEvent.updateMany({ where: { guestId, studentId: null }, data: {
 // guestId is never rewritten) is stamped with the claimant's studentId like
 // every other learner-owned row — the consent stays with the correct learner.
 db.learningPassportShare.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
+// COORDINATED-AI-EDUCATION-WORKFORCE-1: study-review rows join the claim like
+// every other learner-owned table — the review history stays with the learner
+// (23rd statement; the count pin grows 22→23 with this additive table).
+db.workforceStudyReview.updateMany({ where: { guestId, studentId: null }, data: { studentId: student.id } }),
     ])
 
     return NextResponse.json({
@@ -94,7 +98,7 @@ db.learningPassportShare.updateMany({ where: { guestId, studentId: null }, data:
         documents: documents.count,
         tests: tests.count,
         chatTurns: chatTurns.count,
-        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count + simulationRunRows.count + fpGoalRows.count + fpRequirementRows.count + fpTrajectoryRows.count + fpEventRows.count + passportShareRows.count,
+        learningRows: masteryRows.count + planTasks.count + revisionItems.count + mistakeRows.count + actionRows.count + academicMasteryRows.count + twinSnapshotRows.count + proofRows.count + documentMappingRows.count + simulationRunRows.count + fpGoalRows.count + fpRequirementRows.count + fpTrajectoryRows.count + fpEventRows.count + passportShareRows.count + workforceReviewRows.count,
         studioActivities: studioActivities.count,
       },
     })

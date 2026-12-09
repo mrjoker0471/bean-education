@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, researchAuditRows] = await Promise.all([
+    const [profile, goals, attempts, documents, tests, chatTurns, masteryRows, planTasks, revisionItems, mistakeRows, actionRows, academicMasteryRows, twinSnapshotRows, proofRows, documentMappingRows, simulationRuns, studioActivities, researchSessions, researchCandidates, teacherProfile, classesTaught, bookings, reviewsWritten, complaintsFiled, appealsFiled, memberships, careerProfile, careerSkills, careerProjects, careerCredentials, careerApplications, legalAcceptances, consentRecords, oauthIdentities, ciTeacherReports, ciStudentSummaries, ciDisputes, tisPlanItems, tisSnapshots, tisAuditEvents, fpGoalRows, fpRequirementRows, fpTrajectoryRows, fpEventRows, researchAuditRows, workforceReviewRows, workforceAuditRows] = await Promise.all([
       db.student.findUnique({
         where: { id: student.id },
         select: {
@@ -327,6 +327,9 @@ export async function GET(_req: NextRequest) {
       // ERI-1: the account's own research consent actions and insight accesses
       // (actorId-scoped audit events; the export records them for transparency).
       db.researchAuditEvent.findMany({ where: { actorId: student.id }, orderBy: { createdAt: 'desc' } }),
+      // CAEW-1: the account's own study-review rows and their audit trail.
+      db.workforceStudyReview.findMany({ where: { studentId: student.id }, orderBy: { createdAt: 'desc' } }),
+      db.workforceAuditEvent.findMany({ where: { actorId: student.id }, orderBy: { createdAt: 'desc' } }),
     ])
 
     if (!profile) {
@@ -850,6 +853,31 @@ export async function GET(_req: NextRequest) {
       educationResearch: {
         note: 'Audit events for your own research consent changes and research output accesses. Research aggregates are computed on demand and never stored, so no research dataset exists to export.',
         auditEvents: researchAuditRows.map(e => ({
+          id: e.id,
+          entityType: e.entityType,
+          entityId: e.entityId,
+          action: e.action,
+          detail: e.detail,
+          createdAt: e.createdAt.toISOString(),
+        })),
+      },
+      // CAEW-1: your own study-review conferences (the validated payloads —
+      // recommendations, provenance, uncertainty) and the workforce audit trail.
+      workforceStudyReviews: {
+        note: 'Your AI study-review conferences. Each payload is the validated review (recommendations with cited evidence, provenance and uncertainty) — never raw answers or mastery rows, which export under their own sections.',
+        reviews: workforceReviewRows.map(r => ({
+          id: r.id,
+          domain: r.domain,
+          scopeKey: r.scopeKey,
+          scopeLabel: r.scopeLabel,
+          status: r.status,
+          payload: JSON.parse(r.payloadJson) as unknown,
+          contentHash: r.contentHash,
+          adapterId: r.adapterId,
+          modelCallCount: r.modelCallCount,
+          createdAt: r.createdAt.toISOString(),
+        })),
+        auditEvents: workforceAuditRows.map(e => ({
           id: e.id,
           entityType: e.entityType,
           entityId: e.entityId,

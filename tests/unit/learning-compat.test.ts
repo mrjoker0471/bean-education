@@ -45,12 +45,15 @@ const state = {
   futurePathRequirements: new Map<string, Record<string, unknown>>(),
   futurePathTrajectories: new Map<string, Record<string, unknown>>(),
   futurePathGoalEvents: new Map<string, Record<string, unknown>>(),
+  // COORDINATED-AI-EDUCATION-WORKFORCE-1: study-review rows
+  // (claim / export / delete / purge flows).
+  workforceReviews: new Map<string, Record<string, unknown>>(),
   files: [] as { storedPath: string }[],
 }
 
 function resetState() {
   state.student = null
-  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns', 'futurePathGoals', 'futurePathRequirements', 'futurePathTrajectories', 'futurePathGoalEvents'] as const) {
+  for (const key of ['attempts', 'mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'goals', 'docs', 'tests', 'chatTurns', 'sessions', 'students', 'research', 'pyqCandidates', 'studioActivities', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns', 'futurePathGoals', 'futurePathRequirements', 'futurePathTrajectories', 'futurePathGoalEvents', 'passportShares', 'workforceReviews'] as const) {
     ;(state as unknown as Record<string, Map<string, Record<string, unknown>>>)[key].clear()
   }
   state.files = []
@@ -116,6 +119,12 @@ const fakeDb = {
   documentTopicMapping: { ...stampableModel('documentMappings'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('documentMappings').findMany({ where }) },
   // SIMULATION-UNIVERSE-1: scenario runs join the claim/export/purge flows.
   simulationRun: { ...stampableModel('simulationRuns'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('simulationRuns').findMany({ where }) },
+  // COORDINATED-AI-EDUCATION-WORKFORCE-1: study-review rows join the claim,
+  // export, account-deletion and guest-purge flows like every learner row.
+  workforceStudyReview: { ...stampableModel('workforceReviews'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('workforceReviews').findMany({ where }) },
+  // CAEW-1: the workforce audit trail joins the export and account-deletion
+  // flows (FK-less personal-column precedent, read-only here).
+  workforceAuditEvent: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
   // BEAN-FUTUREPATH-1: the whole goal history joins the claim/export/purge flows.
   futurePathGoal: { ...stampableModel('futurePathGoals'), findMany: async ({ where }: { where: { studentId?: string } }) => findManyModel('futurePathGoals').findMany({ where }) },
   futurePathRequirement: { ...stampableModel('futurePathRequirements') },
@@ -294,7 +303,7 @@ describe('account deletion — learning rows are purged', () => {
     await claimRoute.POST(req('http://x/api/auth/claim-guest', 'POST', { guestId: GUEST }))
     const res = await deleteRoute.POST(req('http://x/api/auth/account/delete', 'POST', { confirm: 'DELETE' }))
     expect(res.status).toBe(200)
-    for (const name of ['planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns'] as const) {
+    for (const name of ['planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns', 'workforceReviews'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
     // Only m2 survives — it belongs to another student and must never be touched.
@@ -306,8 +315,8 @@ describe('account deletion — learning rows are purged', () => {
     const res = await guestPurgeRoute.DELETE(req('http://x/api/account', 'DELETE', { guestId: GUEST }))
     expect(res.status).toBe(200)
     const dto = await res.json()
-    expect(dto.deleted.learningRows).toBe(11) // 10 unclaimed + m2 (other student's row keeps guestId too)
-    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns'] as const) {
+    expect(dto.deleted.learningRows).toBe(11) // 10 unclaimed + m2 (other student's row keeps guestId too); the workforce map holds no rows in this fixture
+    for (const name of ['mastery', 'planTasks', 'revision', 'mistakes', 'actions', 'academicMastery', 'twinSnapshots', 'proofs', 'documentMappings', 'simulationRuns', 'workforceReviews'] as const) {
       expect(mapOf(name).size).toBe(0)
     }
   })
